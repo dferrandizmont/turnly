@@ -554,21 +554,44 @@ class _DayCellState extends State<DayCell> {
       ),
     );
 
-    // The swap glyph goes in the row of marks beside the day number; where not
-    // even its smallest size fits there (an iPhone at the largest accessibility
-    // sizes, F1 of 1.3.0), it gets a row of its own under the number, and the
-    // first band keeps that row free. The width is only asked for then.
-    final Widget body = swapWith == null
+    // The marks go in the row beside the day number; where they do not fit
+    // there, they get a row of their own under the number, and the first band
+    // keeps that row free. For the swap glyph that is where not even its
+    // smallest size fits (an iPhone at the largest accessibility sizes, F1 of
+    // 1.3.0); for the other marks, where the row of all of them at 60 % of
+    // its size does not (F7 of 1.3.0: the clip of a note and a dot sat on the
+    // day number). The width is only asked for then.
+    final hasMarks =
+        holiday != null ||
+        noteClip ||
+        day.hasExtras ||
+        swapWith != null ||
+        deviceEventCount > 0;
+    final Widget body = !hasMarks
         ? buildBody(swapBelow: false)
         : LayoutBuilder(
             builder: (context, box) => buildBody(
-              swapBelow: !_swapFitsBesideNumber(
-                context,
-                bodyWidth: box.maxWidth,
-                date: day.date,
-                isToday: isToday,
-                holiday: holiday != null,
-              ),
+              swapBelow: swapWith != null
+                  ? !_swapFitsBesideNumber(
+                      context,
+                      bodyWidth: box.maxWidth,
+                      date: day.date,
+                      isToday: isToday,
+                      holiday: holiday != null,
+                    )
+                  : !_marksFitBesideNumber(
+                      context,
+                      bodyWidth: box.maxWidth,
+                      date: day.date,
+                      isToday: isToday,
+                      holiday: holiday != null,
+                      marks: [
+                        if (holiday != null) DayCell._dotSize,
+                        if (day.hasExtras) DayCell._extrasIconSize,
+                        if (noteClip) DayCell._noteIconSize,
+                        if (deviceEventCount > 0) DayCell._dotSize,
+                      ],
+                    ),
             ),
           );
     final paddedBody = Padding(
@@ -1029,7 +1052,7 @@ class _DayMarks extends StatelessWidget {
         // that is all it takes. Otherwise it may go down to 60 % of its size
         // and take a bit more room than the number leaves in a cell too
         // narrow for anything else: the plus and the dots stay seen.
-        final width = showText || swap
+        final width = showText || swap || swapBelow
             ? math.min(natural, room).clamp(0.0, box.maxWidth - inset)
             : math.max(free, natural * 0.6).clamp(0.0, box.maxWidth - inset);
         final rowHeight = showText
@@ -1138,6 +1161,37 @@ bool _swapFitsBesideNumber(
   final free =
       bodyWidth - inset - Sp.s - _numberWidth(context, date, isToday) - Sp.xs;
   return DayCell._noteIconSize * 0.6 <= free + Sp.hair + 0.01;
+}
+
+/// The text size (times the normal) from which the marks of a cell without a
+/// swap glyph may take a row under the day number ([_marksFitBesideNumber]).
+const double _marksBelowFromScale = 1.6;
+
+/// Whether the row of [marks] (the widths of the marks of a cell without a
+/// swap glyph), each at 60 % of its size, fits beside the day number. It does
+/// at every size but the largest accessibility ones of a phone, where the
+/// number takes the whole cell and the marks would sit on top of it (F7 of
+/// 1.3.0): they move under the number, as the swap glyph does.
+bool _marksFitBesideNumber(
+  BuildContext context, {
+  required double bodyWidth,
+  required CivilDate date,
+  required bool isToday,
+  required bool holiday,
+  required List<double> marks,
+}) {
+  // Only with large text: at the usual sizes the rows have no room to spare
+  // for one more line, and the row of marks has always shrunk beside the
+  // number there.
+  if (MediaQuery.textScalerOf(context).scale(10) / 10 < _marksBelowFromScale) {
+    return true;
+  }
+  final inset = holiday ? Sp.s : Sp.xs;
+  final free =
+      bodyWidth - inset - Sp.s - _numberWidth(context, date, isToday) - Sp.xs;
+  final natural =
+      marks.fold<double>(0, (x, y) => x + y) + (marks.length - 1) * Sp.xs;
+  return natural * 0.6 <= free + Sp.hair + 0.01;
 }
 
 /// Which marks of a cell with a swap glyph are drawn: in the order swap,

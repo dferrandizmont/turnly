@@ -12,5 +12,5 @@ privacy = { es = "docs/legal/politica-privacidad.md", en = "docs/legal/politica-
 privacy_fallback = { ca = "es", gl = "es", eu = "es" }
 downloads = [
   { kind = "app_store", state = "available", url = "https://apps.apple.com/es/app/turnly-cuadrante-de-turnos/id6832554552" },
-  { kind = "play", state = "soon" },
+  { kind = "play", state = "available", url = "https://play.google.com/store/apps/details?id=es.turnly.app" },
 ]

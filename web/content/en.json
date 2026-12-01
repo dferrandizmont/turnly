@@ -73,10 +73,10 @@
   "theme_label": "Theme",
   "theme_dark": "Dark",
   "theme_hint": "Change theme",
-  "download_title": "On the App Store for iPhone and iPad; Android, soon.",
+  "download_title": "On the App Store for iPhone and iPad, and on Google Play for Android.",
   "download_intro": "Light and dark themes. Free, with no account.",
   "download_notes": {
-    "play": "Coming soon to Google Play.",
+    "play": "Free on Google Play, for Android 7 or later.",
     "app_store": "Free on the App Store, for iPhone and iPad with iOS 17 or later."
   },
   "screenshots_title": "Real screens",

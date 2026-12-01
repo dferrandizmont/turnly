@@ -9,6 +9,7 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/content_app_bar.dart';
+import '../../../core/widgets/date_sheet.dart';
 import '../../../core/widgets/empty_illustration.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
@@ -637,13 +638,11 @@ class _SwapMenu extends ConsumerWidget {
 /// The day the favour comes back, chosen in the picker.
 Future<CivilDate?> _pickReturnDate(BuildContext context, ShiftSwap swap) async {
   final initial = swap.returnDate ?? swap.date;
-  final picked = await showDatePicker(
-    context: context,
-    initialDate: DateTime(initial.year, initial.month, initial.day),
-    firstDate: DateTime(initial.year - 2),
-    lastDate: DateTime(initial.year + 3, 12, 31),
-    helpText: context.l10n.swapMarkReturnedTitle,
+  return showPlatformDatePicker(
+    context,
+    initial: initial,
+    first: CivilDate(initial.year - 2, 1, 1),
+    last: CivilDate(initial.year + 3, 12, 31),
+    title: context.l10n.swapMarkReturnedTitle,
   );
-  if (picked == null) return null;
-  return CivilDate.fromDateTime(picked);
 }

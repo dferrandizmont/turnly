@@ -5,6 +5,7 @@ import '../../../core/format/text_wrap.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/whole_word_text.dart';
 import '../domain/profession.dart';
 
 /// Title and one line of help at the top of a step.
@@ -30,7 +31,11 @@ class StepHeader extends StatelessWidget {
         children: [
           Semantics(
             header: true,
-            child: Text(title, key: titleKey, style: type.headline),
+            // At the largest text sizes a word can be wider than the line
+            // and breaks inside: the «?» of «¿Cuándo empiezas?» sat alone on
+            // a line (QA iOS 1.3.0, F3). The title shrinks just enough for
+            // its longest word, «empiezas?», to fit.
+            child: WholeWordText(title, key: titleKey, style: type.headline),
           ),
           const SizedBox(height: Sp.s),
           Text(

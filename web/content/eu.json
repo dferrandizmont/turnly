@@ -73,10 +73,10 @@
   "theme_label": "Gaia",
   "theme_dark": "Iluna",
   "theme_hint": "Aldatu gaia",
-  "download_title": "App Store-n, iPhone eta iPadetarako; Android, laster.",
+  "download_title": "App Store-n, iPhone eta iPadetarako, eta Google Play-n, Androiderako.",
   "download_intro": "Modu argia eta iluna. Doan eta konturik gabe.",
   "download_notes": {
-    "play": "Laster egongo da eskuragarri Google Play-n.",
+    "play": "Doan Google Play-n, Android 7 edo berriagorako.",
     "app_store": "Doan App Store-n, iOS 17 edo berriagoa duten iPhone eta iPadetarako."
   },
   "screenshots_title": "Benetako pantailak",

@@ -217,6 +217,15 @@ planSwapSave(
   );
 }
 
+/// Whether [swap], once applied, leaves [date] empty on purpose: it is the day
+/// the person gave shifts away and the swap gives nothing back on that same
+/// day. Says nothing about whether the swap is applied.
+bool swapLeavesDayEmpty(ShiftSwap swap, CivilDate date) =>
+    date == swap.date &&
+    (swap.givenShiftTypeIds?.isNotEmpty ?? false) &&
+    !(swap.returnDate == date &&
+        (swap.receivedShiftTypeIds?.isNotEmpty ?? false));
+
 /// The first day of [plan] that another swap than [swapId] already holds.
 SwapDayClaim? swapApplyConflictOf(
   SwapSchedulePlan plan,

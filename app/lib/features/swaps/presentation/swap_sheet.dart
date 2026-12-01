@@ -13,6 +13,7 @@ import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/choice_grid.dart';
 import '../../../core/widgets/choice_pill.dart';
+import '../../../core/widgets/date_sheet.dart';
 import '../../../core/widgets/labeled_field.dart';
 import '../../calendar/application/schedule_controller.dart';
 import '../../calendar/presentation/day_cell.dart' show textHeight;
@@ -219,22 +220,21 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
     // A button reached with Tab keeps its focus for when the dialog closes.
     dropTextFocus();
     final initial = returnDate ? (_returnDate ?? _date) : _date;
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(initial.year, initial.month, initial.day),
-      firstDate: DateTime(initial.year - 2),
-      lastDate: DateTime(initial.year + 3, 12, 31),
-      helpText: returnDate
+    final picked = await showPlatformDatePicker(
+      context,
+      initial: initial,
+      first: CivilDate(initial.year - 2, 1, 1),
+      last: CivilDate(initial.year + 3, 12, 31),
+      title: returnDate
           ? context.l10n.swapFieldReturnDate
           : context.l10n.swapFieldDate,
     );
     if (picked == null || !mounted) return;
     setState(() {
-      final date = CivilDate.fromDateTime(picked);
       if (returnDate) {
-        _returnDate = date;
+        _returnDate = picked;
       } else {
-        _date = date;
+        _date = picked;
       }
     });
   }

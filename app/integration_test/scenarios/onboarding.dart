@@ -41,8 +41,16 @@ Future<(QaApp, List<Override>)> _firstLaunch(QaContext qa) async {
   return (app, overrides);
 }
 
-String _title(WidgetTester t) =>
-    (t.widget(_key('onboarding-title')) as Text).data!;
+/// The title of the step: the key is on the widget that holds the `Text`
+/// (it shrinks the title when its longest word does not fit).
+String _title(WidgetTester t) => t
+    .widget<Text>(
+      find.descendant(
+        of: _key('onboarding-title'),
+        matching: find.byType(Text),
+      ),
+    )
+    .data!;
 
 /// Counts the taps of a flow.
 class _Taps {

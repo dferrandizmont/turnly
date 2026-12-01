@@ -26,22 +26,22 @@ Every feature is included: no Pro tier and no in-app purchases.
 ## Download
 
 <p>
-  <a href="https://play.google.com/store/apps/details?id=es.turnly.app"><img src="https://img.shields.io/badge/Google_Play-Beta-414141?logo=googleplay&amp;style=for-the-badge" alt="Beta on Google Play"></a>
+  <a href="https://play.google.com/store/apps/details?id=es.turnly.app"><img src="https://img.shields.io/badge/Google_Play-Download-414141?logo=googleplay&amp;style=for-the-badge" alt="Get it on Google Play"></a>
   <a href="https://github.com/dferrandizmont/turnly/releases"><img src="https://img.shields.io/badge/Available_on-GitHub-181717?logo=github&amp;style=for-the-badge" alt="Available on GitHub"></a>
   <a href="https://apps.apple.com/es/app/turnly-cuadrante-de-turnos/id6832554552"><img src="https://img.shields.io/badge/App_Store-Download-0D96F6?logo=appstore&amp;style=for-the-badge" alt="Available on the App Store"></a>
 </p>
 
-Android is in open testing on Google Play; iPhone is on the App Store. Light and dark themes.
+Android is on Google Play; iPhone and iPad are on the App Store. Light and dark themes.
 
 **Did you use the previous Android app?** Turnly is now a new app (`es.turnly.app`) and it does not update the old one (`es.cuadrante.app`); both can be installed side by side. In the old app go to Settings › Backup and tap “Save a backup outside Turnly”, then use “Import file” in the new one. Set up widgets and alarms again and uninstall the old app.
 
 <details>
 <summary>Install from Google Play</summary>
 
-Turnly is in open testing on Google Play, so anyone can install it:
+Turnly is on Google Play for everyone:
 
 1. Open [Turnly on Google Play](https://play.google.com/store/apps/details?id=es.turnly.app) on your phone or computer.
-2. Install the app (if asked, join the open test). It updates itself.
+2. Install the app. It updates itself.
 
 Feedback to turnly@mainshai.com.
 
@@ -156,6 +156,7 @@ you choose. The `.turnly` backup file is not encrypted.
 
 ## What's new
 
+- **1.3.1 (30 Nov 2026):** Turnly leaves testing on Google Play and is now available to everyone, with the same version on Android, iPhone and iPad. A day that an applied swap left empty counts as your next day off in the month's summary strip. With the largest text, the first-use titles keep their question mark with the last word. On iPhone, with the largest text sizes, the small marks of a day no longer cover its number. In landscape with two calendars, the side pane shows the date and the calendar's whole name. With a screen reader, Summary reads the period total once. In Catalan and Basque the month's summary strip shows whole. On iPhone and iPad, the date buttons of the swap form and "Mark as returned" open the app's own date sheet. New home page at turnly.mainshai.com.
 - **1.3.0 (26 Nov 2026):** iPhone and iPad get everything from Android 0.12.1 and 0.13.0: create your own cycle during setup, the new sheet for the start day, swaps that also change your schedule and show a mark in the month, “Shifts worked” through yesterday with planned shifts apart, and the large-text and landscape fixes. The app upgrades its database after an automatic backup; your data is kept.
 - **0.13.0 (26 Nov 2026):** Android: Days held by an applied swap show a mark in the month and say who the swap is with in their detail. If something is missing when you save a swap, the sheet takes you to that field, and notices no longer cover “Apply to the schedule”. The month summary strip is always shown under the days. Summary, first use, the day pane and the pay template read better with large text and in landscape. 2- and 3-day shortcuts when you build your own cycle.
 - **0.12.1 (23 Nov 2026):** Android: new app on Google Play (`es.turnly.app`); save a backup in the old one and import it here. During setup you can create your own cycle or adjust a catalogue rotation. The start day of a rotation is chosen in a new sheet with shortcuts for last Monday and today. In Summary, “Shifts worked” shows shifts through yesterday, with planned shifts shown separately. Saving a swap can also change your schedule; if the swap has shifts that can be applied, you see “Applied” or “Not applied” next to its debt state. Region names appear in the app’s language. With large text, the buttons of the setup steps, the swap form and the “Apply” button in Allowance template stay within reach.

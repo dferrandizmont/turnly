@@ -860,19 +860,21 @@ class _PeriodBody extends ConsumerWidget {
           _EstimateCard(summary: summary),
         ],
         if (runningMonth) _EarnedSoFarCard(month: shownMonth),
-        for (final group in [
+        for (final (index, group) in [
           (l10n.summaryGroupWork, summary.workTypes),
           (l10n.summaryGroupRest, summary.restTypes),
           (l10n.summaryAbsences, summary.absenceTypes),
-        ])
-          if (group.$2.isNotEmpty) ...[
-            const SizedBox(height: Sp.section),
-            _TypeGroup(
-              title: group.$1,
-              rows: group.$2,
-              periodTotal: hours.tense != PeriodTense.past,
-            ),
-          ],
+        ].where((group) => group.$2.isNotEmpty).indexed) ...[
+          const SizedBox(height: Sp.section),
+          _TypeGroup(
+            title: group.$1,
+            rows: group.$2,
+            periodTotal: hours.tense != PeriodTense.past,
+            // The note is on every group for the eye, but the screen reader
+            // hears it once, on the first (QA iOS 1.3.0, F6).
+            readTotal: index == 0,
+          ),
+        ],
         if (absencesNone || estimateNone) ...[
           const SizedBox(height: Sp.section),
           _FoldedCard(
@@ -1274,10 +1276,15 @@ class _TypeGroup extends StatelessWidget {
     required this.title,
     required this.rows,
     this.periodTotal = false,
+    this.readTotal = true,
   });
 
   final String title;
   final List<ShiftTypeMonth> rows;
+
+  /// The note of [periodTotal] is read by the screen reader (only the first
+  /// group of the screen says it; the others show it without repeating it).
+  final bool readTotal;
 
   /// The period has today or later days: each row adds up the whole period,
   /// planned included, so the group says so.
@@ -1299,10 +1306,13 @@ class _TypeGroup extends StatelessWidget {
         if (periodTotal)
           Padding(
             padding: const EdgeInsets.only(bottom: Sp.s),
-            child: Text(
-              context.l10n.summaryTypesPeriodTotal,
-              key: ValueKey('summary-types-total-$title'),
-              style: context.type.meta.copyWith(color: colors.textSecondary),
+            child: ExcludeSemantics(
+              excluding: !readTotal,
+              child: Text(
+                context.l10n.summaryTypesPeriodTotal,
+                key: ValueKey('summary-types-total-$title'),
+                style: context.type.meta.copyWith(color: colors.textSecondary),
+              ),
             ),
           ),
         AppCard(

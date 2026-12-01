@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/icons/app_icons.dart';
 import '../../../core/icons/parity_icons.dart';
 import '../../../core/icons/settings_icons.dart';
+import '../../../core/format/text_measure.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router.dart';
 import '../../../core/theme/theme_context.dart';
@@ -23,6 +24,41 @@ class CalendarSwitcher extends ConsumerWidget {
 
   /// The pill never grows past this; a longer name is cut with an ellipsis.
   static const double maxWidth = 160;
+
+  /// The name of the calendar on screen, or `null` when the pill is not shown
+  /// (fewer than two calendars).
+  static String? activeName(WidgetRef ref) {
+    final calendars =
+        ref.watch(calendarsControllerProvider).value?.calendars ?? const [];
+    if (calendars.length < 2) return null;
+    final activeId = ref.watch(
+      scheduleControllerProvider.select((s) => s.calendarId),
+    );
+    return calendars
+        .firstWhere((c) => c.id == activeId, orElse: () => calendars.first)
+        .name;
+  }
+
+  /// The width the pill needs to show [name] whole at the user's text size:
+  /// its border, padding, dot, name and chevron. Not limited to [maxWidth]
+  /// (the pill itself is, unless it is given more room with `widest`).
+  static double naturalWidth(BuildContext context, String name) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: name,
+        style: effectiveTextStyle(
+          context,
+          context.type.caption.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final text = painter.width;
+    painter.dispose();
+    return 2 + Sp.m + 12 + Sp.s + text + Sp.xs + IconSize.inline + Sp.s;
+  }
 
   /// The widest this pill gets: [maxWidth], or the whole line when the month
   /// header gives it one of its own (large text).

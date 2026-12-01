@@ -1,5 +1,7 @@
 import 'package:cuadrante/core/router.dart';
 import 'package:cuadrante/features/schedule/domain/civil_date.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -133,15 +135,29 @@ Future<void> _book(QaContext qa) async {
   );
   expect(find.text('¿Qué día te lo devuelven?'), findsOneWidget);
   await qa.shot('dia');
-  await t.tapAndSettle(
-    find.descendant(
-      of: find.byType(DatePickerDialog),
-      matching: find.text('${_oct21.day}'),
-    ),
-    reason: 'el 21 de octubre',
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    // On iOS the day is chosen in the sheet of the app (F4 of 1.3.0): one
+    // tap on the day chooses it and closes the sheet.
+    expect(_key('date-sheet'), findsOneWidget);
+    expect(find.byType(DatePickerDialog), findsNothing);
+    await t.tapAndSettle(
+      _key('date-sheet-day-${_oct21.toIso()}'),
+      reason: 'el 21 de octubre',
+    );
+  } else {
+    await t.tapAndSettle(
+      find.descendant(
+        of: find.byType(DatePickerDialog),
+        matching: find.text('${_oct21.day}'),
+      ),
+      reason: 'el 21 de octubre',
+    );
+    await t.tapAndSettle(find.text('Aceptar'), reason: 'Aceptar el día');
+  }
+  await t.waitFor(
+    find.text('Con fecha'),
+    reason: 'la fecha de devolución anotada',
   );
-  await t.tapAndSettle(find.text('Aceptar'), reason: 'Aceptar el día');
-  await t.waitFor(find.text('Con fecha'), reason: 'la fecha de devolución anotada');
   expect(
     find.text('Nada pendiente'),
     findsOneWidget,

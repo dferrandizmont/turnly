@@ -1,8 +1,11 @@
 import 'package:cuadrante/features/calendar/application/month_presentation.dart';
+import 'package:cuadrante/features/calendar/application/schedule_controller.dart';
 import 'package:cuadrante/features/calendar/application/month_strip.dart';
 import 'package:cuadrante/features/calendar/application/selection_controller.dart';
 import 'package:cuadrante/features/calendar/application/visible_month.dart';
 import 'package:cuadrante/core/bootstrap/bootstrap.dart';
+import 'package:cuadrante/features/calendars/domain/calendar.dart';
+import 'package:cuadrante/features/schedule/data/schedule_repository.dart';
 import 'package:cuadrante/core/widgets/app_card.dart';
 import 'package:cuadrante/core/theme/spacing.dart';
 import 'package:cuadrante/features/calendar/presentation/day_cell.dart';
@@ -11,6 +14,10 @@ import 'package:cuadrante/features/calendar/presentation/month_screen.dart';
 import 'package:cuadrante/features/calendar/presentation/month_summary_strip.dart';
 import 'package:cuadrante/features/schedule/domain/schedule_domain.dart';
 import 'package:cuadrante/features/summary/application/summary_providers.dart';
+import 'package:cuadrante/features/calendar/application/swap_marks.dart';
+import 'package:cuadrante/features/swaps/application/swaps_controller.dart';
+import 'package:cuadrante/features/swaps/domain/shift_swap.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:cuadrante/features/summary/data/hours_goal_store.dart';
 import 'package:cuadrante/features/summary/domain/hours_goal.dart';
 import 'package:cuadrante/features/summary/domain/month_summary.dart';
@@ -100,15 +107,21 @@ Future<void> _pumpRoomy(
   WidgetTester tester, {
   double textScale = 1.0,
   HoursGoal? goal,
+  List<Override> overrides = const [],
+  DateTime Function()? clock,
+  Future<void> Function(ScheduleRepository repository)? prepare,
 }) async {
   await pumpCalendar(
     tester,
     size: const Size(412, 915),
     textScale: textScale,
     openCard: false,
+    clock: clock,
+    prepare: prepare,
     overrides: [
       if (goal != null)
         hoursGoalStoreProvider.overrideWithValue(_MemoryGoalStore(goal)),
+      ...overrides,
     ],
   );
   containerOf(tester).read(todayCardCollapsedProvider.notifier).set(true);
@@ -238,6 +251,237 @@ void main() {
         ),
         isNull,
       );
+    });
+  });
+
+  group('a day a swap left empty (F5 of 1.3.0)', () {
+    // 6x4 from Monday 5 Jan 2026; the 8th is cleared by hand (nothing
+    // annotated, with work after it) and a swap holds it.
+    final cleared = presetSchedule(
+      '6x4',
+      const CivilDate(2026, 1, 5),
+      entries: {
+        const CivilDate(2026, 1, 8): DayEntry(
+          date: const CivilDate(2026, 1, 8),
+          shiftTypeIds: const [],
+        ),
+      },
+    );
+    const jan = CivilDate(2026, 1, 1);
+    const today = CivilDate(2026, 1, 6);
+
+    test('without the swap the empty day is only inferred', () {
+      expect(
+        monthStripOff(cleared, jan, today),
+        const MonthStripOff(
+          date: CivilDate(2026, 1, 8),
+          daysAway: 2,
+          inferred: true,
+        ),
+      );
+    });
+
+    test('with the swap it is a day off that is not reported as missing', () {
+      expect(
+        monthStripOff(
+          cleared,
+          jan,
+          today,
+          emptiedBySwap: {const CivilDate(2026, 1, 8)},
+        ),
+        const MonthStripOff(date: CivilDate(2026, 1, 8), daysAway: 2),
+      );
+      // Also in a month to come: January opens with the cleared day.
+      final opening = presetSchedule(
+        '6x4',
+        const CivilDate(2025, 12, 29),
+        entries: {
+          const CivilDate(2026, 1, 1): DayEntry(
+            date: const CivilDate(2026, 1, 1),
+            shiftTypeIds: const [],
+          ),
+        },
+      );
+      const december = CivilDate(2025, 12, 20);
+      expect(
+        monthStripOff(opening, jan, december),
+        const MonthStripOff(date: CivilDate(2026, 1, 1), inferred: true),
+      );
+      expect(
+        monthStripOff(
+          opening,
+          jan,
+          december,
+          emptiedBySwap: {const CivilDate(2026, 1, 1)},
+        ),
+        const MonthStripOff(date: CivilDate(2026, 1, 1)),
+      );
+    });
+
+    testWidgets('the strip says «Próximo libre», not «Sin turno anotado»', (
+      tester,
+    ) async {
+      await _pumpRoomy(
+        tester,
+        overrides: [
+          swapEmptiedDaysProvider(mainCalendarId)
+              .overrideWith((ref) async => {const CivilDate(2026, 10, 22)}),
+        ],
+      );
+      final said = _said(tester);
+      expect(said, isNot(contains('Sin turno anotado')));
+      expect(said, contains('Próximo libre: jue 22, en 3 días'));
+    });
+
+    testWidgets('a future month opens with the emptied first day as «Primer '
+        'libre», not «Sin turno anotado»', (tester) async {
+      await _pumpRoomy(
+        tester,
+        overrides: [
+          swapEmptiedDaysProvider(mainCalendarId)
+              .overrideWith((ref) async => {const CivilDate(2026, 11, 1)}),
+        ],
+      );
+      // 1 Nov is cleared (a swap ceded its shift): nothing annotated, with
+      // work after it.
+      containerOf(tester)
+          .read(scheduleControllerProvider.notifier)
+          .setDayShifts(const CivilDate(2026, 11, 1), const []);
+      await tester.pumpAndSettle();
+      await _goTo(tester, const CivilDate(2026, 11, 1));
+      expect(_said(tester), contains('Primer libre: dom 1'));
+      expect(_said(tester), isNot(contains('Sin turno anotado')));
+    });
+
+    /// Registers a swap on [date], applies it to the calendar and waits for
+    /// the strip to read the days again.
+    Future<void> applySwap(
+      WidgetTester tester,
+      CivilDate date, {
+      List<String>? given,
+      List<String>? received,
+      CivilDate? returnDate,
+    }) async {
+      final container = containerOf(tester);
+      final swap = (await tester.runAsync(
+        () => container
+            .read(swapLedgerProvider.notifier)
+            .register(
+              colleague: 'Marta',
+              date: date,
+              direction: SwapDirection.theyOwe,
+              returnDate: returnDate,
+              givenShiftTypeIds: given,
+              receivedShiftTypeIds: received,
+            )
+            .timeout(const Duration(seconds: 5)),
+      ))!;
+      await tester.pumpAndSettle();
+      final change = await tester.runAsync(
+        () => container
+            .read(swapLedgerProvider.notifier)
+            .applyToCalendar(swap)
+            .timeout(const Duration(seconds: 5)),
+      );
+      expect(change, isNotNull);
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a shift ceded with nothing received leaves a day off', (
+      tester,
+    ) async {
+      await _pumpRoomy(tester);
+      // The 21st has Mañana + Tarde by hand.
+      await applySwap(
+        tester,
+        const CivilDate(2026, 10, 21),
+        given: const ['morning', 'afternoon'],
+      );
+      expect(
+        scheduleOf(tester).resolve(const CivilDate(2026, 10, 21)).shiftIds,
+        isEmpty,
+      );
+      expect(_said(tester), contains('Próximo libre: mié 21, en 2 días'));
+    });
+
+    testWidgets('a shift received and then deleted by hand is still «Sin '
+        'turno anotado», not a confirmed day off', (tester) async {
+      await _pumpRoomy(tester);
+      const day = CivilDate(2026, 10, 22);
+      // The 22nd is cleared by hand; the swap puts a Mañana on it.
+      await applySwap(
+        tester,
+        day,
+        received: const ['morning'],
+        returnDate: day,
+      );
+      expect(scheduleOf(tester).resolve(day).shiftIds, ['morning']);
+      // The person deletes that shift by hand: the day is empty again, and
+      // the swap still holds it, but did not leave it empty.
+      containerOf(tester)
+          .read(scheduleControllerProvider.notifier)
+          .setDayShifts(day, const []);
+      await tester.pumpAndSettle();
+      expect(scheduleOf(tester).resolve(day).shiftIds, isEmpty);
+      expect(_said(tester), contains('Sin turno anotado: jue 22'));
+    });
+
+    testWidgets('a received shift equal to the rotation, deleted by hand, is '
+        'still «Sin turno anotado»', (tester) async {
+      await _pumpRoomy(tester);
+      const day = CivilDate(2026, 10, 22);
+      // The 22nd is cleared by hand; the rotation gives Noche there. The swap
+      // puts that same Noche back: the engine stores no override at all.
+      await applySwap(tester, day, received: const ['night'], returnDate: day);
+      expect(scheduleOf(tester).resolve(day).shiftIds, ['night']);
+      expect(scheduleOf(tester).entries[day]?.shiftTypeIds, isNull);
+      containerOf(tester)
+          .read(scheduleControllerProvider.notifier)
+          .setDayShifts(day, const []);
+      await tester.pumpAndSettle();
+      expect(scheduleOf(tester).resolve(day).shiftIds, isEmpty);
+      expect(_said(tester), contains('Sin turno anotado: jue 22'));
+    });
+
+    testWidgets('ceding the last manual shift of a day without rotation '
+        'leaves a day off, though the engine keeps no override', (
+      tester,
+    ) async {
+      const day = CivilDate(2025, 3, 3);
+      const later = CivilDate(2025, 3, 5);
+      // Before the demo rotation: only what is noted exists. A shift is
+      // noted on the 3rd and another one later in the month.
+      await _pumpRoomy(
+        tester,
+        clock: () => DateTime(2025, 3, 3, 10),
+        prepare: (repository) => repository.apply(
+          mainCalendarId,
+          ScheduleChange(
+            patch: EntriesPatch({
+              day: EntryChange(
+                null,
+                const DayEntry(date: day, shiftTypeIds: ['morning']),
+              ),
+              later: EntryChange(
+                null,
+                const DayEntry(date: later, shiftTypeIds: ['morning']),
+              ),
+            }),
+          ),
+        ),
+      );
+      await applySwap(tester, day, given: const ['morning']);
+      expect(scheduleOf(tester).resolve(day).shiftIds, isEmpty);
+      // The engine dropped the override: it equals the empty base day.
+      expect(scheduleOf(tester).entries[day]?.shiftTypeIds, isNull);
+      expect(_said(tester), isNot(contains('Sin turno anotado')));
+      expect(_said(tester), contains('Hoy libras'));
     });
   });
 

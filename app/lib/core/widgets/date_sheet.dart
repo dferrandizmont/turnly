@@ -58,6 +58,40 @@ Future<CivilDate?> showDateSheet(
   ),
 );
 
+/// Asks for a day with the look of the platform: on iOS the sheet of the app
+/// ([showDateSheet]), elsewhere the Material calendar dialog. The swap forms
+/// showed the Material dialog on an iPhone (QA iOS 1.3.0, F4). [title] heads
+/// the sheet and is the help text of the dialog; the days outside [first] and
+/// [last] cannot be chosen in either. `null` when it is closed without a
+/// choice.
+Future<CivilDate?> showPlatformDatePicker(
+  BuildContext context, {
+  required CivilDate initial,
+  required CivilDate first,
+  required CivilDate last,
+  required String title,
+}) async {
+  if (Theme.of(context).platform == TargetPlatform.iOS) {
+    return showDateSheet(
+      context,
+      initial: initial,
+      title: title,
+      first: first,
+      last: last,
+    );
+  }
+  final picked = await showDatePicker(
+    context: context,
+    initialDate: DateTime(initial.year, initial.month, initial.day),
+    firstDate: DateTime(first.year, first.month, first.day),
+    lastDate: DateTime(last.year, last.month, last.day),
+    // «Today» comes from the app clock, never from the system's.
+    currentDate: ProviderScope.containerOf(context).read(clockProvider)(),
+    helpText: title,
+  );
+  return picked == null ? null : CivilDate.fromDateTime(picked);
+}
+
 /// UTC, so a day that a time zone skipped (Samoa, 30 December 2011) is still
 /// the day it says.
 DateTime _dt(CivilDate d) => DateTime.utc(d.year, d.month, d.day);

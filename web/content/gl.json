@@ -73,10 +73,10 @@
   "theme_label": "Tema",
   "theme_dark": "Escuro",
   "theme_hint": "Cambiar o tema",
-  "download_title": "Na App Store para iPhone e iPad; Android, en breve.",
+  "download_title": "Na App Store para iPhone e iPad, e en Google Play para Android.",
   "download_intro": "Modo claro e escuro. Gratis e sen conta.",
   "download_notes": {
-    "play": "Estará dispoñible moi pronto en Google Play.",
+    "play": "De balde en Google Play, para Android 7 ou posterior.",
     "app_store": "De balde na App Store, para iPhone e iPad con iOS 17 ou posterior."
   },
   "screenshots_title": "Pantallas reais",

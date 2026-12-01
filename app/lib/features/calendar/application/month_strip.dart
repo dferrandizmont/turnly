@@ -8,6 +8,7 @@ import '../../summary/domain/pay_period.dart';
 import '../../summary/domain/period_hours.dart';
 import 'off_outlook.dart';
 import 'schedule_controller.dart';
+import 'swap_marks.dart';
 import 'today_status.dart';
 
 /// The day off the strip under the month names.
@@ -47,15 +48,22 @@ class MonthStripOff {
 ///   may fall in the following month);
 /// - a month to come: its first day off, or `null` when it has none;
 /// - a month gone by: `null`.
+///
+/// [emptiedBySwap] are the days an applied swap left empty on purpose (the
+/// shift was ceded and nothing was received): they are days off the person
+/// chose, not days with no shift annotated, so the strip never says «Sin turno
+/// anotado» about them (QA iOS 1.3.0, F5).
 MonthStripOff? monthStripOff(
   Schedule schedule,
   CivilDate month,
-  CivilDate today,
-) {
+  CivilDate today, {
+  Set<CivilDate> emptiedBySwap = const {},
+}) {
   final first = month.firstDayOfMonth;
   final current = today.firstDayOfMonth;
+  final kindOf = _kindOfWith(schedule, emptiedBySwap);
   if (first == current) {
-    final next = computeOffOutlook(schedule, today).nextOff;
+    final next = computeOffOutlookWith(kindOf, today).nextOff;
     return next == null
         ? null
         : MonthStripOff(
@@ -65,10 +73,22 @@ MonthStripOff? monthStripOff(
           );
   }
   if (first.isBefore(current)) return null;
-  final next = computeOffOutlook(schedule, first, lookBack: 0).nextOff;
+  final next = computeOffOutlookWith(kindOf, first, lookBack: 0).nextOff;
   if (next == null || next.date.firstDayOfMonth != first) return null;
   return MonthStripOff(date: next.date, inferred: next.inferred);
 }
+
+/// The kind of each day of [schedule], with the days [emptiedBySwap] (empty
+/// on purpose) as days of rest.
+DayKind Function(CivilDate date) _kindOfWith(
+  Schedule schedule,
+  Set<CivilDate> emptiedBySwap,
+) => (date) {
+  final kind = schedule.resolve(date).kind;
+  return kind == DayKind.unrecorded && emptiedBySwap.contains(date)
+      ? DayKind.rest
+      : kind;
+};
 
 /// The three facts of the strip under the month (`docs/diseno.md`, «Tira del
 /// mes»), with the same numbers as the summary it opens.
@@ -114,9 +134,18 @@ class MonthStripData {
 /// strip shows the calendar month without a goal.
 final monthStripProvider = Provider.autoDispose
     .family<MonthStripData, CivilDate>((ref, month) {
-      final schedule = ref.watch(
-        scheduleControllerProvider.select((s) => s.schedule),
+      final (schedule, calendarId) = ref.watch(
+        scheduleControllerProvider.select((s) => (s.schedule, s.calendarId)),
       );
+      // The days an applied swap left empty on purpose (a plain read like
+      // the one of the marks of the month grid, not a second live query on
+      // the swap tables), as long as nothing was written there since.
+      final emptiedBySwap = <CivilDate>{
+        for (final date
+            in ref.watch(swapEmptiedDaysProvider(calendarId)).value ??
+                const <CivilDate>{})
+          if (schedule.resolve(date).kind == DayKind.unrecorded) date,
+      };
       final today = ref.watch(summaryTodayProvider);
       final goal = ref.watch(monthStripGoalProvider).value;
       final closingDay = ref.watch(monthStripClosingDayProvider).value;
@@ -128,7 +157,12 @@ final monthStripProvider = Provider.autoDispose
       );
       final period = payPeriodOf(month, closingDay);
       final off = month.firstDayOfMonth == today.firstDayOfMonth
-          ? switch (ref.watch(offOutlookProvider).nextOff) {
+          ? switch (emptiedBySwap.isEmpty
+                ? ref.watch(offOutlookProvider).nextOff
+                : computeOffOutlookWith(
+                    _kindOfWith(schedule, emptiedBySwap),
+                    today,
+                  ).nextOff) {
               final next?
                   when !ref.watch(
                     todayStatusProvider.select(
@@ -142,7 +176,7 @@ final monthStripProvider = Provider.autoDispose
                 ),
               _ => null,
             }
-          : monthStripOff(schedule, month, today);
+          : monthStripOff(schedule, month, today, emptiedBySwap: emptiedBySwap);
       return MonthStripData(
         shifts: summary.shiftsWorked,
         workedMinutes: summary.workedMinutes,

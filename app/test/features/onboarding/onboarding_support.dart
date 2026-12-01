@@ -111,9 +111,16 @@ class FirstLaunch {
   }
 
   /// The title of the step on screen.
-  String get title => (tester.widget(
-    find.byKey(const ValueKey('onboarding-title')),
-  ) as Text).data!;
+  String get title {
+    // The key is on the title itself, or on the widget that holds it.
+    final titleKey = find.byKey(const ValueKey('onboarding-title'));
+    return (tester.widget(titleKey) is Text
+            ? tester.widget<Text>(titleKey)
+            : tester.widget<Text>(
+                find.descendant(of: titleKey, matching: find.byType(Text)),
+              ))
+        .data!;
+  }
 }
 
 Finder key(String value) => find.byKey(ValueKey(value));

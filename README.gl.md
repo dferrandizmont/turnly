@@ -26,22 +26,22 @@ Todas as funcións dispoñibles están abertas, sen Pro nin compras dentro da ap
 ## Descargas
 
 <p>
-  <a href="https://play.google.com/store/apps/details?id=es.turnly.app"><img src="https://img.shields.io/badge/Google_Play-Beta-414141?logo=googleplay&amp;style=for-the-badge" alt="Beta en Google Play"></a>
+  <a href="https://play.google.com/store/apps/details?id=es.turnly.app"><img src="https://img.shields.io/badge/Google_Play-Descargar-414141?logo=googleplay&amp;style=for-the-badge" alt="Dispoñible en Google Play"></a>
   <a href="https://github.com/dferrandizmont/turnly/releases"><img src="https://img.shields.io/badge/Dispo%C3%B1ible_en-GitHub-181717?logo=github&amp;style=for-the-badge" alt="Dispoñible en GitHub"></a>
   <a href="https://apps.apple.com/es/app/turnly-cuadrante-de-turnos/id6832554552"><img src="https://img.shields.io/badge/App_Store-Descargar-0D96F6?logo=appstore&amp;style=for-the-badge" alt="Dispoñible na App Store"></a>
 </p>
 
-Android en probas abertas en Google Play; iPhone, na App Store. Modo claro e escuro.
+Android, en Google Play; iPhone e iPad, na App Store. Modo claro e escuro.
 
 **Usabas a app anterior de Android?** Turnly é agora unha app nova (`es.turnly.app`) e non actualiza a antiga (`es.cuadrante.app`); pódense ter as dúas instaladas. Na antiga vai a Configuración › Copia de seguranza e preme «Gardar unha copia fóra de Turnly»; na nova usa «Importar ficheiro». Volve configurar widgets e alarmas e desinstala a antiga.
 
 <details>
 <summary>Instala desde Google Play</summary>
 
-Turnly está en proba aberta en Google Play, así que calquera pode instalala:
+Turnly está en Google Play para todo o mundo:
 
 1. Abre [Turnly en Google Play](https://play.google.com/store/apps/details?id=es.turnly.app) desde o móbil ou o ordenador.
-2. Instala a app (se o pide, únete á proba aberta). Actualizarase soa.
+2. Instala a app. Actualizarase soa.
 
 Os comentarios, a turnly@mainshai.com.
 
@@ -160,6 +160,7 @@ datos van ao destino que escollas. O ficheiro de copia `.turnly` non está cifra
 
 ## Novidades
 
+- **1.3.1 (30-nov-2026):** Turnly sae de probas en Google Play e xa está dispoñible para todo o mundo, coa mesma versión en Android, iPhone e iPad. Se un cambio aplicado deixa un día baleiro á mantenta, a tira de resumo do mes cóntao como o teu próximo libre. Co tamaño de letra máximo, o signo de interrogación xa non queda só nunha liña nos títulos de benvida. No iPhone, cos tamaños de letra máis grandes, as marcas pequenas do día xa non tapan o número. En horizontal con dous cadros, o panel lateral mostra a data e o nome enteiro do cadro. No Resumo, o lector de pantalla le «Total do período, co previsto» unha soa vez. En catalán e en éuscaro, se desprazas o mes cara arriba, podes ver a tira de resumo enteira por riba da barra inferior. No iPhone e no iPad, os botóns de data do formulario de cambios e a opción «Marcar como devolto» do Libro de cambios abren a folla da app para escoller a data. Portada nova en turnly.mainshai.com.
 - **1.3.0 (26-nov-2026):** O iPhone e o iPad reciben todo o de Android 0.12.1 e 0.13.0: crear o teu propio ciclo no primeiro uso, a folla nova para escoller o día de inicio, cambios de quenda que tamén cambian o teu cadro e quedan marcados no mes, «Quendas traballadas» ata onte coas previstas á parte, e os arranxos con letra grande e en horizontal. A app actualiza a súa base de datos despois dunha copia automática: os teus datos consérvanse.
 - **0.13.0 (26-nov-2026):** Android: Os días dun cambio aplicado quedan marcados no mes e indican con quen é no detalle. Se ao gardar un cambio falta un dato, o formulario lévate directamente ao campo e os avisos xa non tapan «Aplicar ao cadro». A tira de resumo do mes queda sempre baixo os días. Con letra grande e en horizontal, o Resumo, o primeiro uso, o panel do día e o Modelo de pluses lense mellor. Atallos de 2 e 3 días ao crear o teu ciclo.
 - **0.12.1 (23-nov-2026):** Android: app nova en Google Play (`es.turnly.app`); garda unha copia na antiga e impórtaa aquí. No primeiro uso podes crear o teu propio ciclo ou axustar unha rotación do catálogo. Agora podes escoller a data de inicio con atallos para ir ao luns pasado ou a hoxe. En «Quendas traballadas» verás as quendas que traballaches ata onte e, á parte, as previstas desde hoxe. Ao gardar un cambio de quenda tamén podes cambiar o teu cadro; se o cambio ten quendas que se poden aplicar ao cadro, verás «Aplicado» ou «Sen aplicar» xunto ao estado da débeda. As comunidades saen no idioma da app. Con letra grande, os botóns dos pasos do primeiro uso, do formulario de cambios e o botón «Aplicar» do modelo de pluses quedan á man.

@@ -870,6 +870,12 @@ class _DateHeader extends ConsumerWidget {
     final sharing = ref.watch(monthSharingProvider);
     final month = ref.watch(visibleMonthProvider);
     final undo = open == null ? null : ref.watch(dayPaneActionsProvider);
+    // In the side pane of a wide or landscape window, with two calendars,
+    // the date needs a line of its own when it and the selector do not fit
+    // in one (QA iOS 1.3.0, F2).
+    final pillName = Adaptive.useSplit(MediaQuery.sizeOf(context))
+        ? CalendarSwitcher.activeName(ref)
+        : null;
     // The «Hoy» button of the pane (only with a day open).
     final todayWidth = _todayWidth(
       context,
@@ -893,10 +899,28 @@ class _DateHeader extends ConsumerWidget {
             // buttons too: when what they leave is under the least the
             // selector needs, it goes on a line of its own as well (a 300 dp
             // pane, QA 0.12.1, Astra).
+            // The pane keeps the date whole on one line, and the selector gets
+            // what is left; when that is less than the selector needs to
+            // show its name, it goes below the date (F2: «Jue 26 / nov» and
+            // «Mi …» in a 374 dp pane).
+            final dateLine = open == null && pillName != null
+                ? _DateText.oneLineWidth(context, now) + 1
+                : 0.0;
+            final pillWanted = pillName == null
+                ? 0.0
+                : CalendarSwitcher.naturalWidth(context, pillName);
+            // The room the selector gets in its row: what the date (or, with
+            // a day open, «Hoy») and the buttons leave.
+            final selectorRoom =
+                box.maxWidth -
+                _buttonsWidth -
+                (open == null ? dateLine : todayWidth + 2);
             final stacked = open == null
                 ? MediaQuery.textScalerOf(context).scale(10) / 10 >=
-                      MonthFit.headerMaxScale
-                : box.maxWidth - _buttonsWidth - todayWidth < _selectorMinWidth;
+                          MonthFit.headerMaxScale ||
+                      (pillName != null && selectorRoom < pillWanted)
+                : selectorRoom <
+                      (pillName != null ? pillWanted : _selectorMinWidth);
             return Column(
               children: [
                 if (open != null)
@@ -957,10 +981,20 @@ class _DateHeader extends ConsumerWidget {
                           // 0.12.1, Astra).
                           maxWidth: math.max(
                             0,
-                            (box.maxWidth - _buttonsWidth - todayWidth) * 0.55,
+                            pillName != null
+                                ? selectorRoom
+                                : (box.maxWidth - _buttonsWidth - todayWidth) *
+                                      0.55,
                           ),
                         ),
-                        child: const CalendarSwitcher(),
+                        // In the pane the selector may take all the room the
+                        // date (or «Hoy») leaves, past its usual 160 dp, so a
+                        // long name is whole when it fits.
+                        child: pillName != null
+                            ? CalendarSwitcher(
+                                widest: math.max(0, selectorRoom),
+                              )
+                            : const CalendarSwitcher(),
                       ),
                     ..._buttons(context, ref, sharing, month),
                   ],
@@ -1035,14 +1069,24 @@ class _DateText extends StatelessWidget {
 
   final DateTime now;
 
+  static TextStyle _style(BuildContext context) => context.type.body.copyWith(
+    fontWeight: FontWeight.w600,
+    color: context.colors.textMuted,
+  );
+
+  /// The width of the short form of the date ([now]) on one line: the least
+  /// room that keeps it from wrapping.
+  static double oneLineWidth(BuildContext context, DateTime now) => textWidth(
+    capitalize(AppDateFormat.of(context).shortDate(now)),
+    _style(context),
+    MediaQuery.textScalerOf(context),
+  );
+
   @override
   Widget build(BuildContext context) {
     final format = AppDateFormat.of(context);
     final scaler = MediaQuery.textScalerOf(context);
-    final style = context.type.body.copyWith(
-      fontWeight: FontWeight.w600,
-      color: context.colors.textMuted,
-    );
+    final style = _style(context);
     final long = capitalize(format.longDate(now));
     final short = capitalize(format.shortDate(now));
     return LayoutBuilder(

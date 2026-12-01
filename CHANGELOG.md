@@ -10,8 +10,16 @@ at once, so they can skip numbers.
 
 ## Unreleased
 
+## 1.3.1 · 2026-11-30
+
 - New home page for the website: a month you can paint with the app's own widgets (rotation cards, cycle strip, paint tools and today card), the screens tour in light and dark, and the same look on the privacy policy and the 404 page.
 - Fixed: in Catalan and Basque, when the month has to scroll to reach the summary strip, the edge of the month no longer cuts a line of it in half; scrolling shows it whole above the bottom bar.
+- Fixed: a day that an applied swap left empty on purpose is no longer reported by the month's summary strip as "No shift noted"; it counts as your next day off.
+- Fixed: with the largest text size, the titles of first use ("How do you want to start your schedule?", "When do you start?") no longer leave the question mark alone on a line; the title shrinks just enough for its last word to fit.
+- Fixed (iPhone, iPad): the date buttons of the swap form and "Mark as returned" in the swap book open the app's own date sheet (the one of the rotation start day) instead of the Android-looking calendar dialog. Android is unchanged.
+- Fixed: with a screen reader, Summary no longer repeats "Period total, planned included" under every group of shifts; it is read once.
+- Fixed (iPhone): with the largest text sizes, the note clip and the other small marks of a day (holiday dot, extra hours) no longer sit on top of the day number in the month; where they do not fit beside it they sit on a row under it.
+- Fixed (landscape, two calendars): in the side pane the date stays on one line ("Thu 26 Nov") and the calendar selector shows its whole name; when both do not fit on one row the selector goes under the date.
 
 ## 0.13.0 · 2026-11-26
 

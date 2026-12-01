@@ -710,6 +710,30 @@ void main() {
     );
   });
 
+  testWidgets('the Material date picker marks today from the app clock', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 10, 23, 12);
+    await pumpCalendar(tester, size: const Size(390, 1600), clock: () => now);
+    final swap = await _register(tester, returnDate: _oct24);
+    await _open(tester);
+
+    await _menu(tester, swap.id, 'swap-menu-returned');
+    final dialog = tester.widget<DatePickerDialog>(
+      find.byType(DatePickerDialog),
+    );
+    expect(
+      DateTime(
+        dialog.currentDate.year,
+        dialog.currentDate.month,
+        dialog.currentDate.day,
+      ),
+      DateTime(2026, 10, 23),
+    );
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('changing the return date confirms the date was saved', (
     tester,
   ) async {

@@ -73,10 +73,10 @@
   "theme_label": "Tema",
   "theme_dark": "Fosc",
   "theme_hint": "Canvia el tema",
-  "download_title": "A l’App Store per a iPhone i iPad; Android, aviat.",
+  "download_title": "A l’App Store per a iPhone i iPad, i a Google Play per a Android.",
   "download_intro": "Mode clar i fosc. Gratis i sense compte.",
   "download_notes": {
-    "play": "Estarà disponible molt aviat a Google Play.",
+    "play": "Gratis a Google Play, per a Android 7 o posterior.",
     "app_store": "Gratis a l’App Store, per a iPhone i iPad amb iOS 17 o posterior."
   },
   "screenshots_title": "Pantalles reals",

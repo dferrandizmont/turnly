@@ -26,22 +26,22 @@ Totes les funcions disponibles són obertes, sense Pro ni compres dins de l’ap
 ## Baixades
 
 <p>
-  <a href="https://play.google.com/store/apps/details?id=es.turnly.app"><img src="https://img.shields.io/badge/Google_Play-Beta-414141?logo=googleplay&amp;style=for-the-badge" alt="Beta a Google Play"></a>
+  <a href="https://play.google.com/store/apps/details?id=es.turnly.app"><img src="https://img.shields.io/badge/Google_Play-Baixa-414141?logo=googleplay&amp;style=for-the-badge" alt="Disponible a Google Play"></a>
   <a href="https://github.com/dferrandizmont/turnly/releases"><img src="https://img.shields.io/badge/Disponible_a-GitHub-181717?logo=github&amp;style=for-the-badge" alt="Disponible a GitHub"></a>
   <a href="https://apps.apple.com/es/app/turnly-cuadrante-de-turnos/id6832554552"><img src="https://img.shields.io/badge/App_Store-Baixa-0D96F6?logo=appstore&amp;style=for-the-badge" alt="Disponible a l’App Store"></a>
 </p>
 
-Android en proves obertes a Google Play; iPhone, a l’App Store. Mode clar i fosc.
+Android, a Google Play; iPhone i iPad, a l’App Store. Mode clar i fosc.
 
 **Feies servir l’app anterior d’Android?** Turnly és ara una app nova (`es.turnly.app`) i no actualitza l’antiga (`es.cuadrante.app`); es poden tenir les dues instal·lades. A l’antiga ves a Configuració › Còpia de seguretat i toca «Desa una còpia fora de Turnly»; a la nova fes servir «Importa un fitxer». Torna a configurar widgets i alarmes i desinstal·la l’antiga.
 
 <details>
 <summary>Instal·la des de Google Play</summary>
 
-Turnly és en prova oberta a Google Play, així que qualsevol pot instal·lar-la:
+Turnly és a Google Play per a tothom:
 
 1. Obre [Turnly a Google Play](https://play.google.com/store/apps/details?id=es.turnly.app) des del mòbil o l’ordinador.
-2. Instal·la l’app (si ho demana, uneix-te a la prova oberta). S’actualitzarà sola.
+2. Instal·la l’app. S’actualitzarà sola.
 
 Els comentaris, a turnly@mainshai.com.
 
@@ -160,6 +160,7 @@ dades van a la destinació que triïs. El fitxer de còpia `.turnly` no està xi
 
 ## Novetats
 
+- **1.3.1 (30-nov-2026):** Turnly surt de proves a Google Play i ja està disponible per a tothom, amb la mateixa versió a l’Android, l’iPhone i l’iPad. Un dia que un canvi aplicat va deixar buit compta com el teu proper dia lliure a la tira de resum del mes. Amb la lletra més gran, els títols del primer ús no deixen sol el signe d’interrogació en una línia. A l’iPhone, amb les mides de lletra més grans, les marques petites d’un dia ja no tapen el número. En horitzontal amb dos quadrants, el panell lateral mostra la data i el nom sencer del quadrant. Amb lector de pantalla, el Resum llegeix el total del període una sola vegada. En català i en basc la tira de resum del mes es veu sencera. A l’iPhone i l’iPad, els botons de data del formulari de canvi i «Marca com a retornat» obren el full de data de la mateixa app. Portada nova a turnly.mainshai.com.
 - **1.3.0 (26-nov-2026):** L’iPhone i l’iPad reben tot el que porten l’Android 0.12.1 i 0.13.0: crear el teu propi cicle al primer ús, el full nou per triar el dia d’inici, canvis de torn que també canvien el quadrant i es marquen al mes, «Torns treballats» fins ahir amb els previstos a part, i les correccions amb lletra gran i en horitzontal. L’app actualitza la base de dades després d’una còpia automàtica: les teves dades es conserven.
 - **0.13.0 (26-nov-2026):** Android: Els dies d’un canvi aplicat es marquen al mes i indiquen amb qui és al detall. Si en desar un canvi falta una dada, el formulari et porta directament al camp i els avisos ja no tapen «Aplica al quadrant». La tira de resum del mes sempre queda sota els dies. Amb lletra gran i en horitzontal, el Resum, el primer cop, el panell del dia i la Plantilla de plusos es llegeixen millor. Dreceres de 2 i 3 dies en crear el teu cicle.
 - **0.12.1 (23-nov-2026):** Android: app nova a Google Play (`es.turnly.app`); desa una còpia a l’antiga i importa-la aquí. Al primer ús pots crear el teu propi cicle o ajustar una rotació del catàleg. Ara pots triar la data d’inici amb dreceres per anar a dilluns passat o a avui. A «Torns treballats» veuràs els torns treballats fins ahir i, a part, els previstos a partir d’avui. En desar un canvi de torn també pots canviar el quadrant; si el canvi té torns que es poden aplicar al quadrant, veuràs «Aplicat» o «Sense aplicar» al costat de l’estat del deute. Les comunitats surten en l’idioma de l’app. Amb lletra gran, els botons dels passos del primer ús, del formulari de canvis i el botó «Aplica» de la plantilla de plusos queden a l’abast.

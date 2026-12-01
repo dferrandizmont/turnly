@@ -27,22 +27,22 @@ barneko erosketarik gabe.
 ## Deskargak
 
 <p>
-  <a href="https://play.google.com/store/apps/details?id=es.turnly.app"><img src="https://img.shields.io/badge/Google_Play-Beta-414141?logo=googleplay&amp;style=for-the-badge" alt="Google Play-ko beta"></a>
+  <a href="https://play.google.com/store/apps/details?id=es.turnly.app"><img src="https://img.shields.io/badge/Google_Play-Deskargatu-414141?logo=googleplay&amp;style=for-the-badge" alt="Google Play-n eskuragarri"></a>
   <a href="https://github.com/dferrandizmont/turnly/releases"><img src="https://img.shields.io/badge/Deskargatu-GitHub-181717?logo=github&amp;style=for-the-badge" alt="Deskargatu GitHub-etik"></a>
   <a href="https://apps.apple.com/es/app/turnly-cuadrante-de-turnos/id6832554552"><img src="https://img.shields.io/badge/App_Store-Deskargatu-0D96F6?logo=appstore&amp;style=for-the-badge" alt="App Store-n eskuragarri"></a>
 </p>
 
-Android proba irekian Google Play-n; iPhone, App Store-n. Modu argia eta iluna.
+Android, Google Play-n; iPhone eta iPad, App Store-n. Modu argia eta iluna.
 
 **Android-eko aurreko aplikazioa erabiltzen zenuen?** Turnly aplikazio berri bat da orain (`es.turnly.app`) eta ez du zaharra eguneratzen (`es.cuadrante.app`); biak batera instalatuta eduki ditzakezu. Zaharrean joan Ezarpenak › Babeskopia atalera eta sakatu «Gorde kopia bat Turnly-tik kanpo», eta berrian erabili «Inportatu fitxategia». Konfiguratu berriz widgetak eta alarmak, eta desinstalatu zaharra.
 
 <details>
 <summary>Instalatu Google Play-tik</summary>
 
-Turnly proba irekian dago Google Play-n, beraz edonork instalatu dezake:
+Turnly Google Play-n dago, guztientzat:
 
 1. Ireki [Turnly Google Play-n](https://play.google.com/store/apps/details?id=es.turnly.app) mugikorretik edo ordenagailutik.
-2. Instalatu aplikazioa (eskatzen badu, sartu proba irekian). Bere kabuz eguneratuko da.
+2. Instalatu aplikazioa. Bere kabuz eguneratuko da.
 
 Iruzkinak, turnly@mainshai.com helbidera.
 
@@ -168,6 +168,7 @@ dago zifratuta.
 
 ## Berriak
 
+- **1.3.1 (2026-11-30):** Turnly Google Play-ko probetatik atera da eta guztien eskura dago orain, bertsio berarekin Androiden, iPhonen eta iPaden. Aplikatutako truke batek egun bat nahita hutsik uzten badu, hilabeteko laburpen-barrak egun hori zure hurrengo egun libretzat hartzen du. Letra-tamaina handienean, galdera-ikurra ez da lerro batean bakarrik geratzen ongietorriko pantailetako izenburuetan. iPhonen, letra-tamaina handienetan, eguneko marka txikiek ez dute egunaren zenbakia estaltzen. Horizontalean bi egutegirekin, alboko panelak data eta egutegiaren izen osoa erakusten ditu. Laburpena atalean, pantaila-irakurgailuak behin bakarrik irakurtzen du «Aldiaren guztira, aurreikusitakoa barne». Katalanez eta euskaraz, hilabetea gorantz mugitzen baduzu, laburpen-barra osorik ikus dezakezu beheko barraren gainean. iPhone eta iPad gailuetan, trukearen formularioko data-botoiek eta Trukeen liburuko «Markatu itzulitzat» aukerak aplikazioaren data-orria irekitzen dute. Hasierako orri berria turnly.mainshai.com helbidean.
 - **1.3.0 (2026-11-26):** iPhone eta iPad gailuek Android 0.12.1 eta 0.13.0 bertsioetako guztia jasotzen dute: zure ziklo propioa lehen erabileran sortzea, hasiera eguna aukeratzeko orri berria, txanden egutegia ere aldatzen duten eta hilabetean markatuta ageri diren txanda-trukeak, «Lan egindako txandak» atzora arte eta aurreikusitakoak bereiz, eta letra handiarekin eta horizontalean egindako zuzenketak. Aplikazioak datu-basea eguneratzen du kopia automatiko baten ondoren: zure datuak gordeta geratzen dira.
 - **0.13.0 (2026-11-26):** Androiden: Aplikatutako truke baten egunak markatuta ageri dira hilabetean, eta xehetasunean norekin den ikus daiteke. Truke bat gordetzean daturen bat falta bada, leihoak zuzenean eremura eramango zaitu, eta abisuek ez dute «Aplikatu txanden egutegian» estaliko. Hilabeteko laburpen-barra beti egunen azpian dago. Letra handiz eta horizontalean, Laburpena, lehen erabilera, eguneko panela eta Osagarrien txantiloia hobeto irakurtzen dira. 2 eta 3 eguneko lasterbideak zure zikloa sortzean.
 - **0.12.1 (2026-11-23):** Androiden: aplikazio berria Google Play-n (`es.turnly.app`); gorde kopia bat zaharrean eta inportatu hemen. Lehen erabileran zure ziklo propioa sor dezakezu edo katalogoko txandaketa bat doitu. Txandaketa baten hasiera eguna orri berri batean aukeratzen da, joan den astelehenerako eta gaurkorako lasterbideekin. «Lan egindako txandak» atalean, gaur baino lehen egindako txandak eta gaurtik aurrera aurreikusitakoak bereiz ikusiko dituzu. Txanda-trukea gordetzean txanden egutegia ere alda dezakezu; trukeak egutegian aplika daitezkeen txandak baditu, «Aplikatuta» edo «Aplikatu gabe» ikusiko duzu zorraren egoeraren ondoan. Erkidegoak aplikazioaren hizkuntzan agertzen dira. Letra handiarekin, lehen erabileraren urratsetako eta trukeen formularioko botoiak eta «Osagarrien txantiloia» ataleko «Aplikatu» botoia eskura geratzen dira.
