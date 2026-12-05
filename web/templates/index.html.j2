@@ -2,7 +2,7 @@
 {% from 'base/screenshots.html.j2' import picture %}
 {% from 'base/downloads.html.j2' import download %}
 {% from 'base/faq.html.j2' import faq %}
-{% from 'icons.html.j2' import icon %}
+{% from 'icons.html.j2' import icon, statusbar %}
 {% block content %}
 {%- set light = shots[0] -%}
 {%- set dark = shots[site.screenshots.index('01-mes-oscuro')] if '01-mes-oscuro' in site.screenshots else shots[0] -%}
@@ -28,7 +28,18 @@
 <figure class="hero-shot">
 <span class="by-l">{{ picture(light, false, '(max-width: 960px) 280px, 360px') }}</span><span class="by-d">{{ picture(dark, false, '(max-width: 960px) 280px, 360px') }}</span>
 </figure>
+{#- On a computer the demo sits in a phone drawn in CSS (no brand: metal rim, black glass, island, side buttons), the same as Gift
+    Huddle's web; the status bar says 12:42, the demo's own «now». On a phone (960 px and less) the frame goes away: the page already is a
+    phone screen. The frame only shows once the demo has started (.demo-ready). -#}
+<div class="hero-phone">
+<i class="hw hw-l hw-act" aria-hidden="true"></i><i class="hw hw-l hw-vu" aria-hidden="true"></i><i class="hw hw-l hw-vd" aria-hidden="true"></i><i class="hw hw-r hw-pw" aria-hidden="true"></i><i class="hw hw-r hw-cam" aria-hidden="true"></i>
+<div class="scr-w"><div class="scr">
+<div class="s-sb" aria-hidden="true"><b>12:42</b><span></span>{{ statusbar() }}</div>
+<i class="s-isl" aria-hidden="true"></i>
 <div class="board app" id="board" hidden data-demo='{{ c.demo | tojson }}' role="group" aria-label="{{ c.demo.label }}"></div>
+<i class="s-home" aria-hidden="true"></i>
+</div></div>
+</div>
 </div>
 </section>
 

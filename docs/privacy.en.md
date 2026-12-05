@@ -108,13 +108,14 @@ which are not part of the system backup. Only this app's widgets read it.
 The address is **turnly@mainshai.com**, defined in `kSupportEmail`
 (`app/lib/core/config.dart`); the build can override it with `--dart-define=SUPPORT_EMAIL=...`.
 Mail circuit (outside the app, since 16 Nov 2026): Cloudflare Email Routing receives and forwards to a Gmail mailbox,
-where mail is read and answered; a Gmail filter keeps a copy in Proton. Since 20 Nov 2026 replies go out through
-Resend's SMTP (`smtp.resend.com`, domain `mainshai.com` in the Ireland region), with open and click tracking turned
-off: no pixel, no rewritten links and no unsubscribe footer. Resend keeps a copy of each reply and its sending log in
-the United States for 30 days after sending (it keeps backups for seven days). Until 20 Nov 2026 the intended service
-was Brevo's SMTP, with an open pixel and rewritten links (anonymous tracking), but only the owner's test emails were
-sent from turnly@mainshai.com; Brevo keeps the log of those tests under its retention rule (12 months). The policy covers it under “If you write to us”, “Who receives the data”, “International
-transfers” and “Retention”.
+where mail is read; a Gmail filter keeps a copy in Proton. Since 1 Dec 2026 replies are written in Thunderbird (synced
+with Gmail) and go out through Cloudflare Email Sending's SMTP, with no open pixel and no rewritten links;
+Cloudflare does not keep the messages once delivered (message preview, "Email preview", has been off since before the first send; confirmed by the owner on 1 Dec 2026), but it does keep
+a technical log of forwarded and sent emails that the owner can view for 30 days. Until 20 Nov 2026 the policy said replies went out through Brevo and, from 20 Nov to 1 Dec 2026, through
+Resend (Gmail “Send mail as” with `smtp.resend.com`); neither was ever used to send a reply to anyone who wrote in
+(Brevo only sent the owner's test emails; Resend at most carried the owner's test of 20 Nov; confirmed by the owner on 1 Dec 2026).
+Neither is used any more; the owner deleted what Brevo held and closed the account (confirmed on 1 Dec 2026). The policy covers it under “If you write to us”, “Who receives
+the data”, “International transfers” and “Retention”.
 "Open-source licences" opens Flutter's licence page, offline.
 "Privacy policy" (Settings › Help) opens the website in the **external browser**, only when tapped, through the
 official `url_launcher` plugin. It sends no roster data and adds no `INTERNET` permission to the app: the browser

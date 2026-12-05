@@ -1,6 +1,6 @@
 # Política de privacidad de Turnly
 
-Última actualización: 20 de noviembre de 2026 · versión 2026-11-20
+Última actualización: 1 de diciembre de 2026 · versión 2026-12-01
 
 Turnly es una app de calendario de turnos para quien trabaja a turnos en España. Es una app independiente: no
 está creada, revisada ni respaldada por ninguna empresa, administración ni sindicato.
@@ -9,7 +9,7 @@ Resumen: **no tienes cuenta, no hay servidor propio y tus turnos se quedan en tu
 gratuita y de código abierto, y no envía datos ni informes de errores a nadie. Lo único que puede sacar tus datos del
 móvil son las copias de seguridad de tu cuenta de Google o de Apple, la copia diaria en la carpeta que elijas (en
 Android, si la activas) y los archivos o calendarios que tú decidas exportar, y eso lo controlas tú. Si nos escribes, Cloudflare reenvía tu mensaje a Gmail y se
-guarda una copia en Proton. Enviamos las respuestas a través de Resend, sin seguimiento de aperturas ni de clics
+guarda una copia en Proton. Enviamos las respuestas a través de Cloudflare, sin seguimiento de aperturas ni de clics
 (detalle en «Si nos escribes»).
 
 ## 1. Responsable del tratamiento
@@ -124,38 +124,31 @@ derecho de protección de datos, tratamos tu solicitud para cumplir las obligaci
 formularla, ejercerla o defendernos frente a ella (art. 6.1.f), durante el tiempo necesario para ello. Por el camino
 intervienen estos proveedores:
 
-- **Cloudflare** (Cloudflare, Inc., Estados Unidos) recibe el mensaje en nuestro dominio y lo reenvía al momento. No
-  guarda el mensaje, pero sí un registro técnico del reenvío (remitente, destinatario, asunto, fecha y resultado). Lo
-  conserva durante el plazo que fija su servicio, que no hemos podido confirmar, igual que las opciones para borrarlo;
-  si nos pides la supresión, trasladaremos también la solicitud a Cloudflare y te informaremos del resultado. Cloudflare trata el correo también
-  en Estados Unidos.
-- **Google** (Gmail; Google Ireland Limited) es el buzón donde leemos tu mensaje, te respondemos y guardamos la
-  conversación. Google puede tratar estos datos también en Estados Unidos.
+- **Cloudflare** (Cloudflare, Inc., Estados Unidos) recibe tu mensaje en nuestro dominio y lo reenvía al momento a
+  nuestro buzón, y también envía nuestras respuestas. No conserva los mensajes una vez entregados, pero sí un registro
+  técnico de cada reenvío y de cada respuesta (remitente, destinatario, asunto, fecha, comprobaciones de autenticación y
+  resultado de la entrega). Nosotros podemos consultar ese registro durante 30 días; Cloudflare no publica cuánto tiempo
+  lo conserva ni si se puede borrar antes. Si nos pides la supresión, trasladaremos también la solicitud a Cloudflare y
+  te informaremos del resultado. Cloudflare trata el correo también en Estados Unidos.
+- **Google** (Gmail; Google Ireland Limited) es el buzón donde leemos tu mensaje, guardamos nuestras respuestas y
+  conservamos la conversación. Google puede tratar estos datos también en Estados Unidos.
 - **Proton** (Proton AG, Suiza) guarda una copia de los mensajes que recibimos, como respaldo. Desde ahí no
   respondemos.
-- **Resend** (Plus Five Five, Inc., Estados Unidos) envía nuestras respuestas, que salen desde turnly@mainshai.com, por
-  lo que trata su contenido. Las envía desde sus servidores de Irlanda, pero guarda los datos en Estados Unidos: una copia de cada respuesta (que
-  puede incluir tu mensaje, si va citado debajo) y su registro de envío (destinatario, asunto, fecha y si se entregó).
-  Según Resend, conserva cada respuesta y su registro de envío durante 30 días desde el envío, y sus copias de
-  seguridad se conservan durante siete días. Tenemos desactivado el seguimiento de aperturas y de clics: nuestras
-  respuestas no llevan ninguna imagen de seguimiento y sus enlaces no se cambian. Resend usa sus propios subencargados
-  (por ejemplo, Amazon Web Services para el envío), en Estados Unidos; la lista está en
-  https://resend.com/legal/subprocessors.
 
-**Brevo, hasta el 20 de noviembre de 2026.** Hasta esa fecha, esta política decía que las respuestas salían por Brevo
-(Sendinblue SAS, que opera como Brevo, Francia), que añade a los correos una imagen invisible (un píxel) que registra si
-se abren y cambia los enlaces por otros suyos que registran si se pulsan. Antes del cambio a Resend, desde
-turnly@mainshai.com solo se enviaron por Brevo pruebas del titular, ninguna respuesta a quien nos escribiera. Brevo
-conserva el registro de esas pruebas y lo borra automáticamente doce meses después de cada envío (el borrado puede
-tardar hasta un día más). Vamos a pedir a Brevo que borre antes ese historial y a cerrar la cuenta.
+No añadimos a nuestras respuestas imágenes invisibles ni enlaces que registren si las abres o las pulsas y, según su
+documentación, Cloudflare tampoco.
 
-Guardamos la conversación en Gmail y la copia en Proton como máximo un año desde el último mensaje de la
-conversación, salvo que necesitemos conservarlas más tiempo para atender una reclamación. Hacemos una limpieza cada
-tres meses y en cada una borramos lo que cumpliría el año antes de la siguiente. Según Resend, conserva cada respuesta
-y su registro de envío durante 30 días desde el envío, y sus copias de seguridad se conservan durante siete días. Si
-nos pides que borremos tus mensajes antes y procede la supresión, borramos los mensajes de Gmail y Proton y pedimos a
-Resend que elimine las respuestas y los registros de envío que aún conserve (solo se puede pidiéndoselo a su servicio
-de ayuda). Si debemos conservar algún dato, te explicaremos cuál y por qué.
+Guardamos la conversación en Gmail (y en el programa de correo de nuestro ordenador, que se sincroniza con Gmail) y la
+copia en Proton como máximo un año desde el último mensaje de la conversación, salvo que necesitemos conservarlas más
+tiempo para atender una reclamación. Hacemos una limpieza cada tres meses y en cada una borramos lo que cumpliría el año
+antes de la siguiente. Si dejamos de usar alguno de esos servicios, borramos lo que haya en él. Si nos pides que
+borremos tus mensajes antes y procede la supresión, los borramos de todos ellos. Si debemos conservar algún dato, te
+explicaremos cuál y por qué.
+
+Hasta el 20 de noviembre de 2026 esta política decía que enviábamos las respuestas a través de Brevo (Sendinblue SAS,
+Francia) y, del 20 de noviembre al 1 de diciembre de 2026, a través de Resend (Plus Five Five, Inc., Estados Unidos).
+Por ninguno de los dos se envió ninguna respuesta a quien nos escribiera, solo pruebas del titular. Ya no usamos
+ninguno de los dos para este correo, hemos borrado lo que guardaba Brevo y hemos cerrado su cuenta.
 
 ## 3. Para qué y con qué base jurídica
 
@@ -180,15 +173,12 @@ Si nos escribes, el correo de soporte pasa por estos proveedores, cada uno en el
 
 | Proveedor | Para qué | Dónde |
 |---|---|---|
-| Cloudflare, Inc. | Recibir y reenviar el correo de soporte; registro técnico del reenvío | EE. UU. |
+| Cloudflare, Inc. | Recibir y reenviar el correo de soporte, enviar las respuestas; registro técnico de reenvíos y envíos | EE. UU. |
 | Google Ireland Limited (Gmail) | Buzón del correo de soporte | Irlanda; Google LLC puede tratar datos en EE. UU. |
 | Proton AG | Copia de respaldo del correo recibido | Suiza |
-| Plus Five Five, Inc. (Resend) | Enviar las respuestas; copia de cada respuesta y su registro de envío durante 30 días desde el envío (sus copias de seguridad se conservan siete días); sin seguimiento de aperturas ni de clics | EE. UU. (el envío sale de Irlanda) |
-| Sendinblue SAS (Brevo), RCS París 498 019 298 | Hasta el 20 de noviembre de 2026, servicio de envío previsto; solo envió pruebas del titular, cuyo registro borra automáticamente doce meses después de cada envío, aunque el borrado puede tardar hasta un día más | UE (Francia) |
 
 Usamos una cuenta de Gmail normal, sin contrato de encargo con Google: Google trata esos correos según sus propias
-condiciones. Resend trata las respuestas como encargado del tratamiento, con el acuerdo de tratamiento de datos (art.
-28 del RGPD) que se aplica a todas sus cuentas (https://resend.com/legal/dpa).
+condiciones.
 
 ## 5. Transferencias internacionales
 La app no realiza transferencias de datos. Los servicios externos que decidas utilizar (tu correo, nube, calendario
@@ -197,27 +187,21 @@ sincronizado, destino de una exportación o la tienda en la que valores la app) 
 En el correo de soporte, Cloudflare y Google pueden tratar datos en Estados Unidos. Cloudflare, Inc. y Google LLC
 están adheridas al Marco de Privacidad de Datos UE-EE. UU. (decisión de adecuación de la Comisión Europea de 10 de
 julio de 2023); el acuerdo de tratamiento de datos de Cloudflare incluye además cláusulas contractuales tipo. Proton
-está en Suiza, país con decisión de adecuación de la Comisión Europea. Resend (Plus Five Five, Inc.) guarda en Estados
-Unidos las respuestas y su registro, aunque el envío salga de Irlanda; esa transferencia se ampara en la adhesión de
-Resend al Marco de Privacidad de Datos UE-EE. UU. y en las cláusulas contractuales tipo de la Comisión Europea (módulo
-2) que incorpora su acuerdo de tratamiento de datos (https://resend.com/legal/dpa); también puedes pedirnos
-información en el correo de contacto. Brevo, el servicio previsto hasta el 20 de noviembre de 2026, es una empresa
-francesa y, según su documentación, aloja los datos en la Unión Europea.
+está en Suiza, país con decisión de adecuación de la Comisión Europea.
 
 ## 6. Cuánto tiempo se conservan
 
 - **Datos en tu móvil:** hasta que desinstales la app o borres sus datos desde los ajustes del sistema (y, en su
   caso, de las copias de seguridad de tu cuenta, de los archivos que hayas exportado y de las copias diarias de la
   carpeta que elegiste, que siguen en ella hasta que las borres tú).
-- **Correos de soporte:** la conversación en Gmail y la copia en Proton, como máximo un año desde el último mensaje de
-  la conversación, con una limpieza cada tres meses, salvo que necesitemos conservarlas más tiempo para atender una
-  reclamación. Según Resend, conserva cada respuesta y su registro de envío durante 30 días desde el envío, y sus
-  copias de seguridad se conservan durante siete días. Puedes pedir la supresión antes. Si procede, borramos los
-  mensajes de Gmail y Proton y pedimos a Resend que elimine las respuestas y los registros de envío que aún conserve.
-  Si debemos conservar algún dato, te explicaremos cuál y por qué (detalle en «Si nos escribes»).
-  Cloudflare conserva su registro técnico del reenvío durante el plazo que fija su servicio, que no hemos podido
-  confirmar; si nos pides la supresión, le trasladaremos también la solicitud y te informaremos del resultado. Sobre lo
-  que queda en Brevo, ver «Si nos escribes».
+- **Correos de soporte:** la conversación en Gmail (y en el programa de correo de nuestro ordenador, que se sincroniza
+  con Gmail) y la copia en Proton, como máximo un año desde el último mensaje de la conversación, con una limpieza cada
+  tres meses, salvo que necesitemos conservarlas más tiempo para atender una reclamación. Cloudflare no conserva los
+  mensajes una vez entregados; su registro técnico de reenvíos y respuestas podemos consultarlo durante 30 días, y
+  Cloudflare no publica cuánto tiempo lo conserva. Puedes pedir la supresión antes. Si procede, borramos los mensajes
+  de Gmail, del programa de correo y de Proton y trasladamos la solicitud a Cloudflare, y te informaremos del
+  resultado. Si debemos conservar algún dato, te explicaremos cuál y por qué
+  (detalle en «Si nos escribes»).
 
 ## 7. Tus derechos
 

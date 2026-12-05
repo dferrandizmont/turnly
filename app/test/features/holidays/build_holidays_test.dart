@@ -651,7 +651,9 @@ void main() {
       // Ceuta and Melilla have theirs too.
       for (final code in ['51001', '52001']) {
         expect(
-          entries.where((e) => isBundledLocalOf(e, code)),
+          entries.where(
+            (e) => isBundledLocalOf(e, code) && e.date.year == 2026,
+          ),
           hasLength(2),
           reason: code,
         );

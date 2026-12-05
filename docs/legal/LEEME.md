@@ -46,13 +46,13 @@ del lanzamiento.
 
 Decisiones ya tomadas en el texto, por si quieres cambiarlas: titular Daniel Mont Ferrandiz; correo
 `turnly@mainshai.com` (el de la app desde el 30-oct-2026; antes `dev@mainshai.com`). Desde el 16-nov-2026
-Cloudflare Email Routing lo reenvía a un buzón de Gmail y una copia va a Proton; las respuestas salen desde el
-20-nov-2026 por Resend, sin seguimiento (del 16 al 20-nov el servicio previsto era Brevo, con su píxel de apertura y
-sus enlaces de clic en modo anónimo, pero solo envió pruebas del titular; ver «Respuestas por Resend» abajo): la política lo cuenta en «Si nos escribes», «Quién recibe los
+Cloudflare Email Routing lo reenvía a un buzón de Gmail y una copia va a Proton; desde el 1-dic-2026 las respuestas se
+escriben en Thunderbird y salen por Cloudflare Email Sending, sin seguimiento (del 20-nov al 1-dic la política decía
+Resend, pero por Resend no se envió ninguna respuesta, como mucho la prueba del titular del 20-nov; del 16 al 20-nov decía Brevo, que solo envió pruebas del titular y cuya cuenta
+está cerrada; ver «Respuestas por Cloudflare Email Sending» y «Respuestas por Resend» abajo): la política lo cuenta en «Si nos escribes», «Quién recibe los
 datos», «Transferencias internacionales» y «Cuánto tiempo se conservan», y si el titular cambia de proveedor hay que
 cambiar esos cuatro apartados; conservación de correos «como máximo un año desde el último mensaje de la conversación», con una limpieza cada tres meses que borra lo que cumpliría el año antes de la siguiente (plazo común a todas las apps desde el
-16-nov-2026), en Gmail y Proton; Resend y Brevo no entran en esa limpieza: Resend borra solo a los 30 días, y la regla
-de retención de Brevo (desde el 20-nov-2026) borra cada registro de envío de las pruebas 12 meses después del envío; fecha de última actualización la de la redacción. No se publica el NIF: el RGPD pide identificar al responsable y un contacto, y una app gratuita sin
+16-nov-2026), en Gmail, Thunderbird y Proton; fecha de última actualización la de la redacción. No se publica el NIF: el RGPD pide identificar al responsable y un contacto, y una app gratuita sin
 actividad económica no está obligada a darlo por la LSSI.
 
 Pendientes: la decisión 13 de `docs/preguntas.md` (ausencias de salud fuera de toda copia automática) no está
@@ -61,7 +61,54 @@ implementada, y la política dice la verdad actual (van en las copias); si se im
 (Apple): no se recopilan datos. La versión inglesa (`politica-privacidad.en.md`) es una traducción de cortesía; manda
 la española.
 
+### Respuestas por Cloudflare Email Sending (2026-12-01)
+
+**Por qué:** Gmail retira en enero de 2027 «Enviar como» con servidores SMTP externos, que era como estaba previsto
+responder por Resend. Desde el 1-dic-2026 el titular responde desde Thunderbird (sincronizado con Gmail, donde quedan
+las respuestas enviadas) con el SMTP de **Cloudflare Email Sending**. Sin píxel de aperturas ni enlaces reescritos.
+La entrada no cambia: Cloudflare Email Routing reenvía a Gmail y un filtro de Gmail deja una copia en Proton.
+
+**Texto que manda:** `Projects/web/revision-webs-2026-11-16/clausula-correo-2026-12.md` (revisado por Fable el
+1-dic-2026), con el segundo texto de transición de Brevo, adaptado a Turnly.
+
+**Confirmado por el titular el 2026-12-01:** (1) Turnly ya no envía nada por Resend: responde solo con Thunderbird y
+Cloudflare Email Sending; (2) por Resend no se envió ninguna respuesta a nadie (como mucho, la prueba del titular del 20-nov que recoge el apartado «Respuestas por Resend»); (3) lo que llega a
+dev@mainshai.com también se responde por Cloudflare Email Sending; (4) ha borrado lo que guardaba Brevo y ha cerrado la
+cuenta; (5) «Email preview» de Cloudflare estaba desactivada antes del primer envío por Cloudflare Email Sending. Con (2), Resend no tiene datos de personas usuarias y sale de la política como proveedor.
+
+**Qué cambió en la política (es y en, versión 2026-12-01):** viñeta de Cloudflare con el envío de las respuestas y el
+registro técnico de reenvíos y envíos (consultable 30 días; Cloudflare no publica su plazo); Gmail «guardamos nuestras
+respuestas»; frase de que ni nosotros ni Cloudflare añadimos imágenes invisibles ni enlaces de seguimiento;
+conservación en Gmail, Thunderbird y Proton, con «si dejamos de usar alguno de esos servicios, borramos lo que haya en
+él»; fila de Cloudflare ampliada al envío; fuera Resend como proveedor (viñeta, fila, frase del DPA del art. 28, frase
+de transferencias DPF + SCC, plazo de 30 + 7 días y petición de borrado en la supresión) y fuera la fila de Brevo, su
+frase de transferencias y su párrafo de conservación. **Transición** (adaptación propia de Turnly: la cláusula modelo
+solo prevé Brevo con respuestas enviadas): un único párrafo que dice que hasta el 20-nov la política nombraba a Brevo y
+del 20-nov al 1-dic a Resend, que por ninguno se envió respuesta alguna a quien nos escribiera (por Brevo solo pruebas
+del titular), que ya no se usa ninguno y que lo de Brevo está borrado y su cuenta cerrada. Sin la frase de la imagen
+invisible y los enlaces de respuestas anteriores, porque no las hubo.
+
+**Antes de publicar la web:** comprobar en Cloudflare que «Email preview» está desactivada en los dominios de Email
+Sending y que no hubo envíos con ella activa en los 7 días anteriores (si se reactiva, la viñeta de Cloudflare debe
+decir que guarda una copia de cada respuesta unos 7 días), que eso no afecta a Email Routing, y en
+dataprivacyframework.gov que Cloudflare, Inc. y Google LLC siguen activas.
+
+**Limpieza trimestral (sustituye a la de Resend):** Gmail, Thunderbird y Proton con el plazo de un año; comprobar que
+Thunderbird sigue enviando por el SMTP de Cloudflare Email Sending y que «Email preview» sigue desactivada. En una
+solicitud de derechos, el registro de Cloudflare (reenvíos y envíos) se consulta en su panel los 30 días que lo deja
+ver; para lo anterior, pedírselo a Cloudflare. Lo de Resend del procedimiento de abajo ya no aplica.
+
+**Pendiente de Daniel:** solo decidir si cierra la cuenta de Resend (la usan otras apps; no afecta a la política de
+Turnly). La «Duda abierta (dev@mainshai.com)» de abajo queda resuelta por la confirmación (3).
+
+**Brevo:** cuenta cerrada y datos borrados (confirmado por el titular el 1-dic-2026). Sustituye al «Pendiente de
+Daniel» de Brevo de «Respuestas por Resend».
+
 ### Respuestas por Resend (2026-11-20)
+
+*Histórico: Resend era el servicio previsto del 20-nov al 1-dic-2026, pero no se llegó a responder a nadie por él (solo la prueba del titular del 20-nov)
+(confirmado por el titular el 1-dic-2026); desde esa fecha las respuestas salen por Cloudflare Email Sending (apartado
+anterior). Lo de abajo describe lo que se decidió el 20-nov.*
 
 **Decisión de Daniel (20-11-2026):** fuera el seguimiento de las respuestas de soporte en todas sus apps. Brevo, en el
 plan gratuito, ponía un píxel y reescribía los enlaces, y eso pide un consentimiento previo que no se pedía (ePrivacy

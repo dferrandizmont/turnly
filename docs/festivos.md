@@ -425,8 +425,8 @@ revisó a mano el 31-oct-2026 contra el boletín oficial de cada municipio (tabl
 | Locales Cataluña (Mochila) | 870 de 947 municipios (1.739 días) | **pendiente** (DOGC, diciembre de 2026) |
 | Locales Madrid (Mochila) | 163 de 179 municipios (331 días) | **pendiente** (BOCM, diciembre de 2026) |
 | Locales Murcia (BORM, calendario laboral) | 45 de 45 municipios | 45 de 45 municipios |
-| **Capitales de provincia** (50) | **50 de 50** | **31 de 50** (faltan las de CT, MD, CM, AR, VC, CB, León y Pamplona) |
-| Ceuta y Melilla, locales | las dos | pendiente (BOCCE, BOME) |
+| **Capitales de provincia** (50) | **50 de 50** | **39 de 50** (faltan las de CT, MD, CM y León) |
+| Ceuta y Melilla, locales | las dos | las dos |
 | Resto de municipios, locales | no hay | no hay |
 | Índice de municipios (INE) | 8.132 municipios, 19 comunidades | igual |
 
@@ -459,12 +459,12 @@ Dos días por capital (dd/mm). «Mochila» = viene del repositorio hermano; el r
 | Jaén (23050) | ES-AN | 11/06, 25/11 | [BOJA núm. 197, 14.10.2025](https://www.juntadeandalucia.es/boja/2025/197/28) | 11/06, 18/10 | [BOJA núm. 210, 29.10.2026](https://www.juntadeandalucia.es/boja/2026/210/BOJA26-210-00021-14189-01_00345419.pdf) |
 | Málaga (29067) | ES-AN | 19/08, 08/09 | [BOJA núm. 197, 14.10.2025](https://www.juntadeandalucia.es/boja/2025/197/28) | 19/08, 08/09 | [BOJA núm. 210, 29.10.2026](https://www.juntadeandalucia.es/boja/2026/210/BOJA26-210-00021-14189-01_00345419.pdf) |
 | Sevilla (41091) | ES-AN | 22/04, 04/06 | [BOJA núm. 197, 14.10.2025](https://www.juntadeandalucia.es/boja/2025/197/28) | 14/04, 27/05 | [BOJA núm. 210, 29.10.2026](https://www.juntadeandalucia.es/boja/2026/210/BOJA26-210-00021-14189-01_00345419.pdf) |
-| Huesca (22125) | ES-AR | 22/01, 10/08 | [BOA núm. 225, 20.11.2025](https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1421874360606) | — | pendiente (BOA, nov.) |
-| Teruel (44216) | ES-AR | 07/04, 13/07 | [BOA núm. 225, 20.11.2025](https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1421874360606) | — | pendiente (BOA, nov.) |
-| Zaragoza (50297) | ES-AR | 29/01, 05/03 | [BOA núm. 225, 20.11.2025](https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1421874360606) | — | pendiente (BOA, nov.) |
+| Huesca (22125) | ES-AR | 22/01, 10/08 | [BOA núm. 225, 20.11.2025](https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1421874360606) | 22/01, 10/08 | [BOA núm. 230, 27.11.2026](https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1476882940808) |
+| Teruel (44216) | ES-AR | 07/04, 13/07 | [BOA núm. 225, 20.11.2025](https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1421874360606) | 30/03, 12/07 | [BOA núm. 230, 27.11.2026](https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1476882940808) |
+| Zaragoza (50297) | ES-AR | 29/01, 05/03 | [BOA núm. 225, 20.11.2025](https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1421874360606) | 29/01, 05/03 | [BOA núm. 230, 27.11.2026](https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1476882940808) |
 | Oviedo (33044) | ES-AS | 26/05, 21/09 | [BOPA núm. 114, 16.6.2025 (Cód. 2025-04744)](https://miprincipado.asturias.es/documents/d/guest/2025-04744) | 18/05, 21/09 | [BOPA núm. 110, 10.6.2026 (Cód. 2026-04656)](https://www.asturias.es/bopa/2026/06/10/2026-04656.pdf) |
-| Santander (39075) | ES-CB | 25/05, 25/07 | [BOC núm. 238, 11.12.2025, CVE-2025-10276](https://boc.cantabria.es/boces/verAnuncioAction.do?idAnuBlob=428192) | — | pendiente (BOC, dic.) |
-| Ceuta (51001) | ES-CE | 20/03, 13/06 | [BOCCE núm. 6.549, 19.9.2025](https://www.ceuta.es/ceuta/component/jdownloads/finish/1960-septiembre/22923-bocce-6549-19-09-2025?Itemid=0) | — | pendiente (BOCCE) |
+| Santander (39075) | ES-CB | 25/05, 25/07 | [BOC núm. 238, 11.12.2025, CVE-2025-10276](https://boc.cantabria.es/boces/verAnuncioAction.do?idAnuBlob=428192) | 17/05, 30/08 | [BOC núm. 224, 20.11.2026, CVE-2026-9104](https://boc.cantabria.es/boces/verAnuncioAction.do?idAnuBlob=443286) |
+| Ceuta (51001) | ES-CE | 20/03, 13/06 | [BOCCE núm. 6.549, 19.9.2025](https://www.ceuta.es/ceuta/component/jdownloads/finish/1960-septiembre/22923-bocce-6549-19-09-2025?Itemid=0) | 10/03, 02/09 | [BOCCE núm. 6.666, 3.11.2026, anuncio 731](https://www.ceuta.es/ceuta/component/jdownloads/finish/1983-noviembre/23314-bocce-6666-03-11-2026?Itemid=534) |
 | Ávila (05019) | ES-CL | 02/05, 15/10 | [BOP de Ávila núm. 186, 26.9.2025](https://www.diputacionavila.es/bops/2025/26-09-2025/26-09-2025_188425.pdf) | 03/05, 15/10 | [BOP de Ávila núm. 129, 8.7.2026](https://www.diputacionavila.es/bops/2026/08-07-2026/08-07-2026_144826.pdf) |
 | Burgos (09059) | ES-CL | 12/06, 29/06 | [BOP de Burgos núm. 165, 3.9.2025, CVE BOPBUR-2025-04120 (anuncio 202504120)](http://bopbur.diputaciondeburgos.es/sites/default/files/private/publicado/bopbur-2025-165/bopbur-2025-165-anuncio-202504120.pdf) | 04/06, 29/06 | [BOP de Burgos núm. 202, 23.10.2026, CVE BOPBUR-2026-04503 (anuncio 202604503)](http://bopbur.diputaciondeburgos.es/sites/default/files/private/publicado/bopbur-2026-202/bopbur-2026-202-anuncio-202604503.pdf) |
 | León (24089) | ES-CL | 24/06, 05/10 | [BOP de León núm. 177, 17.9.2025, CVE BOP-LE-2025-177019](https://bop.dipuleon.es/export/sites/bop/.galleries/Documentos-BOPs-en-PDF/bop-17_09_2025-8096efeb-92fa-11f0-a28c-dd38f9a6a5be-1758084338473.pdf) | — | pendiente (BOP de León: la capital no está aún) |
@@ -489,15 +489,15 @@ Dos días por capital (dd/mm). «Mochila» = viene del repositorio hermano; el r
 | Pontevedra (36038) | ES-GA | 18/02, 11/07 | [DOG núm. 210, 30.10.2025](https://www.xunta.gal/dog/Publicados/2025/20251030/AnuncioG0767-221025-0001_es.html) | 10/02, 29/03 | [DOG núm. 204, 26.10.2026](https://www.xunta.gal/dog/Publicados/2026/20261026/AnuncioG0767-161026-0001_es.html) |
 | Palma (07040) | ES-IB | 20/01, 24/06 | [BOIB núm. 129, 27.9.2025 (anuncio 10694)](https://www.caib.es/sites/calendarilaboral/f/529360) | 20/01, 24/06 | [BOIB núm. 83, 2.7.2026 (registro 6638)](https://www.caib.es/eboibfront/pdf/es/2026/83/1223136) |
 | Murcia (30030) | ES-MC | 07/04, 15/09 | [BORM núm. 163, 17.7.2025, pág. 19390](https://www.borm.es/services/anuncio/ano/2025/numero/3546/pdf?id=837607) | 30/03, 14/09 | [BORM núm. 171, 27.7.2026](https://www.borm.es/services/anuncio/844400/pdf) |
-| Melilla (52001) | ES-ML | 08/09, 17/09 | [BOME núm. 6315, 3.10.2025, art. 1033](https://bomemelilla.es/bome/descargar/BOME-A-2025-1033.pdf) | — | pendiente (BOME) |
-| Pamplona/Iruña (31201) | ES-NC | 30/11, 03/12 | [BON núm. 241, 2.12.2025](https://bon.navarra.es/es/anuncio/-/texto/2025/241/12) | — | pendiente: solo se sabe el 3 dic (BON 2026/103); el propio, tras el 15 nov |
+| Melilla (52001) | ES-ML | 08/09, 17/09 | [BOME núm. 6315, 3.10.2025, art. 1033](https://bomemelilla.es/bome/descargar/BOME-A-2025-1033.pdf) | 08/09, 17/09 | [BOME extraordinario núm. 43, 30.9.2026, art. 108](https://bomemelilla.es/bome/descargar/BOME-AX-2026-108.pdf) |
+| Pamplona/Iruña (31201) | ES-NC | 30/11, 03/12 | [BON núm. 241, 2.12.2025](https://bon.navarra.es/es/anuncio/-/texto/2025/241/12) | 29/11, 03/12 | [BON núm. 243, 4.12.2026](https://bon.navarra.es/es/anuncio/-/texto/2026/243/20) (el 3 dic, común a toda Navarra: BON núm. 103, 28.5.2026) |
 | Bilbao (48020) | ES-PV | 31/07, 28/08 | [BOB núm. 148, 6.8.2025](https://www.euskadi.eus/contenidos/informacion/5907/es_2296/calendario-laboral-BIZKAIA-2026-modificacion-cas.pdf) | 31/07, 27/08 | [BOB núm. 181, 22.9.2026, BOB-2026a181-(III-145), pp. 220-224](https://www.bizkaia.eus/lehendakaritza/Bao_bob/2026/09/BOB-2026a181.pdf) |
 | Donostia/San Sebastián (20069) | ES-PV | 20/01, 31/07 | [BOG de 4.9.2025 (núm. 168, según una fuente secundaria; el PDF no lo imprime)](https://egoitza.gipuzkoa.eus/gao-bog/castell/bog/2025/09/04/c2506163.pdf) | 20/01, 31/07 | [BOG núm. 187 (número según una fuente secundaria), 1.10.2026](https://egoitza.gipuzkoa.eus/gao-bog/castell/bog/2026/10/01/c2606250.pdf) |
 | Vitoria-Gasteiz (01059) | ES-PV | 28/04, 05/08 | [BOTHA núm. 82, 21.7.2025](https://www.araba.eus/BOTHA/Boletines/2025/082/2025_082_02192_C.pdf) | 28/04, 05/08 | [BOTHA núm. 116, 9.10.2026 (anuncio 2026-02851)](https://www.araba.eus/BOTHA/Boletines/2026/116/2026_116_02851_C.pdf) |
 | Logroño (26089) | ES-RI | 11/06, 21/09 | [BOR núm. 159, 19.8.2025, p. 14492](https://ias1.larioja.org/boletin/Bor_Boletin_visor_Servlet?referencia=36153930-1-PDF-571537) | 11/06, 21/09 | [BOR núm. 160, 21.8.2026, p. 14689](https://ias1.larioja.org/boletin/Bor_Boletin_visor_Servlet?referencia=41863576-1-PDF-579228) |
-| Alacant/Alicante (03014) | ES-VC | 16/04, 23/06 | [DOGV núm. 10238, 14.11.2025](https://dogv.gva.es/datos/2025/11/14/pdf/2025_46326_es.pdf) | — | pendiente (DOGV, nov.) |
-| Castelló de la Plana/Castellón de la Plana (12040) | ES-VC | 09/03, 29/06 | [DOGV núm. 10238, 14.11.2025](https://dogv.gva.es/datos/2025/11/14/pdf/2025_46326_es.pdf) | — | pendiente (DOGV, nov.) |
-| València (46250) | ES-VC | 22/01, 13/04 | [DOGV núm. 10238, 14.11.2025](https://dogv.gva.es/datos/2025/11/14/pdf/2025_46326_es.pdf) | — | pendiente (DOGV, nov.) |
+| Alacant/Alicante (03014) | ES-VC | 16/04, 23/06 | [DOGV núm. 10238, 14.11.2025](https://dogv.gva.es/datos/2025/11/14/pdf/2025_46326_es.pdf) | 08/04, 24/06 | [DOGV núm. 10508, 4.12.2026](https://dogv.gva.es/datos/2026/12/04/pdf/2026_38161_es.pdf) |
+| Castelló de la Plana/Castellón de la Plana (12040) | ES-VC | 09/03, 29/06 | [DOGV núm. 10238, 14.11.2025](https://dogv.gva.es/datos/2025/11/14/pdf/2025_46326_es.pdf) | 01/03, 29/06 | [DOGV núm. 10508, 4.12.2026](https://dogv.gva.es/datos/2026/12/04/pdf/2026_38161_es.pdf) |
+| València (46250) | ES-VC | 22/01, 13/04 | [DOGV núm. 10238, 14.11.2025](https://dogv.gva.es/datos/2025/11/14/pdf/2025_46326_es.pdf) | 22/01, 05/04 | [DOGV núm. 10508, 4.12.2026](https://dogv.gva.es/datos/2026/12/04/pdf/2026_38161_es.pdf) |
 | Barcelona (08019) | ES-CT | 25/05, 24/09 | [Dades Obertes Catalunya b4eh-r8up](https://analisi.transparenciacatalunya.cat/Treball/Calendari-de-festes-locals-a-Catalunya/b4eh-r8up) (Mochila) | — | pendiente (DOGC, dic.) |
 | Girona (17079) | ES-CT | 25/07, 29/10 | [Dades Obertes Catalunya b4eh-r8up](https://analisi.transparenciacatalunya.cat/Treball/Calendari-de-festes-locals-a-Catalunya/b4eh-r8up) (Mochila) | — | pendiente (DOGC, dic.) |
 | Lleida (25120) | ES-CT | 11/05, 29/09 | [Dades Obertes Catalunya b4eh-r8up](https://analisi.transparenciacatalunya.cat/Treball/Calendari-de-festes-locals-a-Catalunya/b4eh-r8up) (Mochila) | — | pendiente (DOGC, dic.) |
@@ -512,8 +512,13 @@ Comprobaciones hechas y avisos:
 - **Santa Cruz de Tenerife 2027:** el «martes de Carnaval» es el 23/02 (el Ayuntamiento retrasó el Carnaval dos
   semanas), no el 9/02 del calendario. Es lo que publica el BOC.
 - **Pliego (Murcia) 2026:** el BORM dice «viernes 2 de febrero», pero es lunes; se toma la fecha.
-- **Pamplona 2027** no se incluye: solo se sabe el 3 de diciembre; su día propio se publica tras el 15 de noviembre.
-  Mejor que la app avise de que faltan que dar uno solo como si estuvieran los dos.
+- **Pamplona 2027:** 29 de noviembre (San Saturnino, BON núm. 243 de 4.12.2026) y 3 de diciembre (San Francisco
+  Javier, la fiesta local común a toda Navarra, Resolución 232/2026, BON núm. 103). Hasta que salió el BON no se
+  incluyó ninguno: mejor que la app avise de que faltan que dar uno solo como si estuvieran los dos.
+- **Añadidos el 4-dic-2026** (leídos en el PDF o la página del boletín): Aragón (BOA núm. 230), Cantabria (BOC núm.
+  224), Ceuta (BOCCE núm. 6.666), Melilla (BOME extraordinario núm. 43), Navarra (BON núm. 243) y Comunitat Valenciana
+  (DOGV núm. 10508, que reúne las tres resoluciones provinciales ya salidas en los BOP). Ninguna fecha cae en sábado
+  ni en domingo. Ceuta: el 10 de marzo (Eid al-Fitr) es local, no autonómico; Melilla lo tiene como autonómico.
 - Textos leídos en una copia (el boletín oficial no se pudo abrir entero) y citados por su boletín: León 2026 (copia
   con el mismo CVE), Aragón 2026 (anexo leído en una reproducción; cabecera del BOA comprobada), Ceuta 2026 (BOCCE
   6.551 en reproducción) y el decreto de Madrid 2027. Las correcciones posteriores que se encontraron (BOJA, DOE, DOCM,
@@ -523,10 +528,12 @@ Comprobaciones hechas y avisos:
 
 ## Qué falta para la v1
 
-- **Locales de 2027 aún sin publicar** (31-oct-2026): Cataluña (DOGC, diciembre), Madrid (BOCM, diciembre),
-  Castilla-La Mancha (DOCM, diciembre), Aragón (BOA, noviembre), Comunitat Valenciana (DOGV, noviembre), Cantabria
-  (BOC, diciembre), Ceuta, Melilla, León (no está en los BOP de julio ni de octubre) y el día propio de Pamplona. La
-  app ya avisa del año que falta; al salir, se añaden a `tool/holidays_es/2027/` y se regenera el paquete.
+- **Locales de 2027 aún sin publicar** (4-dic-2026): Cataluña (DOGC, segunda quincena de diciembre: la orden de 2026
+  es del 11-dic-2025 y la de 2025 del 26-dic-2024; el conjunto abierto `b4eh-r8up` aún no tiene filas de 2027), Madrid
+  (BOCM, hacia el 12 de diciembre: la de 2026 salió el 12-dic-2025), Castilla-La Mancha (DOCM, hacia el 12 de
+  diciembre: la de 2026 salió el 12-dic-2025) y León (no está en los BOP de julio ni de octubre). La app ya avisa del
+  año que falta; al salir, Cataluña y Madrid entran por Mochila y el resto se añade a `tool/holidays_es/2027/`, y se
+  regenera el paquete.
 - **Locales del resto de municipios.** No existe un conjunto abierto fuera de Cataluña y Madrid. Lo siguiente:
   municipios de más de 50.000 habitantes (~150, decisión pendiente §12). Casi todas las comunidades publican **una
   sola resolución** con todos sus municipios (BOJA, DOGV, DOG, BOC, BOPV…), así que cada una se puede volcar entera

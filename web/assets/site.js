@@ -41,8 +41,8 @@
       { id: "3x1", steps: seq("M3 L"), start: 0 }
     ];
     var BRUSHES = ["M", "T", "N", "L", "S"];
-    /* December 2026 starts on a Tuesday: cell 0 is Monday 30 November, cells 32-34 are 1-3 January. «Now» is a fixed example, 18:00 on the 24th. */
-    var HOL = { 7: 1, 8: 1, 25: 1, 32: 1 }, TODAY = 24, CELLS = 35, NOW = 18 * 60;
+    /* December 2026 starts on a Tuesday: cell 0 is Monday 30 November, cells 32-34 are 1-3 January. «Now» is a fixed example, 12:42 on the 24th (the time on the phone's status bar, chosen by Daniel). */
+    var HOL = { 7: 1, 8: 1, 25: 1, 32: 1 }, TODAY = 24, CELLS = 35, NOW = 12 * 60 + 42;
     function dayNum(d) { return d === 0 ? 30 : d <= 31 ? d : d - 31; }
     function inMonth(d) { return d >= 1 && d <= 31; }
     function shiftText(k) { var s = SH[k]; return s.full ? s.n + ", " + s.full : s.n; }
@@ -66,8 +66,8 @@
       '<div class="mh"><p class="mt" id="mt">' + esc(T.month) + '</p><span class="msum" id="msum"></span></div>' +
       '<div class="wk" aria-hidden="true">' + T.weekdays.map(function (w) { return "<span>" + esc(w) + "</span>"; }).join("") + "</div>" +
       '<div class="gbox"><div class="grid" id="grid" role="group" aria-labelledby="mt"></div></div>' +
-      '<div class="tools"><div class="seg" role="group" aria-label="' + esc(T.tabs_label) + '"><button type="button" id="tabPat" aria-pressed="true">' + icon("repeat") + esc(T.tab_pattern) + '</button><button type="button" id="tabPaint" aria-pressed="false">' + icon("brush") + esc(T.tab_paint) + "</button></div>" +
-      '<div class="panel" id="panPat"><div class="rots-box at-start" id="rotsBox"><ul class="rots" id="rots" aria-label="' + esc(T.pattern_label) + '"></ul><span class="edge-l" aria-hidden="true"></span><span class="edge-r" aria-hidden="true"></span></div>' +
+      '<div class="tools"><div class="seg" role="group" aria-label="' + esc(T.tabs_label) + '"><button type="button" id="tabPat" aria-expanded="false" aria-controls="panPat">' + icon("repeat") + esc(T.tab_pattern) + '</button><button type="button" id="tabPaint" aria-expanded="false" aria-controls="panPaint">' + icon("brush") + esc(T.tab_paint) + "</button></div>" +
+      '<div class="panel pat" id="panPat" role="region" aria-labelledby="patT" hidden><div class="pat-h"><p class="bodyst" id="patT">' + esc(T.pattern_label) + '</p><button class="tbtn" type="button" id="patDone">' + esc(P.done) + '</button></div><div class="rots-box at-start" id="rotsBox"><ul class="rots" id="rots" aria-label="' + esc(T.pattern_label) + '"></ul><span class="edge-l" aria-hidden="true"></span><span class="edge-r" aria-hidden="true"></span></div>' +
       '<div class="seq"><div class="seq-h"><p class="bodyst">' + esc(T.sequence) + '</p><span class="meta" id="seqLen"></span></div><p class="meta">' + esc(T.cycle_hint) + '</p><div class="cs-wrap"><div class="cs" id="cs" role="group" aria-label="' + esc(T.sequence) + '"></div></div><p class="res" id="res" aria-live="polite"></p><ul class="legend" id="legend"></ul><button class="tbtn" type="button" id="clr" hidden>' + esc(T.clear_painted) + "</button></div></div>" +
       '<div class="panel" id="panPaint" hidden><div class="sheet" role="group" aria-label="' + esc(P.tools_label) + '"><div class="seg" id="modes"><button type="button" id="mRep" aria-pressed="true">' + icon("swap") + esc(P.mode_replace) + '</button><button type="button" id="mAdd" aria-pressed="false" aria-label="' + esc(P.mode_add_spoken) + '">' + icon("add-shift") + esc(P.mode_add) + "</button></div>" +
       '<div class="pv"><div class="pv-row" id="pv"></div><button class="rbtn" type="button" id="undo" aria-label="' + esc(P.undo) + '" title="' + esc(P.undo) + '" disabled>' + icon("undo") + '</button><button class="rbtn" type="button" id="redo" aria-label="' + esc(P.redo) + '" title="' + esc(P.redo) + '" disabled>' + icon("redo") + "</button></div>" +
@@ -127,7 +127,7 @@
     }
     /* TodayCard, expanded (today_card.dart): label, display name, hours on their own line, the countdown (from the fixed example time) and the next day off */
     /* The card follows today_status.dart: the shift in progress comes first (its end is the countdown); if none is, the next one that starts today
-       (its start is). "Now" is the fixed example 18:00. The next day off is not announced when the shift in progress still lasts into that day
+       (its start is). "Now" is the fixed example 12:42. The next day off is not announced when the shift in progress still lasts into that day
        (today_card.dart, activeShiftOverlaps). */
     function todayState(ks) {
       var cur = null, next = null, last = null;
@@ -266,16 +266,38 @@
       var p = was && pucksEl.querySelector('[data-k="' + was + '"]');
       (p || $("tabPaint")).focus({ preventScroll: true });
     });
-    $("phPat").addEventListener("click", function () { setBrush(null); setTool("pattern"); $("tabPat").focus({ preventScroll: true }); });
+    /* The rotations are a sheet that rises over the month, as the app's pattern sheet does, so the board keeps the height of a phone screen.
+       Opening it moves the focus into it (it covers the two tool buttons); «Listo» or Escape closes it and gives the focus back. */
+    function openPattern() {
+      if (brush) setBrush(null);
+      setTool("pattern");
+      var on = rotsEl.querySelector('.pcard[aria-pressed="true"]'); if (on) on.focus({ preventScroll: true });
+    }
+    function closePattern() { if (tool !== "pattern") return; setTool(null); $("tabPat").focus({ preventScroll: true }); }
+    $("phPat").addEventListener("click", openPattern);
+    $("patDone").addEventListener("click", closePattern);
+    $("panPat").addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); closePattern(); } });
+    /* the chosen cycle day stays in view in the one-row strip of the sheet */
+    function centerStrip() {
+      var b = stripBtns[state.start], wrap = csEl.parentNode;
+      if (b && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = b.offsetLeft - wrap.clientWidth / 2 + b.clientWidth / 2;
+    }
     function setTool(t) {
       tool = t; $("panPat").hidden = t !== "pattern"; $("panPaint").hidden = t !== "paint";
-      $("tabPat").setAttribute("aria-pressed", String(t === "pattern")); $("tabPaint").setAttribute("aria-pressed", String(t === "paint"));
-      if (t === "pattern") edges();
+      board.classList.toggle("pat-open", t === "pattern");
+      $("tabPat").setAttribute("aria-expanded", String(t === "pattern")); $("tabPaint").setAttribute("aria-expanded", String(t === "paint"));
+      if (t === "pattern") { edges(); centerStrip(); }
     }
-    $("tabPat").addEventListener("click", function () { if (brush) setBrush(null); setTool("pattern"); });
-    $("tabPaint").addEventListener("click", function () { setTool("paint"); });
+    $("tabPat").addEventListener("click", function () { if (tool === "pattern") closePattern(); else openPattern(); });
+    /* Inside the phone frame (computers) the board scrolls on its own: opening the paint tools brings them into the screen. */
+    function revealPaint() {
+      if (board.scrollHeight <= board.clientHeight + 1) return;
+      board.scrollTo({ top: board.scrollHeight, behavior: reduced() ? "auto" : "smooth" });
+    }
+    $("tabPaint").addEventListener("click", function () { if (tool === "paint") { setBrush(null); setTool(null); } else { setTool("paint"); revealPaint(); } });
     function nudge() {
       if (tool !== "paint") setTool("paint");
+      revealPaint();
       hint.textContent = P.hint_idle; restart(hint, "flash"); restart(pucksEl, "flash");
       clearTimeout(nudge.t); nudge.t = setTimeout(function () { pucksEl.classList.remove("flash"); }, 1400);
     }
@@ -356,7 +378,7 @@
       c.tabIndex = -1; cells[to].tabIndex = 0; cells[to].focus();
     });
 
-    renderStrip(); setBrush(null); paintAll(); setTool("pattern");
+    renderStrip(); setBrush(null); paintAll(); setTool(null);
     /* The month paints itself, cell by cell, once the board has arrived; with reduced motion it just stands there painted. */
     if (!reduced()) wave();
     root.classList.add("demo-ready"); board.hidden = false;

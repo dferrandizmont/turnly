@@ -10,6 +10,12 @@ at once, so they can skip numbers.
 
 ## Unreleased
 
+## 1.3.2 · 2026-12-04
+
+- Website: on a computer, the home page's demo now sits inside a phone and fits on the first screen. The rotations and "Your sequence" open in a sheet that rises over the month. On a phone, the demo fills the screen with no frame.
+- Website: the privacy policy (1 December 2026): support replies now go out through Cloudflare, which already received our mail, with no tracking pixel and links left unchanged. Brevo and Resend, named in earlier versions of the policy, are no longer used for support email and were never used to reply to anyone who wrote in; Brevo's account is closed and what it held has been deleted.
+- Holidays: the 2027 local holidays of Huesca, Teruel, Zaragoza, Santander, Pamplona, Alicante, Castellón de la Plana, València, Ceuta and Melilla are now included, taken from each official bulletin. Catalonia, Madrid and Castilla-La Mancha have not published theirs yet; the app keeps telling you when your town's are missing.
+
 ## 1.3.1 · 2026-11-30
 
 - New home page for the website: a month you can paint with the app's own widgets (rotation cards, cycle strip, paint tools and today card), the screens tour in light and dark, and the same look on the privacy policy and the 404 page.
