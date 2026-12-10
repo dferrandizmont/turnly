@@ -33,7 +33,9 @@ The checked-out exporter's `allowlist.txt` defines the policy: use the reviewed
 version for your candidate. Each line is a POSIX relative path or a Python
 `fnmatch` pattern (`*` also matches `/`); lines starting with `#` are comments.
 The initial policy lists **individual reviewed files**, inventoried with
-`git ls-files`. New files require an explicit addition.
+`git ls-files`. New files require an explicit addition. If a file under
+`app/lib`, `app/test`, `app/integration_test` or `app/assets` is left out, the
+export fails and lists it: the public CI builds and tests the exported tree.
 
 The exporter resolves the commit, inventories it with `git ls-tree`, then streams
 `git archive`. Only selected entries from that commit are written; worktree files,

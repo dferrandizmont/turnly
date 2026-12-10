@@ -1,0 +1,11 @@
+{
+"region":"ES-CE",
+"year":2027,
+"kind":"labour",
+"sources":{
+"s1":{"url":"https://www.ceuta.es/ceuta/component/jdownloads/finish/1983-noviembre/23314-bocce-6666-03-11-2026?Itemid=534","ref":"BOCCE núm. 6.666, 3.11.2026, anuncio 731 — Resolución de 28 de octubre de 2026, de la Delegación del Gobierno en Ceuta, por la que se publica la relación de fiestas locales de la Ciudad Autónoma de Ceuta para el año 2027 (acordadas por el Pleno el 29.9.2026)","published":"2026-11-03","retrieved":"2026-12-04"}
+},
+"municipalities":{
+"51001":{"name":"Ceuta","days":["2027-03-10","2027-09-02"],"source":"s1"}
+}
+}

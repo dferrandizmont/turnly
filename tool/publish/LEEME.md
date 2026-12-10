@@ -33,7 +33,9 @@ La rama es `main`, sin remoto, tags ni historial privado. No hay push.
 versión revisada para el candidato. Cada línea es una ruta relativa POSIX o un
 patrón `fnmatch` de Python (`*` también cruza `/`); `#` introduce un comentario.
 La lista inicial contiene **rutas exactas**, revisadas con `git ls-files`:
-los ficheros futuros no entran hasta que se añaden expresamente.
+los ficheros futuros no entran hasta que se añaden expresamente. Si un fichero
+de `app/lib`, `app/test`, `app/integration_test` o `app/assets` queda fuera, la
+exportación falla y lo lista: el CI público compila y prueba el árbol exportado.
 
 El script resuelve el commit, inventaría su árbol con `git ls-tree` y lee
 `git archive` como un flujo. Solo escribe las entradas permitidas de ese commit;

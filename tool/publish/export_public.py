@@ -318,6 +318,9 @@ def verify_committed_bytes(commit, destination, names):
             )
 
 
+MUST_EXPORT = ('app/lib/', 'app/test/', 'app/integration_test/', 'app/assets/')
+
+
 def select_files(commit):
     patterns = [line.strip() for line in (HERE / 'allowlist.txt').read_text(
         encoding='utf-8').splitlines() if line.strip() and not line.startswith('#')]
@@ -325,6 +328,7 @@ def select_files(commit):
         raise ValueError('Lista permitida vacía o con patrones no válidos')
     tree = git('ls-tree', '-rz', '--full-tree', commit)
     selected = {}
+    left_out = []
     for record in tree.split(b'\0'):
         if not record:
             continue
@@ -332,12 +336,20 @@ def select_files(commit):
         mode, kind, _oid = metadata.split()
         name = raw_name.decode('utf-8')
         if not any(fnmatch.fnmatchcase(name, p) for p in patterns):
+            if name.startswith(MUST_EXPORT):
+                left_out.append(name)
             continue
         if not safe_name(name) or forbidden(name):
             raise ValueError(f'Ruta prohibida en la selección: {name}')
         if kind != b'blob' or mode not in {b'100644', b'100755'}:
             raise ValueError(f'Enlace simbólico, submódulo o modo no permitido: {name}')
         selected[name] = mode
+    if left_out:
+        # The public CI builds and tests the exported tree: a source, test or
+        # asset that is not exported breaks it. Review each one and add it to
+        # allowlist.txt.
+        raise ValueError('Ficheros de la app sin incluir en allowlist.txt:\n  '
+                         + '\n  '.join(left_out))
     if 'app/pubspec.yaml' not in selected or not selected:
         raise ValueError('El commit no contiene una selección válida de Cuadrante')
     check_export_attributes(commit, sorted(selected))

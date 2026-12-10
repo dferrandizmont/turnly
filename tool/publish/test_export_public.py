@@ -197,6 +197,16 @@ class ExportTest(unittest.TestCase):
                          b'Public Author <public@example.org>|Public Author <public@example.org>')
         self.assertEqual(self.git('status', '--porcelain', cwd=self.destination), b'')
 
+    def test_app_source_left_out_of_the_allowlist_fails(self):
+        self.policy.write_text('app/pubspec.yaml\nREADME.md\n', encoding='utf-8')
+        (self.source / 'app/lib').mkdir()
+        (self.source / 'app/lib/new_screen.dart').write_text('void main() {}\n', encoding='utf-8')
+        self.commit()
+        result = self.run_export()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b'app/lib/new_screen.dart', result.stderr)
+        self.assertFalse(self.destination.exists() and any(self.destination.iterdir()))
+
     def test_nonempty_destination_is_untouched(self):
         self.destination.mkdir()
         marker = self.destination / '.hidden'

@@ -1,0 +1,11 @@
+{
+"region":"ES-ML",
+"year":2027,
+"kind":"labour",
+"sources":{
+"s1":{"url":"https://bomemelilla.es/bome/descargar/BOME-AX-2026-108.pdf","ref":"BOME extraordinario núm. 43, 30.9.2026, art. 108 — Acuerdo del Consejo de Gobierno, de fecha 24 de septiembre de 2026, relativo a aprobación del calendario laboral para el año 2027","published":"2026-09-30","retrieved":"2026-12-04"}
+},
+"municipalities":{
+"52001":{"name":"Melilla","days":["2027-09-08","2027-09-17"],"source":"s1"}
+}
+}

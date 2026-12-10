@@ -1,0 +1,13 @@
+{
+"region":"ES-VC",
+"year":2027,
+"kind":"labour",
+"sources":{
+"s1":{"url":"https://dogv.gva.es/datos/2026/12/04/pdf/2026_38161_es.pdf","ref":"DOGV núm. 10508, 4.12.2026 — Resolución de 25 de noviembre de 2026, de la Dirección General de Trabajo, Cooperativismo y Seguridad Laboral, por la que se da publicidad a las fiestas laborales de carácter local para el año 2027 correspondientes a los municipios de las tres provincias de la Comunitat Valenciana","published":"2026-12-04","retrieved":"2026-12-04"}
+},
+"municipalities":{
+"03014":{"name":"Alacant/Alicante","days":["2027-04-08","2027-06-24"],"source":"s1"},
+"12040":{"name":"Castelló de la Plana/Castellón de la Plana","days":["2027-03-01","2027-06-29"],"source":"s1"},
+"46250":{"name":"València","days":["2027-01-22","2027-04-05"],"source":"s1"}
+}
+}
