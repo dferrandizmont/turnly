@@ -26,6 +26,7 @@ import '../domain/restore_summary.dart';
 import '../domain/schedule_fingerprint.dart';
 import 'backup_files.dart';
 import 'backup_settings_repository.dart' show cloudBackupKey;
+import 'outside_backup_repository.dart' show outsideBackupPrefix;
 
 /// Number of pre-restore safety exports kept.
 const int safetyCopiesToKeep = 3;
@@ -60,6 +61,9 @@ bool isDeviceSetting(String key) =>
     // The counters of the store-review prompt belong to this install: a
     // restored copy must not reset them (or bring another phone's).
     key.startsWith(reviewSettingPrefix) ||
+    // When this phone last exported a file, the reminder threshold and
+    // «Ahora no»: what this phone did, not the person's schedule.
+    key.startsWith(outsideBackupPrefix) ||
     key == PreferenceKeys.language ||
     key == PreferenceKeys.timeFormat ||
     // The picture behind the month is not in the backup (its file does not

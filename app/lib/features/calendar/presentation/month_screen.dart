@@ -16,6 +16,7 @@ import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/adaptive.dart';
 import '../../../core/widgets/motion_size.dart';
 import '../../../core/widgets/page_body.dart';
+import '../../backup/presentation/backup_reminder_card.dart';
 import '../../patterns/presentation/pattern_pick_banner.dart';
 import '../../device_events/application/device_events_providers.dart';
 import '../../holidays/application/holidays_provider.dart';
@@ -309,7 +310,11 @@ class _MonthScreenState extends ConsumerState<MonthScreen>
                   // the tools live in the pane.
                   Expanded(
                     child: _monthScroll(
-                      top: const [_MonthNavigation(), _WeekdayRow()],
+                      top: [
+                        if (!editing) const BackupReminderCard(),
+                        const _MonthNavigation(),
+                        const _WeekdayRow(),
+                      ],
                       painting: painting,
                       bottomRoom: 0,
                       noticeRoom: noticeRoom,
@@ -367,6 +372,7 @@ class _MonthScreenState extends ConsumerState<MonthScreen>
                 top: [
                   if (!editing) ...[
                     const _DateHeader(),
+                    const BackupReminderCard(),
                     TodayCard(collapsible: true, foldByDefault: foldCard),
                   ],
                   const _MonthNavigation(),

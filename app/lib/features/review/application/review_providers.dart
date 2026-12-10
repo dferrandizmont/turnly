@@ -47,6 +47,20 @@ final reviewRepositoryProvider = Provider<ReviewRepository>(
   (ref) => ReviewRepository(ref.watch(appDatabaseProvider)),
 );
 
+/// Goes up each time the open counters are written, so whoever reads them
+/// (the notice about the copy outside the phone reads the first open) asks
+/// again instead of keeping a first read that found nothing.
+class ReviewWrites extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final reviewWritesProvider = NotifierProvider<ReviewWrites, int>(
+  ReviewWrites.new,
+);
+
 /// Set for the rest of the session once a restore or an import finished: the
 /// person is checking their data, so no review is asked for then.
 class ReviewQuiet extends Notifier<bool> {
@@ -87,6 +101,7 @@ class ReviewService {
         final today = CivilDate.fromDateTime(_ref.read(clockProvider)());
         final state = await repository.load();
         await repository.save(state.withOpenOn(today));
+        _ref.read(reviewWritesProvider.notifier).bump();
       });
     } on Object {
       // The counters are a convenience: a failed write changes nothing.

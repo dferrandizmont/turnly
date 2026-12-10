@@ -246,15 +246,20 @@ class ScheduleController extends Notifier<ScheduleState> {
   /// (a shift, the note, its reminder, the extra minutes, «Borrar día»), or
   /// `null`. The «Deshacer» of the day detail (A7) undoes only such a step:
   /// a stroke over several days or a rotation would undo more than the
-  /// person sees in that sheet.
+  /// person sees in that sheet. A swap applied to that one day counts (the
+  /// day detail shows it, and undoing it is the same step as the «Deshacer»
+  /// of its notice, QA 1.3.1 m8) as long as the step does not edit or remove
+  /// the swap itself or touch the records of other days.
   ScheduleChange? lastStepOnlyOn(CivilDate date) {
     if (!ref.mounted || strokeActive) return null;
     final last = _undo.last;
-    if (last == null || last.runsAfter != null || last.swap != null) {
-      return null;
-    }
+    if (last == null || last.runsAfter != null) return null;
     final days = last.patch.changes.keys;
-    return days.length == 1 && days.first == date ? last : null;
+    if (days.length != 1 || days.first != date) return null;
+    // A swap step counts only when it is an application of that one day: one
+    // that edits or removes the swap would bring it back or revert its edit.
+    final swap = last.swap;
+    return swap == null || swap.onlyTouches(date) ? last : null;
   }
 
   /// Undoes an import ([step]) and takes away the shift types it created

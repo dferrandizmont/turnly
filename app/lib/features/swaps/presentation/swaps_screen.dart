@@ -365,6 +365,7 @@ class _SwapRow extends ConsumerWidget {
                 controller: ref.read(swapLedgerProvider.notifier),
                 schedule: ref.read(scheduleControllerProvider.notifier),
                 swap: swap,
+                owner: SnackBarOwner.maybeOf(context),
               ),
             ),
           ],
@@ -533,6 +534,7 @@ class _SwapMenu extends ConsumerWidget {
   ) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
+    final owner = SnackBarOwner.maybeOf(context);
     final controller = ref.read(swapLedgerProvider.notifier);
     final schedule = ref.read(scheduleControllerProvider.notifier);
     if (controller.isBusy(swap.id)) return;
@@ -551,19 +553,27 @@ class _SwapMenu extends ConsumerWidget {
           );
           if (messenger.mounted) {
             if (skipped.isEmpty) {
-              showSwapNotice(messenger, l10n.swapReturnDateSaved);
+              showSwapNotice(messenger, l10n.swapReturnDateSaved, owner: owner);
             } else {
-              showSkippedSwapDays(messenger, l10n, schedule, skipped);
+              showSkippedSwapDays(
+                messenger,
+                l10n,
+                schedule,
+                skipped,
+                owner: owner,
+              );
             }
           }
         case _SwapAction.settle:
           await controller.settle(swap.id);
           if (messenger.mounted) {
-            showSwapNotice(messenger, l10n.swapMarkedSettled);
+            showSwapNotice(messenger, l10n.swapMarkedSettled, owner: owner);
           }
         case _SwapAction.reopen:
           await controller.reopen(swap.id);
-          if (messenger.mounted) showSwapNotice(messenger, l10n.swapReopened);
+          if (messenger.mounted) {
+            showSwapNotice(messenger, l10n.swapReopened, owner: owner);
+          }
         case _SwapAction.unapply:
           final records = await ref
               .read(swapAppliedStoreProvider)
@@ -571,7 +581,11 @@ class _SwapMenu extends ConsumerWidget {
           if (controller.isBusy(swap.id)) return;
           if (records.isEmpty) {
             if (messenger.mounted) {
-              showSwapNotice(messenger, l10n.swapUnapplyNoSnapshot);
+              showSwapNotice(
+                messenger,
+                l10n.swapUnapplyNoSnapshot,
+                owner: owner,
+              );
             }
             return;
           }
@@ -582,7 +596,14 @@ class _SwapMenu extends ConsumerWidget {
           );
           if (!messenger.mounted) return;
           if (skipped.isNotEmpty) {
-            showSkippedSwapDays(messenger, l10n, schedule, skipped, step: step);
+            showSkippedSwapDays(
+              messenger,
+              l10n,
+              schedule,
+              skipped,
+              step: step,
+              owner: owner,
+            );
           } else if (step != null) {
             showSwapUndoNotice(
               messenger,
@@ -590,6 +611,7 @@ class _SwapMenu extends ConsumerWidget {
               schedule,
               l10n.swapUnapplied,
               step,
+              owner: owner,
             );
           }
         case _SwapAction.remove:
@@ -618,6 +640,7 @@ class _SwapMenu extends ConsumerWidget {
               schedule,
               skipped,
               removalRefused: true,
+              owner: owner,
             );
           } else if (step != null) {
             showSwapUndoNotice(
@@ -626,11 +649,14 @@ class _SwapMenu extends ConsumerWidget {
               schedule,
               l10n.swapRemoved,
               step,
+              owner: owner,
             );
           }
       }
     } catch (_) {
-      if (messenger.mounted) showSwapNotice(messenger, l10n.swapSaveFailed);
+      if (messenger.mounted) {
+        showSwapNotice(messenger, l10n.swapSaveFailed, owner: owner);
+      }
     }
   }
 }

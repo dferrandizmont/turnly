@@ -62,14 +62,15 @@ class ExportCache {
 
   /// Writes the file, hands it to [send] (the share sheet) and schedules its
   /// deletion for when [send] has returned, whether it finished or failed.
-  Future<void> share(
+  /// Gives back what [send] gave back.
+  Future<T> share<T>(
     Uint8List bytes,
     String fileName,
-    Future<void> Function(File file) send,
+    Future<T> Function(File file) send,
   ) async {
     final file = await write(bytes, fileName);
     try {
-      await send(file);
+      return await send(file);
     } finally {
       _scheduleDelete(file);
     }

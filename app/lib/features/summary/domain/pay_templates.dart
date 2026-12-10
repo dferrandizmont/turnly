@@ -118,8 +118,8 @@ class PayTemplate {
 ///   hour. Each administration sets its own amounts and hours.
 /// * **Vigilantes de seguridad privada**: nocturnidad and festivos per hour.
 ///   The Convenio colectivo estatal de empresas de seguridad (BOE, resolución
-///   de 8 de abril de 2026; the same figure as the agreements since 2015)
-///   sets 1782 hours of effective work a year. Its amounts change every year
+///   de 8 de abril de 2026, BOE-A-2026-8569, art. 52.1, checked on
+///   10-dic-2026; the same figure since 2015) sets 1782 hours of effective work a year. Its amounts change every year
 ///   in its salary tables, so none is given.
 const List<PayTemplate> payTemplates = [
   PayTemplate(

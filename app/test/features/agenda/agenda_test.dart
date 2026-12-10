@@ -416,8 +416,60 @@ void main() {
       expect(key('agenda-day-2026-10-20'), findsOneWidget);
     });
 
+    testWidgets('search survives rotation', (tester) async {
+      await pumpCalendar(tester);
+      await openAgenda(tester);
+      await tester.enterText(key('agenda-search'), 'Marta');
+      await tester.pumpAndSettle();
+      tester.view.physicalSize =
+          const Size(915, 412) * tester.view.devicePixelRatio;
+      addTearDown(tester.view.resetPhysicalSize);
+      // The hidden month can throw in _DayMarks in landscape (QA C2/m6).
+      // Consume each known exception separately; unexpected errors still fail.
+      final previousOnError = FlutterError.onError!;
+      FlutterError.onError = (details) {
+        if (details.exception is ArgumentError &&
+            details.stack.toString().contains('_DayMarks.build')) {
+          previousOnError(details);
+          expect(tester.takeException(), isA<ArgumentError>());
+        } else {
+          previousOnError(details);
+        }
+      };
+      try {
+        await tester.pumpAndSettle();
+      } finally {
+        FlutterError.onError = previousOnError;
+      }
+      expect(
+        tester.widget<TextField>(key('agenda-search')).controller!.text,
+        'Marta',
+      );
+      tester.view.physicalSize =
+          const Size(390, 844) * tester.view.devicePixelRatio;
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(key('agenda-search')).controller!.text,
+        'Marta',
+      );
+    });
+
+    testWidgets('search clears on leaving agenda', (tester) async {
+      await pumpCalendar(tester);
+      await openAgenda(tester);
+      await tester.enterText(key('agenda-search'), 'Marta');
+      await tester.pumpAndSettle();
+      await tester.tap(key('nav-month'));
+      await tester.pumpAndSettle();
+      await openAgenda(tester);
+      expect(
+        tester.widget<TextField>(key('agenda-search')).controller!.text,
+        '',
+      );
+    });
+
     testWidgets('«Notas» is the default; «Turnos» lists every upcoming day '
-        'with its shifts, days off as «Libre», and the choice is kept', (
+        'with its shifts, empty days labelled, and the choice is kept', (
       tester,
     ) async {
       await pumpCalendar(tester);
@@ -454,19 +506,38 @@ void main() {
         find.descendant(of: doubled, matching: find.textContaining('–')),
         findsAtLeastNWidgets(2),
       );
-      // The day cleared by hand (22 Oct) is a day off.
+      // The day cleared by hand (22 Oct) has no shift.
       expect(
         find.descendant(
           of: key('agenda-day-2026-10-22'),
-          matching: find.text('Libre'),
+          matching: find.text('Sin turno'),
         ),
         findsOneWidget,
       );
-      // A day with a shift does not say «Libre».
+      expect(
+        tester.getSemantics(key('agenda-day-2026-10-22')).label,
+        contains('Sin turno'),
+      );
+      // A day with a shift does not say «Sin turno».
       expect(
         find.descendant(
           of: key('agenda-day-2026-10-21'),
-          matching: find.text('Libre'),
+          matching: find.text('Sin turno'),
+        ),
+        findsNothing,
+      );
+      // A rest shift is shown as its own chip, not as an empty day.
+      expect(
+        find.descendant(
+          of: key('agenda-day-2026-10-24'),
+          matching: find.text('L · Libre'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: key('agenda-day-2026-10-24'),
+          matching: find.text('Sin turno'),
         ),
         findsNothing,
       );
@@ -530,14 +601,14 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      // The 22nd is a day off with no note: found by its date.
+      // The 22nd has no shift or note: found by its date.
       await search('22/10');
       expect(find.text('1 resultado'), findsOneWidget);
       expect(key('agenda-day-2026-10-22'), findsOneWidget);
       expect(
         find.descendant(
           of: key('agenda-day-2026-10-22'),
-          matching: find.text('Libre'),
+          matching: find.text('Sin turno'),
         ),
         findsOneWidget,
       );

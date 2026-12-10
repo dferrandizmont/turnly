@@ -31,12 +31,36 @@
       "answer": "Bai: Turnly App Store-n dago 2026ko azaroaren 10etik, doan, iOS 17 edo berriagoa duten iPhoneetarako, eta 1.1.0 bertsiotik, iPadOS 17 edo berriagoa duten iPadetarako ere bai."
     },
     {
-      "question": "Nola eraman dezaket Turnly mugikor berri batera?",
-      "answer": [
-        "Modurik errazena: zure mugikor zaharrean, ireki Ezarpenak › Babeskopia eta sakatu «Gorde kopia bat Turnly-tik kanpo». Gorde .turnly fitxategia eta eraman mugikor berrira; han instalatu Turnly eta ireki fitxategia edo erabili «Inportatu fitxategia». Kopiak zer duen ikusiko duzu, eta ez da ezer ordezkatzen zuk berretsi arte.",
-        "Beste moduak, guztiak doakoak: Android berri bat konfiguratzean, aplikazioak eta datuak zuzenean transferitzea kable edo wifi bidez, edo Google-ren babeskopia (Android 9 edo berriagoa, babeskopia aktibatuta eta pantailaren blokeoarekin: PINa, eredua edo pasahitza); Androiden, gainera, eguneko kopia automatikoa aukeratzen duzun karpetan, hortik inportatzen duzu azkena; iPhonean, iCloud-ekoa edo ordenagailuko kopia.",
-        "Aplikazioaren barruan geratzen diren kopiak galdu egiten dira desinstalatzen baduzu."
-      ]
+      "question": "Nola erregistratu txanda-truke bat?",
+      "answer": "Ezarpenak › Trukeen liburua atalean, sakatu «Gehitu trukea» eta idatzi lankidearen izena, zein txanda lagatzen edo trukatzen duzun eta nork zor duen. Itzultzeko data zehaztu gabe utz dezakezu. Txandak aukeratuz gero, «Aldatu nire txanden egutegia ere» aukerak aldaketa aplikatzen du gordetzean. Gero, kitatutzat markatu edo «Kendu txanden egutegitik» erabil dezakezu aurreko txandak berreskuratzeko, aldaketak utzi bezala jarraitzen duten egunetan."
+    },
+    {
+      "question": "Nola kontrolatu oporrak eta baimenak?",
+      "answer": "Ezarpenak › Oporrak eta baimenak atalean, gehitu oporren edo norberaren egunen saldo bat eta idatzi baimendutako egunak. Aukeratu kontatzen diren absentzia motak eta margotu txanden egutegian. «Kontatu egun baliodunak bakarrik» aktibatuz gero, asteburuek eta egutegiko jaiegunek ez dute saldoa gastatzen. Saldoa doitu eta aurreko urteko egunak eraman ditzakezu."
+    },
+    {
+      "question": "Nola funtzionatzen dute ordu-poltsak eta itxiera-egunak?",
+      "answer": "Ezarri orduen helburua laburpenean, ordu-poltsa ikusteko: hilero helbururako kontatzen diren egutegiko orduak metatzen ditu, hileko helburua kenduta. Abenduko saldoa urtarrilera igarotzen da. Ezarpenak › Orduak eta dirua › Itxiera-eguna atalean nominaren hilabeteko azken eguna aukera dezakezu; hutsik utziz gero, hilabete naturala zenbatzen da."
+    },
+    {
+      "question": "Nola erabili osagarrien txantiloia?",
+      "answer": "Ezarpenak › Orduak eta dirua › Osagarrien txantiloia atalean, aukeratu sektorea eta txanda motak. Berrikusi zure hitzarmeneko zenbatekoak. Osagarri bakoitzean, aplikatzen zaien txanda motek partekatzen duten balioa ikusiko duzu, edo zero balio komunik ez badute. Aplikatzean, aukeratutako txanden osagarriak betetzen ditu laburpeneko estimaziorako."
+    },
+    {
+      "question": "Isilaraz dezaket mugikorra txandetan?",
+      "answer": "Androiden, Ezarpenak › Alarmak atalean, aktibatu «Isildu mugikorra nire txandetan», eman Ez molestatu modurako sarbidea eta aukeratu zer pasatzen den. Ezarpenak › Nire txandak atalean, ireki ordutegia duen lan-txanda bat eta aktibatu «Gaitu Ez molestatu txanda honetan». Turnlyk isiltzea programatzen du eta amaitzean aurreko modua berreskuratzen du, aldatu ez baduzu; «Alarmak eta abisuak» baimenik gabe, Androidek atzera dezake. iPhone eta iPadean kontzentrazio modu bat konfigura dezakezu gailuaren ezarpenetan eta noiz aktibatu aukeratu."
+    },
+    {
+      "question": "Nola ikusi mugikorreko hitzorduak txanden ondoan?",
+      "answer": "Ezarpenak › Mugikorreko hitzorduak atalean, eman egutegirako baimena eta aukeratu ikusi nahi dituzun egutegiak. Hilabetean, puntu batek adierazten ditu hitzorduak dituzten egunak. Sakatu egun bat hitzorduak zure txanden ondoan ikusteko. Turnlyk irakurri besterik ez ditu egiten eta ez ditu gertaerak aldatzen."
+    },
+    {
+      "question": "Nola sortu PDF txostena?",
+      "answer": "Laburpenean, sakatu «Txostena PDF edo CSV formatuan». Txostenean, aukeratu «Hila» edo markatu tartea «Datak…» atalean. Hautatu «PDFa inprimatzeko edo bidaltzeko» eta sartu nahi dituzun datuak. Sakatu «Sortu eta partekatu» fitxategia sortzeko."
+    },
+    {
+      "question": "Nola egin kopia eta aldatu gailuz?",
+      "answer": "Gailuz aldatzeko, ireki Ezarpenak › Babeskopia mugikor zaharrean eta sakatu «Gorde kopia bat Turnly-tik kanpo». Eraman .turnly fitxategia berrira, instalatu Turnly eta sakatu «Inportatu fitxategia». Berrikusi aurrebista «Ordeztu dudana» baieztatu aurretik. Fitxategi bera erabil daiteke bi Androiden artean, bi iPhoneren artean eta sistema batetik bestera aldatzean. Androiden kopia automatikorako karpetako kopia berri bat inporta dezakezu; iPhonean fitxategia iCloud Driven gorde dezakezu partekatzeko orritik."
     },
     {
       "question": "Eta hutsetik hasi nahi badut?",

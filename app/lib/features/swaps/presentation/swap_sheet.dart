@@ -10,6 +10,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_sheet.dart';
+import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/choice_grid.dart';
 import '../../../core/widgets/choice_pill.dart';
@@ -38,23 +39,31 @@ Future<void> showSwapSheet(
   BuildContext context, {
   ShiftSwap? swap,
   CivilDate? date,
-}) => showAppSheet<void>(
-  context: context,
-  // The sheet lays itself out: the form scrolls and «Guardar» stays under it
-  // (see [SwapSheet]), so it is within reach however short the screen or
-  // large the text (QA M3: seven swipes in landscape at x2.0).
-  builder: (_) => SwapSheet(swap: swap, date: date),
-);
+}) {
+  // The notices the sheet says belong to the page that opened it (the month,
+  // the swap book), not to the sheet: they go away when that page is left.
+  final owner = SnackBarOwner.maybeOf(context);
+  return showAppSheet<void>(
+    context: context,
+    // The sheet lays itself out: the form scrolls and «Guardar» stays under it
+    // (see [SwapSheet]), so it is within reach however short the screen or
+    // large the text (QA M3: seven swipes in landscape at x2.0).
+    builder: (_) => SwapSheet(swap: swap, date: date, owner: owner),
+  );
+}
 
 /// The form of a change of shift.
 class SwapSheet extends ConsumerStatefulWidget {
-  const SwapSheet({super.key, this.swap, this.date});
+  const SwapSheet({super.key, this.swap, this.date, this.owner});
 
   /// The change being edited; `null` for a new one.
   final ShiftSwap? swap;
 
   /// The day the change starts on, when it is new.
   final CivilDate? date;
+
+  /// The screen the notices of the sheet belong to, if it has one.
+  final SnackBarOwner? owner;
 
   @override
   ConsumerState<SwapSheet> createState() => _SwapSheetState();
@@ -121,9 +130,9 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
   }
 
   /// Whether the note fits what is stored: the domain counts UTF-16 units
-  /// ([ShiftSwap.problem]), while the field's limit counts characters, so an
-  /// emoji can get past it.
-  bool get _noteOk => _note.text.trim().length <= maxSwapNoteLength;
+  /// ([ShiftSwap.problem]), while the field's limit and counter count
+  /// graphemes, so an emoji can get past the limit shown by the counter.
+  bool get _noteOk => _note.text.length <= maxSwapNoteLength;
 
   /// The shifts of the first day, `null` when they are not recorded.
   List<String>? get _givenIds {
@@ -155,7 +164,7 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
       returnDate: _returnDate,
       createdAt: existing?.createdAt ?? now,
       updatedAt: existing?.updatedAt ?? now,
-      note: _note.text.trim().isEmpty ? null : _note.text.trim(),
+      note: _note.text.trim().isEmpty ? null : _note.text,
       status: existing?.status ?? SwapStatus.pending,
       closedAt: existing?.closedAt,
     );
@@ -275,6 +284,7 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context);
     final controller = ref.read(swapLedgerProvider.notifier);
     final schedule = ref.read(scheduleControllerProvider.notifier);
     final preview = _preview;
@@ -299,10 +309,17 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
         isNew: isNew,
         onSkipped: (days) => skipped = days,
       );
-      if (navigator.mounted) navigator.pop();
+      _closeSheet(navigator, route);
       if (!messenger.mounted) return;
       if (skipped.isNotEmpty) {
-        showSkippedSwapDays(messenger, l10n, schedule, skipped, step: step);
+        showSkippedSwapDays(
+          messenger,
+          l10n,
+          schedule,
+          skipped,
+          step: step,
+          owner: widget.owner,
+        );
       } else if (step != null && apply) {
         showSwapUndoNotice(
           messenger,
@@ -310,6 +327,7 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
           schedule,
           l10n.swapSavedApplied,
           step,
+          owner: widget.owner,
         );
       } else if (step != null && !step.patch.isEmpty) {
         showSwapUndoNotice(
@@ -318,11 +336,13 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
           schedule,
           l10n.swapSavedUnapplied,
           step,
+          owner: widget.owner,
         );
       } else if (application == SwapApplication.pending) {
         showSwapNotice(
           messenger,
           l10n.swapSavedNotApplied,
+          owner: widget.owner,
           action: SnackBarAction(
             label: l10n.swapApplyAction,
             onPressed: () => applySwapToCalendar(
@@ -331,16 +351,33 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
               controller: controller,
               schedule: schedule,
               swap: saved,
+              owner: widget.owner,
             ),
           ),
         );
       }
     } on SwapApplyConflict catch (conflict) {
-      showSwapNotice(messenger, swapConflictMessage(l10n, conflict.claim));
+      showSwapNotice(
+        messenger,
+        swapConflictMessage(l10n, conflict.claim),
+        owner: widget.owner,
+      );
       if (mounted) setState(() => _saving = false);
     } catch (_) {
-      showSwapNotice(messenger, l10n.swapSaveFailed);
+      showSwapNotice(messenger, l10n.swapSaveFailed, owner: widget.owner);
       if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  /// Closes this sheet once its write is done, but only if it is still open:
+  /// the person may have closed it meanwhile, and a pop then would close
+  /// whatever is under it (the day detail).
+  void _closeSheet(NavigatorState navigator, Route<dynamic>? route) {
+    if (!navigator.mounted || route == null || !route.isActive) return;
+    if (route.isCurrent) {
+      navigator.pop();
+    } else {
+      navigator.removeRoute(route);
     }
   }
 
@@ -350,6 +387,7 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context);
     final controller = ref.read(swapLedgerProvider.notifier);
     final schedule = ref.read(scheduleControllerProvider.notifier);
     _confirmingRemoval = true;
@@ -381,16 +419,24 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
             schedule,
             skipped,
             removalRefused: true,
+            owner: widget.owner,
           );
         }
-      } else if (navigator.mounted) {
-        navigator.pop();
+      } else {
+        _closeSheet(navigator, route);
       }
       if (step != null && messenger.mounted) {
-        showSwapUndoNotice(messenger, l10n, schedule, l10n.swapRemoved, step);
+        showSwapUndoNotice(
+          messenger,
+          l10n,
+          schedule,
+          l10n.swapRemoved,
+          step,
+          owner: widget.owner,
+        );
       }
     } catch (_) {
-      showSwapNotice(messenger, l10n.swapSaveFailed);
+      showSwapNotice(messenger, l10n.swapSaveFailed, owner: widget.owner);
       if (mounted) setState(() => _saving = false);
     } finally {
       _confirmingRemoval = false;
@@ -665,11 +711,9 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
             focusNode: _noteFocus,
             minLines: 2,
             maxLines: 4,
+            maxLength: maxSwapNoteLength,
             keyboardType: TextInputType.multiline,
             textCapitalization: TextCapitalization.sentences,
-            inputFormatters: [
-              LengthLimitingTextInputFormatter(maxSwapNoteLength),
-            ],
             decoration: InputDecoration(
               hintText: l10n.swapNoteHint,
               errorText: _showErrors && !_noteOk ? l10n.swapInvalidNote : null,

@@ -31,12 +31,36 @@
       "answer": "Si: Turnly está na App Store desde o 10 de novembro de 2026, de balde, para iPhone con iOS 17 ou posterior e, desde a 1.1.0, tamén para iPad con iPadOS 17 ou posterior."
     },
     {
-      "question": "Como paso Turnly a un móbil novo?",
-      "answer": [
-        "O máis sinxelo: no móbil antigo, abre Configuración › Copia de seguranza e preme «Gardar unha copia fóra de Turnly». Garda o ficheiro .turnly e lévao ao móbil novo; alí instala Turnly e abre o ficheiro ou preme «Importar ficheiro». Verás que contén a copia e non se substitúe nada sen que o confirmes.",
-        "Outras formas, todas de balde: ao configurar un Android novo, o paso directo de apps e datos por cable ou wifi, ou a copia de Google (Android 9 ou posterior, coa copia de seguranza activada e un bloqueo de pantalla: PIN, padrón ou contrasinal); en Android, tamén a copia automática diaria no cartafol que escollas, do que importas a última; no iPhone, a copia de iCloud ou a do ordenador.",
-        "As copias que só están dentro da app pérdense se a desinstalas."
-      ]
+      "question": "Como anoto un cambio de quenda?",
+      "answer": "En Configuración › Libro de cambios, toca «Engadir cambio» e anota con quen cedes ou intercambias a quenda e quen a debe. Podes deixar pendente a data de devolución. Se escolles as quendas, «Cambiar tamén o meu cadro» aplica o cambio ao gardar. Despois podes marcalo como saldado ou usar «Quitar do cadro» para recuperar as quendas anteriores nos días que seguen tal como os deixou o cambio."
+    },
+    {
+      "question": "Como levo a conta de vacacións e permisos?",
+      "answer": "En Configuración › Vacacións e permisos, engade un saldo para vacacións, moscosos ou libre disposición e escribe os días permitidos. Escolle os tipos de ausencia que contan e píntaos no teu cadro de quendas. Se activas «Contar só os días hábiles», as fins de semana e os festivos do teu calendario non gastan saldo. Podes axustar o saldo e arrastrar días do ano anterior."
+    },
+    {
+      "question": "Como funcionan a bolsa de horas e o día de peche?",
+      "answer": "Fixa o obxectivo de horas no resumo para consultar a bolsa de horas: acumula mes a mes as horas do teu cadro que contan para o obxectivo, menos o obxectivo do mes. O saldo de decembro pasa a xaneiro. En Configuración › Horas e diñeiro › Día de peche podes escoller o último día do mes de nómina; se o deixas baleiro, conta o mes natural."
+    },
+    {
+      "question": "Como uso o modelo de pluses?",
+      "answer": "En Configuración › Horas e diñeiro › Modelo de pluses, escolle o sector e os tipos de quenda aos que queres aplicalo. Revisa os importes do teu convenio. Para cada plus verás o valor que xa comparten os tipos de quenda aos que se aplica, ou cero se non teñen un importe común. Ao aplicalo, enche os pluses das quendas escollidas para a estimación do resumo."
+    },
+    {
+      "question": "Podo silenciar o móbil durante as quendas?",
+      "answer": "En Android, en Configuración › Alarmas, activa «Silenciar o móbil nas miñas quendas», permite o acceso a Non molestar e escolle que deixa pasar. En Configuración › As miñas quendas, abre unha quenda de traballo con horario e activa «Activar Non molestar durante esta quenda». Turnly programa o silencio e recupera o modo anterior ao rematar se non o cambiaches; sen o permiso «Alarmas e recordatorios», Android pode atrasalo. No iPhone e no iPad podes configurar un modo de concentración nos axustes do dispositivo e escoller cando activalo."
+    },
+    {
+      "question": "Como vexo as citas do móbil xunto ás quendas?",
+      "answer": "En Configuración › Citas do móbil, permite o acceso ao calendario e escolle os calendarios que queres ver. No mes, un punto indica os días con citas. Toca un día para ver as citas xunto ás túas quendas. Turnly só as le e non cambia os eventos."
+    },
+    {
+      "question": "Como creo un informe PDF?",
+      "answer": "No resumo, toca «Informe en PDF ou CSV». No informe, escolle «Mes» ou marca o intervalo en «Datas…». Selecciona «PDF para imprimir ou enviar» e os datos que queres incluír. Toca «Crear e compartir» para xerar o ficheiro."
+    },
+    {
+      "question": "Como fago unha copia e cambio de dispositivo?",
+      "answer": "Para cambiar de dispositivo, abre Configuración › Copia de seguranza no móbil antigo e toca «Gardar unha copia fóra de Turnly». Leva o ficheiro .turnly ao novo, instala Turnly e toca «Importar ficheiro». Revisa a vista previa antes de confirmar «Substituír o que teño». O mesmo ficheiro serve entre dous Android, entre dous iPhone e ao pasar dun sistema ao outro. En Android podes importar unha copia recente do cartafol de copia automática; no iPhone podes gardar o ficheiro en iCloud Drive desde a folla de compartir."
     },
     {
       "question": "E se quero comezar de cero?",

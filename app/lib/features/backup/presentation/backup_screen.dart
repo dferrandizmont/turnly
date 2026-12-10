@@ -12,6 +12,7 @@ import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_callout.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/buttons.dart';
+import '../../../core/widgets/choice_sheet.dart';
 import '../../../core/widgets/content_app_bar.dart';
 import '../../../core/widgets/empty_illustration.dart';
 import '../../../core/widgets/error_state.dart';
@@ -22,12 +23,16 @@ import '../application/auto_backup_runner.dart';
 import '../application/backup_actions.dart';
 import '../application/backup_models.dart';
 import '../application/backup_providers.dart';
+import '../application/folder_backup_providers.dart';
+import '../application/outside_backup_providers.dart';
 import '../data/platform_backup_channel.dart';
 import '../domain/backup_warnings.dart';
+import '../domain/outside_backup.dart';
 import '../domain/restore_summary.dart';
 import 'backup_copy_list.dart';
 import 'backup_format.dart';
 import 'folder_backup_section.dart';
+import 'outside_backup_text.dart';
 import 'verification_result_card.dart';
 import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/platform/share_origin.dart';
@@ -235,6 +240,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                 ),
               ),
               const SizedBox(height: Sp.l),
+              // How old the copy outside the phone is, in one line, right
+              // above the button that makes a new one (M2).
+              const _OutsideLine(),
               // B9: the copy that saves you is the one outside the phone, so
               // it is the main action; the copy on the phone comes second.
               Builder(
@@ -301,6 +309,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                   ),
                 ],
               ),
+              const SizedBox(height: Sp.section),
+              const _ReminderRow(),
               const SizedBox(height: Sp.section),
               SettingsSection(
                 title: l10n.backupUiSectionCheck,
@@ -553,6 +563,77 @@ class _StatusSection extends ConsumerWidget {
             backupWhen(l10n, latestAt, now, hour12: hour12),
           );
     return '$story ${backupFailureReason(l10n, status.lastError)}';
+  }
+}
+
+/// «Última copia fuera del móvil: hace 40 días» (or «Aún no has guardado
+/// ninguna copia fuera del móvil»): the same line as in Ajustes, at normal
+/// size, above «Guardar una copia fuera de Turnly».
+class _OutsideLine extends ConsumerWidget {
+  const _OutsideLine();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final line = outsideBackupLine(ref, context.l10n);
+    if (line == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Sp.xs, 0, Sp.xs, Sp.s),
+      child: Text(
+        line,
+        key: const ValueKey('backup-outside-line'),
+        style: context.type.body,
+      ),
+    );
+  }
+}
+
+/// «Recordatorio de copia»: after how many days without a copy outside the
+/// phone the month shows its card (14, 30, 60 or never). The line above stays
+/// whatever is chosen.
+class _ReminderRow extends ConsumerWidget {
+  const _ReminderRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final threshold =
+        ref.watch(outsideBackupSettingsProvider).value?.threshold ??
+        OutsideBackupThreshold.standard;
+    // The folder is Android's: on iOS the text does not name it.
+    final withFolder = ref.watch(folderBackupSupportedProvider);
+    return SettingsSection(
+      children: [
+        SettingsRow(
+          key: const ValueKey('backup-reminder-row'),
+          icon: AppIcons.bell,
+          title: l10n.backupReminderTitle,
+          subtitle: withFolder
+              ? l10n.backupReminderHelp
+              : l10n.backupReminderHelpFile,
+          value: outsideThresholdLabel(l10n, threshold),
+          onTap: () async {
+            final picked = await showChoiceSheet<OutsideBackupThreshold>(
+              context: context,
+              title: l10n.backupReminderSheetTitle,
+              selected: threshold,
+              options: [
+                for (final t in OutsideBackupThreshold.values)
+                  ChoiceOption(t, outsideThresholdLabel(l10n, t)),
+              ],
+            );
+            if (picked == null || picked == threshold || !context.mounted) {
+              return;
+            }
+            await saveSetting(
+              context,
+              () => ref
+                  .read(outsideBackupSettingsProvider.notifier)
+                  .setThreshold(picked),
+            );
+          },
+        ),
+      ],
+    );
   }
 }
 

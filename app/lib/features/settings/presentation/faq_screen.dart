@@ -61,11 +61,6 @@ List<FaqEntry> faqEntries(AppLocalizations l10n, {TargetPlatform? platform}) {
       question: l10n.faqWidgetQ,
       answer: apple ? l10n.faqWidgetAIos : l10n.faqWidgetA,
     ),
-    FaqEntry(
-      id: 'backup',
-      question: l10n.faqBackupQ,
-      answer: apple ? l10n.faqBackupAIos : l10n.faqBackupA,
-    ),
     FaqEntry(id: 'import', question: l10n.faqImportQ, answer: l10n.faqImportA),
     FaqEntry(
       id: 'calendars',
@@ -76,6 +71,38 @@ List<FaqEntry> faqEntries(AppLocalizations l10n, {TargetPlatform? platform}) {
       id: 'summary',
       question: l10n.faqSummaryQ,
       answer: l10n.faqSummaryA,
+    ),
+    FaqEntry(id: 'swap', question: l10n.faqSwapQ, answer: l10n.faqSwapA),
+    FaqEntry(
+      id: 'absence',
+      question: l10n.faqAbsenceQ,
+      answer: l10n.faqAbsenceA,
+    ),
+    FaqEntry(
+      id: 'hours-bank',
+      question: l10n.faqHoursBankQ,
+      answer: l10n.faqHoursBankA,
+    ),
+    FaqEntry(
+      id: 'pay-template',
+      question: l10n.faqPayTemplateQ,
+      answer: l10n.faqPayTemplateA,
+    ),
+    FaqEntry(
+      id: 'silence',
+      question: l10n.faqSilenceQ,
+      answer: apple ? l10n.faqSilenceAIos : l10n.faqSilenceA,
+    ),
+    FaqEntry(
+      id: 'device-events',
+      question: l10n.faqDeviceEventsQ,
+      answer: l10n.faqDeviceEventsA,
+    ),
+    FaqEntry(id: 'report', question: l10n.faqReportQ, answer: l10n.faqReportA),
+    FaqEntry(
+      id: 'backup',
+      question: l10n.faqBackupQ,
+      answer: apple ? l10n.faqBackupAIos : l10n.faqBackupA,
     ),
   ];
 }

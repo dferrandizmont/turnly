@@ -87,7 +87,7 @@ AgendaItem agendaItemOn(
 /// EVERY day of the next [days] days, [today] included (so the last one is
 /// `today + days - 1`), soonest first, with its shifts, note and own
 /// holiday. A day without shifts is in the list too (the agenda writes
-/// «Libre» on it).
+/// «Sin turno» on it).
 List<AgendaItem> upcomingShiftDays(
   Schedule schedule,
   Iterable<Holiday> holidays,

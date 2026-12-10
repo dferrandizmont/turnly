@@ -17,11 +17,19 @@ import '../domain/swap_schedule_plan.dart';
 /// It is tracked by [snackBarCoverProvider]: the notice floats over the
 /// bottom of the book, and the list leaves that room under its last card so
 /// «Aplicar al cuadrante» can be scrolled clear of it (QA N33).
+///
+/// [owner] is the page that began the action (`SnackBarOwner.maybeOf` of its
+/// context, taken before waiting for anything): the notice is not shown if
+/// that page is no longer on top by now, and it goes away when the page is
+/// left. Without one it stays until it goes by itself. The action goes beside
+/// the text, so the notice stays short at large text.
 void showSwapNotice(
   ScaffoldMessengerState messenger,
   String message, {
   SnackBarAction? action,
+  SnackBarOwner? owner,
 }) {
+  if (!messenger.mounted) return;
   final context = messenger.context;
   showTrackedSnackBarAfter(
     ProviderScope.containerOf(
@@ -32,6 +40,8 @@ void showSwapNotice(
     clearance: snackBarClearance(context),
     content: Text(message),
     action: action,
+    owner: owner,
+    actionOverflowThreshold: kSnackBarActionInlineMax,
   );
 }
 
@@ -40,10 +50,12 @@ void showSwapUndoNotice(
   AppLocalizations l10n,
   ScheduleController schedule,
   String message,
-  ScheduleChange step,
-) => showSwapNotice(
+  ScheduleChange step, {
+  SnackBarOwner? owner,
+}) => showSwapNotice(
   messenger,
   message,
+  owner: owner,
   action: SnackBarAction(
     label: l10n.undo,
     onPressed: () => schedule.undoIfLast(step),
@@ -60,6 +72,7 @@ void showSkippedSwapDays(
   List<CivilDate> days, {
   ScheduleChange? step,
   bool removalRefused = false,
+  SnackBarOwner? owner,
 }) {
   final message = [
     for (final day in days)
@@ -67,9 +80,9 @@ void showSkippedSwapDays(
     if (removalRefused) l10n.swapRemoveKept,
   ].join('\n');
   if (step == null) {
-    showSwapNotice(messenger, message);
+    showSwapNotice(messenger, message, owner: owner);
   } else {
-    showSwapUndoNotice(messenger, l10n, schedule, message, step);
+    showSwapUndoNotice(messenger, l10n, schedule, message, step, owner: owner);
   }
 }
 
@@ -81,22 +94,36 @@ Future<void> applySwapToCalendar({
   required SwapsController controller,
   required ScheduleController schedule,
   required ShiftSwap swap,
+  SnackBarOwner? owner,
 }) async {
   if (controller.isBusy(swap.id)) return;
   try {
     final step = await controller.applyToCalendar(swap);
     if (!messenger.mounted) return;
     if (step == null) {
-      showSwapNotice(messenger, l10n.swapNothingToApply);
+      showSwapNotice(messenger, l10n.swapNothingToApply, owner: owner);
     } else {
-      showSwapUndoNotice(messenger, l10n, schedule, l10n.swapApplied, step);
+      showSwapUndoNotice(
+        messenger,
+        l10n,
+        schedule,
+        l10n.swapApplied,
+        step,
+        owner: owner,
+      );
     }
   } on SwapApplyConflict catch (conflict) {
     if (messenger.mounted) {
-      showSwapNotice(messenger, swapConflictMessage(l10n, conflict.claim));
+      showSwapNotice(
+        messenger,
+        swapConflictMessage(l10n, conflict.claim),
+        owner: owner,
+      );
     }
   } catch (_) {
-    if (messenger.mounted) showSwapNotice(messenger, l10n.swapSaveFailed);
+    if (messenger.mounted) {
+      showSwapNotice(messenger, l10n.swapSaveFailed, owner: owner);
+    }
   }
 }
 

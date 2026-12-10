@@ -8,6 +8,8 @@ import 'package:cuadrante/features/backup/data/platform_backup_channel.dart';
 import 'package:cuadrante/features/backup/domain/auto_backup_policy.dart';
 import 'package:cuadrante/features/backup/domain/backup_codec.dart';
 import 'package:cuadrante/features/backup/domain/canonical_json.dart';
+import 'package:cuadrante/features/backup/domain/outside_backup.dart'
+    show ShareOutcome;
 import 'package:cuadrante/features/backup/domain/schedule_fingerprint.dart';
 import 'package:cuadrante/features/calendar/presentation/month_screen.dart';
 import 'package:cuadrante/features/schedule/domain/schedule_domain.dart';
@@ -74,9 +76,10 @@ class _Env {
 
   List<Override> get overrides => [
     backupDirectoryProvider.overrideWith((ref) async => backups),
-    backupSharerProvider.overrideWithValue(
-      (bytes, fileName) async => shared.add((bytes: bytes, fileName: fileName)),
-    ),
+    backupSharerProvider.overrideWithValue((bytes, fileName) async {
+      shared.add((bytes: bytes, fileName: fileName));
+      return ShareOutcome.shared;
+    }),
     backupFilePickerProvider.overrideWithValue(() async => picked),
     autoBackupPolicyProvider.overrideWithValue(policy),
   ];

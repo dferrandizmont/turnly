@@ -3095,7 +3095,7 @@ class AppLocalizationsEu extends AppLocalizations {
 
   @override
   String get faqBackupAIos =>
-      'Ezarpenak › Babeskopia atalak kopia automatikoak gordetzen ditu gailu honetan aldaketa bakoitzaren ondoren, baina gailua galtzen baduzu edo aplikazioa desinstalatzen baduzu, galdu egiten dira. Esportatu fitxategi bat «Esportatu fitxategia» aukerarekin eta gorde iCloud Driven, edo bidali zeure buruari WhatsApp edo posta elektroniko bidez.\n\nGailuz aldatzeko: esportatu fitxategia, instalatu Turnly gailu berrian, ireki fitxategia aplikazioarekin (edo erabili «Inportatu fitxategia» babeskopian) eta berrikusi aurrebista leheneratu aurretik. «Probatu leheneratzea» aukerak egiaztatzen du zure azken kopia osorik berreskura daitekeela.';
+      'Gailuz aldatzeko, ireki Ezarpenak › Babeskopia mugikor zaharrean eta sakatu «Gorde kopia bat Turnly-tik kanpo». Eraman .turnly fitxategia berrira, instalatu Turnly eta sakatu «Inportatu fitxategia». Berrikusi aurrebista «Ordeztu dudana» baieztatu aurretik. Fitxategi bera erabil daiteke beste iPhone edo iPad batera pasatzeko, eta beste mugikor batetik edo hartara ere bai. iCloud Driven gorde dezakezu partekatzeko orritik.';
 
   @override
   String get calExportPermissionDeniedBodyIos =>
@@ -3168,6 +3168,61 @@ class AppLocalizationsEu extends AppLocalizations {
   String get faqPatternQ => 'Nola sortu eta aplikatu eredu bat?';
 
   @override
+  String get faqSwapQ => 'Nola erregistratu txanda-truke bat?';
+
+  @override
+  String get faqSwapA =>
+      'Ezarpenak › Trukeen liburua atalean, sakatu «Gehitu trukea» eta idatzi lankidearen izena, zein txanda lagatzen edo trukatzen duzun eta nork zor duen. Itzultzeko data zehaztu gabe utz dezakezu. Txandak aukeratuz gero, «Aldatu nire txanden egutegia ere» aukerak aldaketa aplikatzen du gordetzean. Gero, kitatutzat markatu edo «Kendu txanden egutegitik» erabil dezakezu aurreko txandak berreskuratzeko, aldaketak utzi bezala jarraitzen duten egunetan.';
+
+  @override
+  String get faqAbsenceQ => 'Nola kontrolatu oporrak eta baimenak?';
+
+  @override
+  String get faqAbsenceA =>
+      'Ezarpenak › Oporrak eta baimenak atalean, gehitu oporren edo norberaren egunen saldo bat eta idatzi baimendutako egunak. Aukeratu kontatzen diren absentzia motak eta margotu txanden egutegian. «Kontatu egun baliodunak bakarrik» aktibatuz gero, asteburuek eta egutegiko jaiegunek ez dute saldoa gastatzen. Saldoa doitu eta aurreko urteko egunak eraman ditzakezu.';
+
+  @override
+  String get faqHoursBankQ =>
+      'Nola funtzionatzen dute ordu-poltsak eta itxiera-egunak?';
+
+  @override
+  String get faqHoursBankA =>
+      'Ezarri orduen helburua laburpenean, ordu-poltsa ikusteko: hilero helbururako kontatzen diren egutegiko orduak metatzen ditu, hileko helburua kenduta. Abenduko saldoa urtarrilera igarotzen da. Ezarpenak › Orduak eta dirua › Itxiera-eguna atalean nominaren hilabeteko azken eguna aukera dezakezu; hutsik utziz gero, hilabete naturala zenbatzen da.';
+
+  @override
+  String get faqPayTemplateQ => 'Nola erabili osagarrien txantiloia?';
+
+  @override
+  String get faqPayTemplateA =>
+      'Ezarpenak › Orduak eta dirua › Osagarrien txantiloia atalean, aukeratu sektorea eta txanda motak. Berrikusi zure hitzarmeneko zenbatekoak. Osagarri bakoitzean, aplikatzen zaien txanda motek partekatzen duten balioa ikusiko duzu, edo zero balio komunik ez badute. Aplikatzean, aukeratutako txanden osagarriak betetzen ditu laburpeneko estimaziorako.';
+
+  @override
+  String get faqSilenceQ => 'Isilaraz dezaket mugikorra txandetan?';
+
+  @override
+  String get faqSilenceA =>
+      'Androiden, joan Ezarpenak › Alarmak atalera, aktibatu «Isildu mugikorra nire txandetan», eman Ez molestatu modurako sarbidea eta aukeratu zer pasatzen den. Ezarpenak › Nire txandak atalean, ireki ordutegia duen lan-txanda bat eta aktibatu «Gaitu Ez molestatu txanda honetan». Turnlyk ordutegi horretarako programatzen du isiltzea eta amaitzean aurreko modua berreskuratzen du, aldatu ez baduzu. «Alarmak eta abisuak» baimenik gabe, Androidek aldaketa atzera dezake.';
+
+  @override
+  String get faqDeviceEventsQ =>
+      'Nola ikusi mugikorreko hitzorduak txanden ondoan?';
+
+  @override
+  String get faqDeviceEventsA =>
+      'Ezarpenak › Mugikorreko hitzorduak atalean, eman egutegirako baimena eta aukeratu ikusi nahi dituzun egutegiak. Hilabetean, puntu batek adierazten ditu hitzorduak dituzten egunak. Sakatu egun bat hitzorduak zure txanden ondoan ikusteko. Turnlyk irakurri besterik ez ditu egiten eta ez ditu gertaerak aldatzen.';
+
+  @override
+  String get faqReportQ => 'Nola sortu PDF txostena?';
+
+  @override
+  String get faqReportA =>
+      'Laburpenean, sakatu «Txostena PDF edo CSV formatuan». Txostenean, aukeratu «Hila» edo markatu tartea «Datak…» atalean. Hautatu «PDFa inprimatzeko edo bidaltzeko» eta sartu nahi dituzun datuak. Sakatu «Sortu eta partekatu» fitxategia sortzeko.';
+
+  @override
+  String get faqSilenceAIos =>
+      'iPhone eta iPadean, Turnlyk ezin du Ez molestatu modua txandan aktibatu. Gailuaren ezarpenetan kontzentrazio modu bat konfigura dezakezu. Aukeratu han noiz aktibatu nahi duzun.';
+
+  @override
   String get faqPatternA =>
       'Margotze moduan, sakatu «Eredua» eta aukeratu txandaketa bat. «Sortu nirea» aukeran, txanda baten blokeak gehitu eta bakoitzaren egun kopurua alda dezakezu; «Errepikatu» aukerak bloke batetik azkenekora kopiatzen du. Eraikitzaileak gehienez 371 egun onartzen ditu. Industrian, «Asteak txandako» aukerak ordena, txanda bakoitzaren asteak eta asteburuak libre izatea aukeratzen uzten du.\n\nAukeratu hasiera eguna eta ukitu dagokizun zikloko eguna zerrendan. Azpian hilabete osoak ikusiko dituzu, zikloa osatu arte. Azken urratsean, amaiera eta eskuzko aldaketak mantentzea edo ordeztea aukeratzen dituzu; aurrebista eguneratu egiten da.\n\n«Editatu» aukerak edozein ereduren kopia irekitzen du: «Eredu berri gisa gorde» aukerak jatorrizkoa eta haren txandaketak mantentzen ditu. Zure eredu bat ken dezakezu txandaketa batek ere erabiltzen ez badu. Txandaketa amaitzeko edo kentzeko, joan Ezarpenak › Nire txandaketak atalera.';
 
@@ -3220,7 +3275,7 @@ class AppLocalizationsEu extends AppLocalizations {
 
   @override
   String get faqBackupA =>
-      'Ezarpenak › Babeskopia atalak kopia automatikoak gordetzen ditu gailu honetan aldaketa bakoitzaren ondoren, baina gailua galtzen baduzu edo aplikazioa desinstalatzen baduzu, galdu egiten dira. Esportatu fitxategi bat «Esportatu fitxategia» aukerarekin eta gorde Driven, edo bidali zeure buruari WhatsApp edo posta elektroniko bidez.\n\nGailuz aldatzeko: esportatu fitxategia, instalatu Turnly gailu berrian, ireki fitxategia aplikazioarekin (edo erabili «Inportatu fitxategia» babeskopian) eta berrikusi aurrebista leheneratu aurretik. «Probatu leheneratzea» aukerak egiaztatzen du zure azken kopia osorik berreskura daitekeela.';
+      'Mugikor zaharrean, ireki Ezarpenak › Babeskopia eta sakatu «Gorde kopia Turnly-tik kanpo». Eraman .turnly fitxategia berrira; instalatu Turnly eta sakatu «Inportatu fitxategia». Berrikusi aurrebista «Ordeztu dudana» baieztatu aurretik. Fitxategiak Androiden eta iPhoneren artean ere balio du. Karpeta automatikoko kopia berria inporta dezakezu; karpeta hori Driven egon daiteke.';
 
   @override
   String get faqImportQ =>
@@ -4434,7 +4489,7 @@ class AppLocalizationsEu extends AppLocalizations {
 
   @override
   String get autoBackupFolderIntro =>
-      'Egunean kopia bat zuk aukeratutako karpetan: Drive, Dropbox, OneDrive edo gailuko karpeta bat. Gailua galtzen baduzu, han izango duzu. Azken 10ak gordetzen ditugu.';
+      'Egunean kopia bat zuk aukeratutako karpetan. Drive, Dropbox edo OneDriveko karpeta bat aukeratzen baduzu, gailua galdu arren gordeta izango duzu; denak ez dira hautatzailean agertzen. Azken 10ak gordetzen ditugu.';
 
   @override
   String get autoBackupFolderPrivacy =>
@@ -8001,4 +8056,48 @@ class AppLocalizationsEu extends AppLocalizations {
 
   @override
   String get patternDurationShortcuts => 'Iraupenaren lasterbideak';
+
+  @override
+  String backupOutsideLast(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Mugikorretik kanpoko azken kopia: duela $days egun',
+      one: 'Mugikorretik kanpoko azken kopia: atzo',
+      zero: 'Mugikorretik kanpoko azken kopia: gaur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupOutsideNone =>
+      'Oraindik ez duzu kopiarik gorde mugikorretik kanpo';
+
+  @override
+  String get backupReminderSave => 'Gorde kopia';
+
+  @override
+  String get backupReminderNotNow => 'Orain ez';
+
+  @override
+  String get backupReminderTitle => 'Kopiaren gogorarazpena';
+
+  @override
+  String get backupReminderHelp =>
+      'Egutegiko txartel batek abisatzen dizu fitxategi batean edo karpeta automatikoan egindako azken kopiatik denbora hori igaro denean.';
+
+  @override
+  String get backupReminderHelpFile =>
+      'Egutegiko txartel batek abisatzen dizu azken aldiz fitxategi bat gorde zenuenetik denbora hori igaro denean.';
+
+  @override
+  String get backupReminderSheetTitle => 'Noiz gogorarazi babeskopia egitea?';
+
+  @override
+  String backupReminderDays(int days) {
+    return '$days egun';
+  }
+
+  @override
+  String get backupReminderNever => 'Inoiz ez';
 }

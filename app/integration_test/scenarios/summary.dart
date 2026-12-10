@@ -67,7 +67,11 @@ Future<void> _back(WidgetTester t) =>
 Future<void> _backToMonth(WidgetTester t) async {
   await t.binding.handlePopRoute();
   await t.settle();
-  expect(find.byType(MonthScreen), findsOneWidget, reason: 'de vuelta en el mes');
+  expect(
+    find.byType(MonthScreen),
+    findsOneWidget,
+    reason: 'de vuelta en el mes',
+  );
   expect(find.byType(SummaryScreen), findsNothing);
   expect(
     t.widget<NavigationBar>(_k('month-nav-bar')).selectedIndex,
@@ -99,7 +103,8 @@ Future<void> _monthWithRates(QaContext qa) async {
   // «¿Cómo voy?»: 96 h worked before the 19th and 64 h planned (160 h).
   expect(_text(t, 'summary-hours'), '96 h');
   expect(_text(t, 'summary-legend-planned'), '64 h');
-  expect(_text(t, 'summary-shifts-value'), '20');
+  expect(_text(t, 'summary-shifts-value'), '12');
+  expect(_text(t, 'summary-shifts-detail'), 'y 8 previstos');
   expect(_text(t, 'summary-night-value'), '40 h');
   expect(_text(t, 'summary-rest-value'), '9');
   expect(_text(t, 'summary-absences-value'), '2');
@@ -168,8 +173,8 @@ Future<void> _monthsAndYear(QaContext qa) async {
   );
   expect(t.widgetList<Text>(october).map((w) => w.data), [
     'Oct',
-    '20',
-    '160 h',
+    '12 + 8',
+    '96 h + 64 h',
     '40 h',
     '1.248,00$_nbsp€',
   ]);

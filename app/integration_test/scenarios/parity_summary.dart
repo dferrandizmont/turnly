@@ -69,7 +69,8 @@ Future<void> _summaryRange(QaContext qa) async {
   await _pickDay(t, '25');
   expect(_text(t, 'summary-period'), '19 oct 2026 – 25 oct 2026');
   expect(_text(t, 'summary-range-days'), startsWith('7 días'));
-  expect(_text(t, 'summary-shifts-value'), '5');
+  expect(_text(t, 'summary-shifts-value'), '0');
+  expect(_text(t, 'summary-shifts-detail'), 'y 5 previstos');
   expect(_text(t, 'summary-hours'), '40 h');
   expect(_text(t, 'summary-night-value'), '24 h');
   // The screen shows what the engine computes for those days.
@@ -85,7 +86,8 @@ Future<void> _summaryRange(QaContext qa) async {
   // The arrows move the dates by their length: 26 Oct - 1 Nov.
   await t.tapAndSettle(_k('summary-next'));
   expect(_text(t, 'summary-period'), '26 oct 2026 – 1 nov 2026');
-  expect(_text(t, 'summary-shifts-value'), '3');
+  expect(_text(t, 'summary-shifts-value'), '0');
+  expect(_text(t, 'summary-shifts-detail'), 'y 3 previstos');
 
   // No share image for a range; back to the month brings it back.
   expect(_k('summary-share'), findsNothing);

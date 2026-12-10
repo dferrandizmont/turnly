@@ -40,7 +40,9 @@ class AgendaScreen extends ConsumerStatefulWidget {
 }
 
 class _AgendaScreenState extends ConsumerState<AgendaScreen> {
-  final _search = TextEditingController();
+  late final _search = TextEditingController(
+    text: ref.read(agendaSearchProvider),
+  );
 
   @override
   void dispose() {
@@ -58,6 +60,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
     final holidays = ref.watch(holidaysProvider).values;
     final today = CivilDate.fromDateTime(ref.watch(minuteClockProvider));
     final mode = ref.watch(agendaModeProvider);
+    ref.watch(agendaSearchProvider);
     final query = _search.text.trim();
     final searching = query.isNotEmpty;
 
@@ -105,8 +108,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
         dateItem: dateItem,
         today: today,
         deviceEvents: deviceEvents,
-        // Days off are written out in the shifts list (a day with nothing
-        // on it is a day off, not a gap).
+        // Empty days are written out in the shifts list.
         showFree: !searching && mode == AgendaMode.shifts,
         // Search results can be from any year: always say it.
         alwaysShowYear: searching,
@@ -155,11 +157,18 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                           key: const ValueKey('agenda-search-clear'),
                           tooltip: l10n.agendaSearchClear,
                           icon: Icon(AppIcons.close),
-                          onPressed: () => setState(_search.clear),
+                          onPressed: () {
+                            _search.clear();
+                            ref.read(agendaSearchProvider.notifier).update('');
+                            setState(() {});
+                          },
                         )
                       : null,
                 ),
-                onChanged: (_) => setState(() {}),
+                onChanged: (value) {
+                  ref.read(agendaSearchProvider.notifier).update(value);
+                  setState(() {});
+                },
               ),
             ),
             Expanded(child: body),
@@ -278,7 +287,7 @@ class _DayEntry extends _Entry {
   _DayEntry(this.item, {this.showFree = false});
   final AgendaItem item;
 
-  /// Writes «Libre» if the day has no shifts (always for a searched date).
+  /// Labels a day with no shifts (always for a searched date).
   final bool showFree;
 }
 
@@ -305,7 +314,7 @@ class _AgendaList extends StatelessWidget {
   /// The appointments of the phone of each day (P6).
   final Map<CivilDate, DeviceEventDay> deviceEvents;
 
-  /// Writes «Libre» on the days without shifts.
+  /// Labels days without shifts.
   final bool showFree;
   final String? header;
   final String? footer;
@@ -419,7 +428,7 @@ class _AgendaRow extends StatelessWidget {
   final AgendaItem item;
   final bool isToday;
 
-  /// Writes «Libre» when the day has no shifts.
+  /// Labels a day with no shifts.
   final bool showFree;
 
   /// The appointments of the phone of this day (P6), shown next to the note.
@@ -438,7 +447,7 @@ class _AgendaRow extends StatelessWidget {
         item.shifts
             .map((s) => s.spoken(l10n, format))
             .reduce((a, b) => l10n.daySemanticsAnd(a, b)),
-      if (_free) l10n.todayFreeTitle,
+      if (_free) l10n.calendarNoShift,
       if (item.ownHoliday != null)
         l10n.daySemanticsHoliday(item.ownHoliday!.name),
       if (item.note != null) l10n.agendaSemanticsNote(item.note!),
@@ -516,7 +525,7 @@ class _AgendaRow extends StatelessWidget {
                       ),
                     if (_free)
                       Text(
-                        l10n.todayFreeTitle,
+                        l10n.calendarNoShift,
                         key: const ValueKey('agenda-free'),
                         style: type.bodyStrong.copyWith(
                           color: colors.textMuted,

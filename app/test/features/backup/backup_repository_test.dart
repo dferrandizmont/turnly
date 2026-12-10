@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:cuadrante/core/database/app_database.dart';
 import 'package:cuadrante/features/backup/data/backup_repository.dart';
 import 'package:cuadrante/features/backup/data/backup_settings_repository.dart';
+import 'package:cuadrante/features/backup/data/outside_backup_repository.dart';
 import 'package:cuadrante/features/backup/domain/backup_codec.dart';
 import 'package:cuadrante/features/backup/domain/backup_data.dart';
 import 'package:cuadrante/features/backup/domain/backup_errors.dart';
@@ -445,6 +446,78 @@ void main() {
       });
     });
 
+    group(
+      'the notice about the copy outside the phone belongs to the device',
+      () {
+        const rows = {
+          outsideLastExportKey: '"2026-11-02T08:30:00.000Z"',
+          outsideThresholdKey: '60',
+          outsideSnoozeKey: '"2026-12-17T09:00:00.000Z"',
+        };
+
+        Future<Map<String, String>> stored() async => {
+          for (final r in await db.select(db.settings).get()) r.key: r.value,
+        };
+
+        Future<void> setRows() async {
+          for (final e in rows.entries) {
+            await db
+                .into(db.settings)
+                .insertOnConflictUpdate(
+                  SettingsCompanion.insert(key: e.key, value: e.value),
+                );
+          }
+        }
+
+        test('every key is a device setting', () {
+          for (final key in rows.keys) {
+            expect(isDeviceSetting(key), isTrue, reason: key);
+            expect(key, startsWith('backup.'));
+          }
+        });
+
+        test('is not exported', () async {
+          await seedDatabase(db, smallData());
+          await setRows();
+          final exported = (await repository.readAll()).settings;
+          for (final key in rows.keys) {
+            expect(exported.containsKey(key), isFalse, reason: key);
+          }
+        });
+
+        test('survives a restore of a file that has none', () async {
+          await seedDatabase(db, smallData());
+          await setRows();
+          await repository.restore(buildGoldenBackupData());
+          final after = await stored();
+          for (final e in rows.entries) {
+            expect(after[e.key], e.value, reason: e.key);
+          }
+        });
+
+        test('a file cannot set them on another phone', () async {
+          await seedDatabase(db, smallData());
+          final golden = buildGoldenBackupData();
+          await repository.restore(
+            BackupData(
+              calendars: golden.calendars,
+              shiftTypes: golden.shiftTypes,
+              patterns: golden.patterns,
+              patternRuns: golden.patternRuns,
+              dayEntries: golden.dayEntries,
+              holidays: golden.holidays,
+              absenceBalances: golden.absenceBalances,
+              settings: {...golden.settings, ...rows},
+            ),
+          );
+          final after = await stored();
+          for (final key in rows.keys) {
+            expect(after.containsKey(key), isFalse, reason: key);
+          }
+        });
+      },
+    );
+
     test('replaces everything that was there, not merging', () async {
       await seedDatabase(
         db,
@@ -858,8 +931,9 @@ void main() {
       'leaves other files in the folder alone and leaves no temp file',
       () async {
         safety.createSync(recursive: true);
-        File(p.join(safety.path, 'pre-v1-a-v2-20260101-000000.sqlite'))
-            .writeAsStringSync('db');
+        File(
+          p.join(safety.path, 'pre-v1-a-v2-20260101-000000.sqlite'),
+        ).writeAsStringSync('db');
         File(p.join(safety.path, 'notes.txt')).writeAsStringSync('hi');
         for (var i = 0; i < 5; i++) {
           clock = DateTime.utc(2026, 11, 10, 9, i);
@@ -904,24 +978,21 @@ void main() {
       expect(fileNames(safety), isEmpty);
     });
 
-    test(
-      'passes for an older copy and says where it differs from now',
-      () async {
-        await seedDatabase(db, buildGoldenBackupData());
-        final bytes = await exportLive();
-        // Changed after the copy was made: 2026-01-01 was a night.
-        await db.customStatement(
-          "UPDATE day_entries SET shift_type_ids = '[]' WHERE date = '2026-01-01'",
-        );
+    test('passes for an older copy and says where it differs from now', () async {
+      await seedDatabase(db, buildGoldenBackupData());
+      final bytes = await exportLive();
+      // Changed after the copy was made: 2026-01-01 was a night.
+      await db.customStatement(
+        "UPDATE day_entries SET shift_type_ids = '[]' WHERE date = '2026-01-01'",
+      );
 
-        final result = await repository.verifyRestore(bytes, today: today);
-        final passed = result as VerificationPassed;
-        expect(passed.matchesLive, isFalse);
-        final window = defaultFingerprintWindow(today);
-        expect(window.from, const CivilDate(2025, 11, 10));
-        expect(passed.firstDayDifferingFromLive, const CivilDate(2026, 1, 1));
-      },
-    );
+      final result = await repository.verifyRestore(bytes, today: today);
+      final passed = result as VerificationPassed;
+      expect(passed.matchesLive, isFalse);
+      final window = defaultFingerprintWindow(today);
+      expect(window.from, const CivilDate(2025, 11, 10));
+      expect(passed.firstDayDifferingFromLive, const CivilDate(2026, 1, 1));
+    });
 
     test('a change outside the window is still seen, without a day', () async {
       await seedDatabase(db, buildGoldenBackupData());
@@ -929,10 +1000,9 @@ void main() {
       await db.customStatement(
         "UPDATE settings SET value = '\"x\"' WHERE key = 'alarms'",
       );
-      final passed = await repository.verifyRestore(
-        bytes,
-        today: today,
-      ) as VerificationPassed;
+      final passed =
+          await repository.verifyRestore(bytes, today: today)
+              as VerificationPassed;
       expect(passed.matchesLive, isFalse);
       expect(passed.firstDayDifferingFromLive, isNull);
     });
@@ -1010,10 +1080,9 @@ void main() {
 
     test('works on an empty database and an empty file', () async {
       final bytes = await exportLive();
-      final passed = await repository.verifyRestore(
-        bytes,
-        today: today,
-      ) as VerificationPassed;
+      final passed =
+          await repository.verifyRestore(bytes, today: today)
+              as VerificationPassed;
       expect(passed.matchesLive, isTrue);
     });
   });

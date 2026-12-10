@@ -1258,6 +1258,50 @@ verificar se elimina antes de fallar y nunca sustituye una copia buena. Se muest
 Recuperar, también desde el primer uso. La copia diaria en una carpeta se desactiva y olvida su permiso; los
 archivos que ya había en esa carpeta se conservan.
 
+## Aviso de copia fuera del móvil (M2)
+
+La copia que te salva es la que está fuera del móvil. La app lo dice con una línea fija y un recordatorio suave.
+
+- **Qué cuenta** (`OutsideBackup`, `domain/outside_backup.dart`): la exportación hecha a mano (compartir o «Guardar en
+  el móvil») y, en Android, la copia automática a carpeta. Se queda la más reciente. No cuentan las copias locales
+  automáticas ni las de seguridad, ni iCloud (no existe).
+- **Cuándo se apunta la exportación** (`BackupActions`): «Guardar en el móvil» solo si el diálogo responde `saved`;
+  compartir solo si share_plus devuelve `success` (en Android, el usuario eligió una app; en iOS, la hoja terminó). Una
+  hoja cerrada (`dismissed`) no cuenta. Si la plataforma no sabe decirlo (`unavailable`) tampoco cuenta: dar por hecha
+  una copia que quizá no existe es peor que volver a preguntar; la línea conserva la fecha real y la tarjeta descansa
+  7 días. Compartir no prueba que el archivo llegara: eso es de la app que lo recibe.
+- **La carpeta** cuenta desde `FolderBackupState.lastDoneAt` (la última escritura o la última comprobación «al día»: los
+  datos no habían cambiado y el archivo seguía en la carpeta). Al dejar de copiar en esa carpeta o elegir otra, el estado
+  de la carpeta se borra pero las copias siguen allí: antes de borrarlo se guarda esa fecha como ajuste de dispositivo
+  (`backup.outside.folderCopyAt`, siempre la más reciente). La fecha se toma del mismo estado que se sustituye y bajo el
+  bloqueo del motor (una copia que termina mientras `stop()` espera cuenta). «Borrar todo» para la carpeta con
+  `stop(keepCopyDate: false)`: esa fecha se olvida con el resto. Mientras se lee la carpeta al arrancar, ni la línea ni la
+  tarjeta dicen nada.
+- **Ajustes de dispositivo** (`backup.outside.lastExportAt`, `.folderCopyAt`, `.reminderDays`, `.snoozedUntil`, en la
+  tabla `settings`; las escrituras van en cola y el estado en memoria es lo que quedó en la base):
+  `isDeviceSetting`, no entran en ningún `.turnly` y un archivo restaurado no los trae ni los borra. Un móvil nuevo
+  empieza en «Aún no has guardado ninguna copia fuera del móvil».
+- **Línea fija:** «Última copia fuera del móvil: hace N días» (con hoy y ayer) o «Aún no has guardado ninguna copia fuera
+  del móvil». Está siempre, en cuanto se ha leído la fecha, en la fila de Copia de seguridad de Ajustes (sustituye a
+  «Última: …, comprobada», que sigue en la pantalla de la copia) y encima de «Guardar una copia fuera de Turnly»
+  (también en el modo «Recuperar una copia»). El fallo de la última copia automática local ya **no** la sustituye: sale
+  como una fila de aviso aparte debajo de la de Copia de seguridad (`settings-backup-failing`).
+- **Tarjeta del mes** (`BackupReminderCard`, tras la cabecera; en el Mes de dos paneles, encima del mes; nunca en modo
+  pintar o selección): sale con una copia **más antigua** que el umbral, o sin ninguna cuando alguno de los calendarios
+  (también los archivados; se observan las tablas `pattern_runs` y `day_entries`, así que borrar el único calendario con
+  datos quita el aviso) tiene datos (rotación o días) y la app se abrió por primera vez hace **al menos** el umbral
+  (`review.state.firstLaunch`; sin ese dato no se avisa). «Guardar copia» exporta el archivo en el momento; «Ahora no» la
+  oculta 7 días (`outsideReminderSnooze`; el fin se guarda cortado al minuto, la precisión del reloj con que se juzga la
+  tarjeta, para que se oculte al momento). Con letra grande (más de 1,3×) las dos acciones se apilan, «Guardar copia»
+  primero y «Ahora no» debajo, ambas visibles como botones. Sin ventana, sin notificación.
+- **Reloj:** «hoy» sale de `minuteClockProvider`: el cambio de día y el fin de «Ahora no» se notan sin recrear nada, y la
+  tarjeta lo vuelve a leer al volver la app a primer plano. «Borrar todo» invalida los proveedores del aviso.
+- **Umbral:** 14, **30** (por defecto), 60 días o «Nunca» (apaga la tarjeta; la línea sigue). Fila «Recordatorio de
+  copia» en la pantalla de la copia. En iOS el texto de ayuda no nombra la carpeta.
+- **Pruebas:** `outside_backup_test.dart` (reglas, reloj falso), `outside_backup_repository_test.dart`,
+  `outside_backup_ui_test.dart` (tarjeta, línea, umbral, carpeta) y el grupo de ajustes de dispositivo en
+  `backup_repository_test.dart`.
+
 ## Formato 5: cambios aplicados al cuadrante
 
 Una copia con registros de aplicación usa el formato 5. **Ninguna versión publicada ha escrito el formato 5** (solo compilaciones internas de M4), así que no hay copias v5 de usuarios con registros solapados que reparar; el tratamiento de los solapes de abajo es una red de seguridad. `swapApplications` contiene `swapId`, `date`, `previousShiftTypeIds` (lista, lista vacía o `null`) y `createdAt`. `appliedOverride` indica la excepción que escribió el cambio. Puede ser una lista, una lista vacía o `null` si se recuperó la rotación. Cuando falta, el registro antiguo carece de esa información y la app conserva el día al intentar deshacer el cambio. Cada par de cambio y fecha es único y debe apuntar a una ficha del libro. Como en la base de datos, un día de un calendario admite un solo cambio aplicado: si la copia trae dos o más, al restaurar o probarla se queda el primero (por `createdAt` y luego por `swapId`) y las filas de los demás cambios pasan enteras a una clave `swaps.applied.recovery` con `{"overlapping": [...]}`; la restauración avisa como con los registros rechazados. Las copias sin filas de aplicación se escriben en formato 4. El lector de formato 5 admite una lista de aplicaciones vacía o ausente.

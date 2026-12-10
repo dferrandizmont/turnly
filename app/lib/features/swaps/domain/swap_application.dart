@@ -38,6 +38,31 @@ class SwapChange {
   final List<SwapApplicationRecord> after;
   final ({ShiftSwap? before, ShiftSwap? after})? definition;
 
+  /// Whether this step touches the swap book only through the application
+  /// record of [date]: it does not edit or remove the swap itself
+  /// ([definition]) and no other date's record is added, dropped or changed.
+  /// The «Deshacer» of a day may undo such a step; any other would also
+  /// recreate a removed swap, revert an edit or move records of other days.
+  bool onlyTouches(CivilDate date) {
+    if (definition != null) return false;
+    final byDate = <CivilDate, SwapApplicationRecord?>{
+      for (final record in before) record.date: record,
+    };
+    final afterDates = <CivilDate>{};
+    for (final record in after) {
+      afterDates.add(record.date);
+      final old = byDate[record.date];
+      if (old != null && _sameRecord(old, record)) continue;
+      if (record.date != date) return false;
+    }
+    for (final record in before) {
+      if (!afterDates.contains(record.date) && record.date != date) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   SwapChange inverse() => SwapChange(
     swapId: swapId,
     before: after,
@@ -46,6 +71,23 @@ class SwapChange {
         ? null
         : (before: definition!.after, after: definition!.before),
   );
+}
+
+bool _sameRecord(SwapApplicationRecord a, SwapApplicationRecord b) =>
+    a.swapId == b.swapId &&
+    a.date == b.date &&
+    a.createdAt == b.createdAt &&
+    _sameIds(a.previousShiftTypeIds, b.previousShiftTypeIds) &&
+    (a.appliedOverride == null) == (b.appliedOverride == null) &&
+    _sameIds(a.appliedOverride?.shiftTypeIds, b.appliedOverride?.shiftTypeIds);
+
+bool _sameIds(List<String>? a, List<String>? b) {
+  if (a == null || b == null) return a == b;
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }
 
 const legacySwapApplicationsKey = 'swaps.applied';

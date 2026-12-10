@@ -5097,7 +5097,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqBackupAIos.
   ///
   /// In es, this message translates to:
-  /// **'Ajustes › Copia de seguridad guarda copias automáticas en este dispositivo después de cada cambio, pero se pierden si lo pierdes o desinstalas la app. Exporta un archivo con «Exportar archivo» y guárdalo en iCloud Drive o envíatelo por WhatsApp o correo.\n\nPara cambiar de dispositivo: exporta el archivo, instala Turnly en el nuevo, abre el archivo con la app (o usa «Importar archivo» en la copia de seguridad) y revisa la vista previa antes de restaurar. «Probar restauración» comprueba que tu última copia se puede recuperar entera.'**
+  /// **'Para cambiar de dispositivo, abre Ajustes › Copia de seguridad en el móvil antiguo y toca «Guardar una copia fuera de Turnly». Lleva el archivo .turnly al nuevo, instala Turnly y toca «Importar archivo». Revisa la vista previa antes de confirmar «Sustituir lo que tengo». El mismo archivo sirve para pasar a otro iPhone o iPad, y también desde o hacia otro móvil. Puedes guardarlo en iCloud Drive desde la hoja de compartir.'**
   String get faqBackupAIos;
 
   /// No description provided for @calExportPermissionDeniedBodyIos.
@@ -5220,6 +5220,96 @@ abstract class AppLocalizations {
   /// **'¿Cómo creo y aplico un patrón?'**
   String get faqPatternQ;
 
+  /// No description provided for @faqSwapQ.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo anoto un cambio de turno?'**
+  String get faqSwapQ;
+
+  /// No description provided for @faqSwapA.
+  ///
+  /// In es, this message translates to:
+  /// **'En Ajustes › Libro de cambios, toca «Añadir cambio» y anota con quién cedes o intercambias el turno y quién lo debe. Puedes dejar pendiente la fecha de devolución. Si eliges los turnos, «Cambiar también mi cuadrante» aplica el cambio al guardar. Después puedes marcarlo como saldado o usar «Quitar del cuadrante» para recuperar los turnos anteriores en los días que siguen tal como los dejó el cambio.'**
+  String get faqSwapA;
+
+  /// No description provided for @faqAbsenceQ.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo llevo la cuenta de vacaciones y permisos?'**
+  String get faqAbsenceQ;
+
+  /// No description provided for @faqAbsenceA.
+  ///
+  /// In es, this message translates to:
+  /// **'En Ajustes › Vacaciones y permisos, añade un saldo para vacaciones, moscosos o libre disposición y escribe los días permitidos. Elige los tipos de ausencia que cuentan y píntalos en tu cuadrante. Si activas «Contar solo días hábiles», los fines de semana y los festivos de tu calendario no gastan saldo. Puedes ajustar el saldo y arrastrar días del año anterior.'**
+  String get faqAbsenceA;
+
+  /// No description provided for @faqHoursBankQ.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo funciona la bolsa de horas y el día de cierre?'**
+  String get faqHoursBankQ;
+
+  /// No description provided for @faqHoursBankA.
+  ///
+  /// In es, this message translates to:
+  /// **'Fija tu objetivo de horas en el resumen para consultar la bolsa de horas: acumula mes a mes las horas de tu cuadrante que cuentan para el objetivo, menos tu objetivo del mes. El saldo de diciembre pasa a enero. En Ajustes › Horas y dinero › Día de cierre puedes elegir el último día de tu mes de nómina; si lo dejas vacío, cuenta el mes natural.'**
+  String get faqHoursBankA;
+
+  /// No description provided for @faqPayTemplateQ.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo uso la plantilla de pluses?'**
+  String get faqPayTemplateQ;
+
+  /// No description provided for @faqPayTemplateA.
+  ///
+  /// In es, this message translates to:
+  /// **'En Ajustes › Horas y dinero › Plantilla de pluses, elige tu sector y los tipos de turno a los que quieres aplicarla. Revisa los importes de tu convenio. Para cada plus verás el valor que ya comparten los tipos de turno a los que se aplica, o cero si no tienen un importe común. Al aplicarla, rellena los pluses de los turnos elegidos para la estimación del resumen.'**
+  String get faqPayTemplateA;
+
+  /// No description provided for @faqSilenceQ.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Puedo silenciar el móvil durante mis turnos?'**
+  String get faqSilenceQ;
+
+  /// No description provided for @faqSilenceA.
+  ///
+  /// In es, this message translates to:
+  /// **'En Android, ve a Ajustes › Alarmas, activa «Silenciar el móvil en mis turnos», permite el acceso a No molestar y elige qué deja pasar. En Ajustes › Mis turnos, abre un turno de trabajo con horario y activa «Activar No molestar durante este turno». Turnly programa el silencio para ese horario y al acabar recupera el modo anterior si no lo has cambiado. Sin el permiso «Alarmas y recordatorios», Android puede retrasar el cambio.'**
+  String get faqSilenceA;
+
+  /// No description provided for @faqDeviceEventsQ.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo veo las citas del móvil junto a mis turnos?'**
+  String get faqDeviceEventsQ;
+
+  /// No description provided for @faqDeviceEventsA.
+  ///
+  /// In es, this message translates to:
+  /// **'En Ajustes › Citas del móvil, permite el acceso al calendario y elige los calendarios que quieres ver. En el mes, un punto indica los días con citas. Toca un día para ver sus citas junto a tus turnos. Turnly solo las lee y no cambia los eventos.'**
+  String get faqDeviceEventsA;
+
+  /// No description provided for @faqReportQ.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo creo un informe PDF?'**
+  String get faqReportQ;
+
+  /// No description provided for @faqReportA.
+  ///
+  /// In es, this message translates to:
+  /// **'En el resumen, toca «Informe en PDF o CSV». En el informe, elige «Mes» o marca el intervalo en «Fechas…». Selecciona «PDF para imprimir o enviar» y los datos que quieres incluir. Toca «Crear y compartir» para generar el archivo.'**
+  String get faqReportA;
+
+  /// No description provided for @faqSilenceAIos.
+  ///
+  /// In es, this message translates to:
+  /// **'En iPhone y iPad, Turnly no puede activar No molestar durante el turno. Puedes configurar un modo de concentración en los ajustes del dispositivo. Consulta allí sus opciones para elegir cuándo activarlo.'**
+  String get faqSilenceAIos;
+
   /// No description provided for @faqPatternA.
   ///
   /// In es, this message translates to:
@@ -5307,7 +5397,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqBackupA.
   ///
   /// In es, this message translates to:
-  /// **'Ajustes › Copia de seguridad guarda copias automáticas en este dispositivo después de cada cambio, pero se pierden si lo pierdes o desinstalas la app. Exporta un archivo con «Exportar archivo» y guárdalo en Drive o envíatelo por WhatsApp o correo.\n\nPara cambiar de dispositivo: exporta el archivo, instala Turnly en el nuevo, abre el archivo con la app (o usa «Importar archivo» en la copia de seguridad) y revisa la vista previa antes de restaurar. «Probar restauración» comprueba que tu última copia se puede recuperar entera.'**
+  /// **'Para cambiar de dispositivo, abre Ajustes › Copia de seguridad en el móvil antiguo y toca «Guardar una copia fuera de Turnly». Lleva el archivo .turnly al nuevo, instala Turnly y toca «Importar archivo». Revisa la vista previa antes de confirmar «Sustituir lo que tengo». El mismo archivo sirve entre dos Android, entre dos iPhone y al pasar de un sistema al otro. Si ya tienes una copia reciente en la carpeta de copia automática de Drive, puedes importar ese archivo.'**
   String get faqBackupA;
 
   /// No description provided for @faqImportQ.
@@ -6897,7 +6987,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoBackupFolderIntro.
   ///
   /// In es, this message translates to:
-  /// **'Una copia al día en la carpeta que elijas: Drive, Dropbox, OneDrive o una del dispositivo. Si pierdes el dispositivo, la tienes ahí. Guardamos las 10 últimas.'**
+  /// **'Una copia al día en la carpeta que elijas. Si eliges una de Drive, Dropbox u OneDrive, la conservas aunque pierdas el dispositivo; no todas aparecen en el selector. Guardamos las 10 últimas.'**
   String get autoBackupFolderIntro;
 
   /// No description provided for @autoBackupFolderPrivacy.
@@ -12720,6 +12810,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Atajos de duración'**
   String get patternDurationShortcuts;
+
+  /// Línea fija en Ajustes y en Copia de seguridad: cuánto hace de la última copia fuera del móvil (archivo exportado a mano o, en Android, copia automática a carpeta). {days}: días enteros desde esa copia.
+  ///
+  /// In es, this message translates to:
+  /// **'{days, plural, =0{Última copia fuera del móvil: hoy} =1{Última copia fuera del móvil: ayer} other{Última copia fuera del móvil: hace {days} días}}'**
+  String backupOutsideLast(int days);
+
+  /// Línea fija cuando nunca se ha guardado una copia fuera del móvil.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no has guardado ninguna copia fuera del móvil'**
+  String get backupOutsideNone;
+
+  /// Botón de la tarjeta de recordatorio del mes: exporta el archivo de copia.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar copia'**
+  String get backupReminderSave;
+
+  /// Botón de la tarjeta de recordatorio: la oculta 7 días.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get backupReminderNotNow;
+
+  /// Fila de Copia de seguridad para elegir cada cuánto avisar de que la copia fuera del móvil es vieja.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorio de copia'**
+  String get backupReminderTitle;
+
+  /// Ayuda de esa fila en Android (nombra la carpeta automática).
+  ///
+  /// In es, this message translates to:
+  /// **'Una tarjeta en el calendario te avisa cuando pasa ese tiempo desde tu última copia en un archivo o en la carpeta automática.'**
+  String get backupReminderHelp;
+
+  /// Ayuda de esa fila donde no hay carpeta automática (iOS): no nombra la carpeta.
+  ///
+  /// In es, this message translates to:
+  /// **'Una tarjeta en el calendario te avisa cuando pasa ese tiempo desde la última vez que guardaste un archivo.'**
+  String get backupReminderHelpFile;
+
+  /// Título de la hoja con 14 / 30 / 60 días / Nunca.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisarme si la última copia fuera del móvil tiene más de'**
+  String get backupReminderSheetTitle;
+
+  /// Opción del umbral. {days}: 14, 30 o 60.
+  ///
+  /// In es, this message translates to:
+  /// **'{days} días'**
+  String backupReminderDays(int days);
+
+  /// Opción del umbral que apaga la tarjeta (la línea fija sigue).
+  ///
+  /// In es, this message translates to:
+  /// **'Nunca'**
+  String get backupReminderNever;
 }
 
 class _AppLocalizationsDelegate

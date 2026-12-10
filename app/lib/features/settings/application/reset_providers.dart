@@ -12,6 +12,7 @@ import '../../../core/diagnostics/crash_reporting.dart';
 import '../../alarms/application/alarm_providers.dart';
 import '../../backup/application/backup_providers.dart';
 import '../../backup/application/folder_backup_providers.dart';
+import '../../backup/application/outside_backup_providers.dart';
 import '../../backup/domain/backup_store.dart';
 import '../../calendar/application/calendar_background_providers.dart';
 import '../../calendar/application/paint_controller.dart';
@@ -215,7 +216,10 @@ final resetEverythingProvider = Provider<ResetEverything>((ref) {
       }),
       ResetCleanup(ResetCleanupStep.folderBackup, () async {
         if (ref.read(folderBackupSupportedProvider)) {
-          await ref.read(folderBackupControllerProvider.notifier).stop();
+          // The date of the last folder copy goes with everything else.
+          await ref
+              .read(folderBackupControllerProvider.notifier)
+              .stop(keepCopyDate: false);
         }
       }),
       ResetCleanup(ResetCleanupStep.preferences, () async {
@@ -269,6 +273,9 @@ final resetEverythingProvider = Provider<ResetEverything>((ref) {
       ref.invalidate(onboardingControllerProvider);
       ref.invalidate(backupCopiesProvider);
       ref.invalidate(autoBackupEnabledProvider);
+      ref.invalidate(outsideBackupSettingsProvider);
+      ref.invalidate(outsideInstalledOnProvider);
+      ref.invalidate(outsideHasDataProvider);
       ref.invalidate(cloudBackupEnabledProvider);
       if (failed) throw StateError('reset reload incomplete');
     },

@@ -8,8 +8,8 @@
 #   QA_AVD=<avd> tool/qa/run_android.sh              # another AVD (default Cuadrante_QA)
 #   QA_DEVICE=emulator-5556 tool/qa/run_android.sh   # a device that is already up (never stopped)
 #   QA_WINDOW=1 tool/qa/run_android.sh      # show the emulator window (default: headless)
-#   QA_UPGRADE=1 tool/qa/run_android.sh     # after the battery, U02 (real upgrade from 0.6.13, ~10 min,
-#                                           # needs network): see tool/qa/upgrade_android.sh. The release
+#   QA_UPGRADE=1 tool/qa/run_android.sh     # after the battery, U02 (real upgrade from previous release, ~10 min,
+#                                           # local tag, no network): see tool/qa/upgrade_android.sh. The release
 #                                           # check is tool/qa/release_check.sh (this, with QA_UPGRADE=1).
 #
 # Output (git-ignored): build/qa/report.md, integration.log, shots/<id>[_<name>].png
@@ -23,7 +23,7 @@ trap qa_cleanup EXIT
 trap 'exit 130' INT TERM
 
 START="$(date +%s)"
-# Clean the output but keep the downloaded APK of the old release (U02).
+# Clean the output; U02 rebuilds the old APK from its local tag.
 if [ -d "$QA_OUT" ]; then
   find "$QA_OUT" -mindepth 1 -maxdepth 1 ! -name 'cuadrante-[0-9]*.apk' -exec rm -rf {} +
 fi

@@ -3091,7 +3091,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqBackupAIos =>
-      'Settings › Backup saves automatic backups on this device after each change, but they are lost if you lose it or uninstall the app. Export a file with “Export file” and save it to iCloud Drive or send it to yourself by WhatsApp or email.\n\nTo change devices: export the file, install Turnly on the new device, open the file with the app (or use “Import file” in Backup), and review the preview before restoring. “Test restore” checks that your latest backup can be fully recovered.';
+      'To change devices, open Settings › Backup on your old phone and tap «Save a backup outside Turnly». Take the .turnly file to the new phone, install Turnly and tap «Import file». Review the preview before confirming «Replace what I have». The same file works to move to another iPhone or iPad, and also to or from another phone. You can save it to iCloud Drive from the share sheet.';
 
   @override
   String get calExportPermissionDeniedBodyIos =>
@@ -3163,6 +3163,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get faqPatternQ => 'How do I create and apply a pattern?';
 
   @override
+  String get faqSwapQ => 'How do I record a shift swap?';
+
+  @override
+  String get faqSwapA =>
+      'In Settings › Swap book, tap «Add swap» and record who you are giving or exchanging a shift with and who owes it. You can leave the return date pending. If you choose the shifts, «Change my schedule too» applies the change when you save. Later you can mark it settled or use «Remove from the schedule» to restore the previous shifts on days that still match the swap.';
+
+  @override
+  String get faqAbsenceQ => 'How do I track leave balances?';
+
+  @override
+  String get faqAbsenceA =>
+      'In Settings › Vacation and leave, add a balance for vacation or personal leave and enter the days allowed. Choose the absence types that count and paint them on your schedule. If you turn on «Count working days only», weekends and holidays in your calendar do not use up your balance. You can adjust the balance and carry days over from the previous year.';
+
+  @override
+  String get faqHoursBankQ => 'How do the hours bank and closing day work?';
+
+  @override
+  String get faqHoursBankA =>
+      'Set your hours goal in the summary to see the hours bank: each month it adds your scheduled hours that count toward the goal, minus your monthly goal. The December balance carries over to January. In Settings › Hours and money › Closing day, choose the last day of your payroll month; leave it blank to use the calendar month.';
+
+  @override
+  String get faqPayTemplateQ => 'How do I use an allowance template?';
+
+  @override
+  String get faqPayTemplateA =>
+      'In Settings › Hours and money › Allowance template, choose your sector and the shift types to apply it to. Check the amounts in your agreement. For each allowance you will see the value already shared by the applicable shift types, or zero if they have no common value. Applying the template fills in the chosen shifts’ allowances for the summary estimate.';
+
+  @override
+  String get faqSilenceQ => 'Can I silence my phone during shifts?';
+
+  @override
+  String get faqSilenceA =>
+      'On Android, go to Settings › Alarms, turn on «Silence the phone on my shifts», allow Do Not Disturb access and choose what can get through. In Settings › My shifts, open a work shift with times and turn on «Turn on Do Not Disturb during this shift». Turnly schedules silence for those times and restores the previous mode afterward if you have not changed it. Without the «Alarms & reminders» permission, Android may delay the change.';
+
+  @override
+  String get faqDeviceEventsQ =>
+      'How do I see phone calendar appointments alongside my shifts?';
+
+  @override
+  String get faqDeviceEventsA =>
+      'In Settings › Phone events, allow calendar access and choose the calendars you want to see. In the month view, a dot marks days with appointments. Tap a day to see its appointments alongside your shifts. Turnly only reads them and does not change the events.';
+
+  @override
+  String get faqReportQ => 'How do I create a PDF report?';
+
+  @override
+  String get faqReportA =>
+      'In the summary, tap «Report as PDF or CSV». In the report, choose «Month» or mark the range in «Dates…». Select «PDF to print or send» and which data to include. Tap «Create and share» to generate the file.';
+
+  @override
+  String get faqSilenceAIos =>
+      'On iPhone and iPad, Turnly cannot turn on Do Not Disturb during a shift. You can set up a Focus mode in the device settings. Check its options there to choose when to turn it on.';
+
+  @override
   String get faqPatternA =>
       'In paint mode, tap “Pattern” and choose a rotation. In “Create my own”, add shift blocks and change how many days each lasts; “Repeat” copies from a block through the last one. The builder supports up to 371 days. Under Industry, “Weeks per shift” lets you choose the order, weeks on each shift and whether weekends are off.\n\nChoose your start date and tap the cycle day you are on in the strip. Whole months below show a complete cycle. In the last step, choose when it ends and whether to keep or replace manual changes; the preview updates.\n\n“Edit” opens a copy of any pattern: “Save as new pattern” preserves the original and its rotations. You can remove a custom pattern if no rotation uses it. To end or remove a rotation, go to Settings › My rotations.';
 
@@ -3215,7 +3269,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqBackupA =>
-      'Settings › Backup saves automatic backups on this device after each change, but they are lost if you lose it or uninstall the app. Export a file with “Export file” and save it to Drive or send it to yourself by WhatsApp or email.\n\nTo change devices: export the file, install Turnly on the new device, open the file with the app (or use “Import file” in Backup), and review the preview before restoring. “Test restore” checks that your latest backup can be fully recovered.';
+      'To change devices, open Settings › Backup on your old phone and tap «Save a backup outside Turnly». Take the .turnly file to the new phone, install Turnly and tap «Import file». Review the preview before confirming «Replace what I have». The same file works between two Android phones, two iPhones, and across the two systems. If you already have a recent backup in the automatic backup folder in Drive, you can import that file.';
 
   @override
   String get faqImportQ =>
@@ -4420,7 +4474,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoBackupFolderIntro =>
-      'One backup a day in the folder you choose: Drive, Dropbox, OneDrive or one on your device. If you lose your device, it’s still there. We keep the last 10.';
+      'One backup a day in the folder you choose. If you pick one in Drive, Dropbox or OneDrive, you keep it even if you lose your device; not all of them show up in the picker. We keep the last 10.';
 
   @override
   String get autoBackupFolderPrivacy =>
@@ -7973,4 +8027,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get patternDurationShortcuts => 'Duration shortcuts';
+
+  @override
+  String backupOutsideLast(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Last backup outside your phone: $days days ago',
+      one: 'Last backup outside your phone: yesterday',
+      zero: 'Last backup outside your phone: today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupOutsideNone =>
+      'You haven’t saved a backup outside your phone yet';
+
+  @override
+  String get backupReminderSave => 'Save backup';
+
+  @override
+  String get backupReminderNotNow => 'Not now';
+
+  @override
+  String get backupReminderTitle => 'Backup reminder';
+
+  @override
+  String get backupReminderHelp =>
+      'A card on the calendar lets you know when that much time has passed since your last backup in a file or in the automatic folder.';
+
+  @override
+  String get backupReminderHelpFile =>
+      'A card on the calendar lets you know when that much time has passed since you last saved a file.';
+
+  @override
+  String get backupReminderSheetTitle =>
+      'Remind me if the last backup outside your phone is older than';
+
+  @override
+  String backupReminderDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get backupReminderNever => 'Never';
 }

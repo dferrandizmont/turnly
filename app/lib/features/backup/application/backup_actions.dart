@@ -8,10 +8,12 @@ import '../data/platform_backup_channel.dart';
 import '../domain/backup_codec.dart';
 import '../domain/backup_store.dart';
 import '../domain/icloud_errors.dart';
+import '../domain/outside_backup.dart' show ShareOutcome;
 import '../domain/restore_summary.dart';
 import 'backup_models.dart';
 import 'backup_providers.dart';
 import 'backup_service.dart';
+import 'outside_backup_providers.dart';
 import 'restore_coordinator.dart';
 
 /// What the backup screens do, in one place so the widgets only call and
@@ -40,15 +42,21 @@ class BackupActions {
       (await _tools).service.lastWarnings;
 
   /// "Exportar archivo": the current data as a `.cuadrante`, checked by
-  /// reading it back, handed to the share sheet.
-  Future<void> exportFile() async {
+  /// reading it back, handed to the share sheet. Only a share the platform
+  /// confirms ([ShareOutcome.shared]) is remembered as a copy outside the
+  /// phone; a closed sheet is not, and neither is an answer of "I cannot
+  /// tell" ([ShareOutcome.unknown]): claiming a copy that may not exist is
+  /// worse than asking again.
+  Future<ShareOutcome> exportFile() async {
     final tools = await _tools;
     final bytes = await tools.service.exportBytes();
     await tools.service.decodeFile(bytes, codec: tools.codec);
-    await _ref.read(backupSharerProvider)(
+    final outcome = await _ref.read(backupSharerProvider)(
       bytes,
       exportFileName(_ref.read(clockProvider)()),
     );
+    if (outcome == ShareOutcome.shared) await _rememberOutsideCopy();
+    return outcome;
   }
 
   /// "Guardar en el móvil": the same file as [exportFile] (same bytes, same
@@ -59,10 +67,25 @@ class BackupActions {
     final tools = await _tools;
     final bytes = await tools.service.exportBytes();
     await tools.service.decodeFile(bytes, codec: tools.codec);
-    return _ref.read(backupFileSaverProvider)(
+    final outcome = await _ref.read(backupFileSaverProvider)(
       bytes,
       exportFileName(_ref.read(clockProvider)()),
     );
+    if (outcome == BackupSaveOutcome.saved) await _rememberOutsideCopy();
+    return outcome;
+  }
+
+  /// Writes the date of a copy that left the phone. A failed write must not
+  /// turn a good export into an error: the file is where the person put it;
+  /// the notice just does not know yet.
+  Future<void> _rememberOutsideCopy() async {
+    try {
+      await _ref
+          .read(outsideBackupSettingsProvider.notifier)
+          .recordExport(_ref.read(clockProvider)());
+    } catch (_) {
+      // Next export writes it again.
+    }
   }
 
   /// "Probar restauración" on the newest copy of the app; `null` when there

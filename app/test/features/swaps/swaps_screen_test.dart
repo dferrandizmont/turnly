@@ -580,6 +580,40 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('note shows its limit and saves the text entered', (
+      tester,
+    ) async {
+      await pumpCalendar(tester, size: size);
+      await _open(tester);
+      await _openSheet(tester);
+      await tester.enterText(_key('swap-field-colleague'), 'Raúl');
+      await tester.ensureVisible(_key('swap-field-note'));
+      final text = ' ${'a' * (maxSwapNoteLength - 2)} ';
+      await tester.enterText(_key('swap-field-note'), '${text}extra');
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(_key('swap-field-note')).controller!.text,
+        text,
+      );
+      expect(
+        find.text('$maxSwapNoteLength/$maxSwapNoteLength'),
+        findsOneWidget,
+      );
+      await _tapSave(tester);
+      expect((await _stored(tester)).single.note, text);
+    });
+
+    testWidgets('a whitespace-only note is not stored', (tester) async {
+      await pumpCalendar(tester, size: size);
+      await _open(tester);
+      await _openSheet(tester);
+      await tester.enterText(_key('swap-field-colleague'), 'Raúl');
+      await tester.ensureVisible(_key('swap-field-note'));
+      await tester.enterText(_key('swap-field-note'), '   ');
+      await _tapSave(tester);
+      expect((await _stored(tester)).single.note, isNull);
+    });
+
     testWidgets('pasting into a full note keeps the text and the cursor', (
       tester,
     ) async {

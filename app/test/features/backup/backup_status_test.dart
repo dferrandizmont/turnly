@@ -38,10 +38,17 @@ void main() {
       find.descendant(of: row, matching: find.text('Próximamente')),
       findsNothing,
     );
+    // The row says how old the copy outside the phone is (M2).
+    await pumpIo(
+      tester,
+      until: find.text('Aún no has guardado ninguna copia fuera del móvil'),
+    );
     expect(
       find.descendant(
         of: row,
-        matching: find.text('Automática, exportar e importar'),
+        matching: find.text(
+          'Aún no has guardado ninguna copia fuera del móvil',
+        ),
       ),
       findsOneWidget,
     );

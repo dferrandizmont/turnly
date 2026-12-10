@@ -144,7 +144,10 @@ void main() {
       overrides: h.overrides,
     );
     await app.openSettings();
-    await pumpIo(tester, until: find.text('Todavía no hay ninguna copia'));
+    await pumpIo(
+      tester,
+      until: find.text('Aún no has guardado ninguna copia fuera del móvil'),
+    );
     await tester.tap(_key('settings-backup'));
     await pumpIo(tester, until: _key('backup-status'));
     await tapIo(
@@ -153,11 +156,18 @@ void main() {
       until: find.text('Hoy a las 12:00'),
     );
     await app.back();
-    await pumpIo(tester, until: find.textContaining('comprobada'));
+    // The row tells about the copy outside the phone (M2); the copy on the
+    // phone is told on the screen of the backup.
+    await pumpIo(
+      tester,
+      until: find.text('Aún no has guardado ninguna copia fuera del móvil'),
+    );
     expect(
       find.descendant(
         of: _key('settings-backup'),
-        matching: find.text('Última: hoy a las 12:00, comprobada'),
+        matching: find.text(
+          'Aún no has guardado ninguna copia fuera del móvil',
+        ),
       ),
       findsOneWidget,
     );

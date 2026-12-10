@@ -3,9 +3,12 @@ import 'dart:typed_data';
 
 import 'package:cuadrante/features/backup/application/backup_providers.dart';
 import 'package:cuadrante/features/backup/data/export_cache.dart';
+import 'package:cuadrante/features/backup/domain/outside_backup.dart'
+    show ShareOutcome;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:share_plus/share_plus.dart' show ShareResultStatus;
 
 import 'backup_test_support.dart';
 
@@ -84,6 +87,29 @@ void main() {
     expect(File(p.join(cacheRoot.path, 'evil.turnly')).existsSync(), isFalse);
   });
 
+  group('what the share sheet says', () {
+    test('share() gives back what the sender answered', () async {
+      final outcome = await cache.share(
+        bytes,
+        'a.turnly',
+        (_) async => ShareOutcome.dismissed,
+      );
+      expect(outcome, ShareOutcome.dismissed);
+    });
+
+    test('only a place chosen is a copy; «cannot tell» is not', () {
+      expect(shareOutcomeOf(ShareResultStatus.success), ShareOutcome.shared);
+      expect(
+        shareOutcomeOf(ShareResultStatus.dismissed),
+        ShareOutcome.dismissed,
+      );
+      expect(
+        shareOutcomeOf(ShareResultStatus.unavailable),
+        ShareOutcome.unknown,
+      );
+    });
+  });
+
   group('the shared sharer (backupSharerProvider)', () {
     test('a second export inside the grace period keeps its file', () async {
       final root = makeTempDir('export-cache-sharer');
@@ -95,7 +121,9 @@ void main() {
           exportCacheProvider.overrideWith(
             (ref) async => ExportCache(root, graceBeforeDelete: grace),
           ),
-          exportFileSenderProvider.overrideWithValue((_) async {}),
+          exportFileSenderProvider.overrideWithValue(
+            (_) async => ShareOutcome.shared,
+          ),
         ],
       );
       addTearDown(container.dispose);

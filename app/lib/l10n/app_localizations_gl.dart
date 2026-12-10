@@ -3091,7 +3091,7 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get faqBackupAIos =>
-      'Configuración › Copia de seguranza garda copias automáticas neste dispositivo despois de cada cambio, pero pérdense se o perdes ou desinstalas a app. Exporta un ficheiro con «Exportar ficheiro» e gárdao en iCloud Drive ou envíao a ti mesmo por WhatsApp ou correo.\n\nPara cambiar de dispositivo: exporta o ficheiro, instala Turnly no novo, abre o ficheiro coa app (ou usa «Importar ficheiro» na copia de seguranza) e revisa a vista previa antes de restaurar. «Probar restauración» comproba que a túa última copia se pode recuperar enteira.';
+      'Para cambiar de dispositivo, abre Configuración › Copia de seguranza no móbil antigo e toca «Gardar unha copia fóra de Turnly». Leva o ficheiro .turnly ao novo, instala Turnly e toca «Importar ficheiro». Revisa a vista previa antes de confirmar «Substituír o que teño». O mesmo ficheiro serve para pasar a outro iPhone ou iPad, e tamén desde ou cara a outro móbil. Podes gardalo en iCloud Drive desde a folla de compartir.';
 
   @override
   String get calExportPermissionDeniedBodyIos =>
@@ -3163,6 +3163,61 @@ class AppLocalizationsGl extends AppLocalizations {
   String get faqPatternQ => 'Como creo e aplico un patrón?';
 
   @override
+  String get faqSwapQ => 'Como anoto un cambio de quenda?';
+
+  @override
+  String get faqSwapA =>
+      'En Configuración › Libro de cambios, toca «Engadir cambio» e anota con quen cedes ou intercambias a quenda e quen a debe. Podes deixar pendente a data de devolución. Se escolles as quendas, «Cambiar tamén o meu cadro» aplica o cambio ao gardar. Despois podes marcalo como saldado ou usar «Quitar do cadro» para recuperar as quendas anteriores nos días que seguen tal como os deixou o cambio.';
+
+  @override
+  String get faqAbsenceQ => 'Como levo a conta de vacacións e permisos?';
+
+  @override
+  String get faqAbsenceA =>
+      'En Configuración › Vacacións e permisos, engade un saldo para vacacións, moscosos ou libre disposición e escribe os días permitidos. Escolle os tipos de ausencia que contan e píntaos no teu cadro de quendas. Se activas «Contar só os días hábiles», as fins de semana e os festivos do teu calendario non gastan saldo. Podes axustar o saldo e arrastrar días do ano anterior.';
+
+  @override
+  String get faqHoursBankQ =>
+      'Como funcionan a bolsa de horas e o día de peche?';
+
+  @override
+  String get faqHoursBankA =>
+      'Fixa o obxectivo de horas no resumo para consultar a bolsa de horas: acumula mes a mes as horas do teu cadro que contan para o obxectivo, menos o obxectivo do mes. O saldo de decembro pasa a xaneiro. En Configuración › Horas e diñeiro › Día de peche podes escoller o último día do mes de nómina; se o deixas baleiro, conta o mes natural.';
+
+  @override
+  String get faqPayTemplateQ => 'Como uso o modelo de pluses?';
+
+  @override
+  String get faqPayTemplateA =>
+      'En Configuración › Horas e diñeiro › Modelo de pluses, escolle o sector e os tipos de quenda aos que queres aplicalo. Revisa os importes do teu convenio. Para cada plus verás o valor que xa comparten os tipos de quenda aos que se aplica, ou cero se non teñen un importe común. Ao aplicalo, enche os pluses das quendas escollidas para a estimación do resumo.';
+
+  @override
+  String get faqSilenceQ => 'Podo silenciar o móbil durante as quendas?';
+
+  @override
+  String get faqSilenceA =>
+      'En Android, vai a Configuración › Alarmas, activa «Silenciar o móbil nas miñas quendas», permite o acceso a Non molestar e escolle que deixa pasar. En Configuración › As miñas quendas, abre unha quenda de traballo con horario e activa «Activar Non molestar durante esta quenda». Turnly programa o silencio para ese horario e ao rematar recupera o modo anterior se non o cambiaches. Sen o permiso «Alarmas e recordatorios», Android pode atrasar o cambio.';
+
+  @override
+  String get faqDeviceEventsQ =>
+      'Como vexo as citas do móbil xunto ás quendas?';
+
+  @override
+  String get faqDeviceEventsA =>
+      'En Configuración › Citas do móbil, permite o acceso ao calendario e escolle os calendarios que queres ver. No mes, un punto indica os días con citas. Toca un día para ver as citas xunto ás túas quendas. Turnly só as le e non cambia os eventos.';
+
+  @override
+  String get faqReportQ => 'Como creo un informe PDF?';
+
+  @override
+  String get faqReportA =>
+      'No resumo, toca «Informe en PDF ou CSV». No informe, escolle «Mes» ou marca o intervalo en «Datas…». Selecciona «PDF para imprimir ou enviar» e os datos que queres incluír. Toca «Crear e compartir» para xerar o ficheiro.';
+
+  @override
+  String get faqSilenceAIos =>
+      'No iPhone e no iPad, Turnly non pode activar Non molestar durante a quenda. Podes configurar un modo de concentración nos axustes do dispositivo. Consulta alí as opcións para escoller cando activalo.';
+
+  @override
   String get faqPatternA =>
       'En modo pintar preme «Patrón» e escolle unha rotación. En «Crear o meu» engades bloques dunha quenda e cambias cantos días dura cada un; «Repetir» copia desde un bloque ata o último. O construtor admite ata 371 días. En Industria, «Semanas por quenda» permite escoller a orde, as semanas de cada quenda e se libras as fins de semana.\n\nEscolle a data de inicio e toca na tira o día do ciclo que che toca. Debaixo ves meses completos ata completar o ciclo. No último paso escolles ata cando e se respectas ou substitúes os cambios á man; a vista previa actualízase.\n\n«Editar» abre unha copia de calquera patrón: «Gardar como patrón novo» conserva o orixinal e as súas rotacións. Podes quitar un patrón propio se ningunha rotación o usa. Para terminar ou quitar unha rotación vai a Configuración › As miñas rotacións.';
 
@@ -3214,7 +3269,7 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get faqBackupA =>
-      'Configuración › Copia de seguranza garda copias automáticas neste dispositivo despois de cada cambio, pero pérdense se o perdes ou desinstalas a app. Exporta un ficheiro con «Exportar ficheiro» e gárdao en Drive ou envíao a ti mesmo por WhatsApp ou correo.\n\nPara cambiar de dispositivo: exporta o ficheiro, instala Turnly no novo, abre o ficheiro coa app (ou usa «Importar ficheiro» na copia de seguranza) e revisa a vista previa antes de restaurar. «Probar restauración» comproba que a túa última copia se pode recuperar enteira.';
+      'Para cambiar de dispositivo, abre Configuración › Copia de seguranza no móbil antigo e toca «Gardar unha copia fóra de Turnly». Leva o ficheiro .turnly ao novo, instala Turnly e toca «Importar ficheiro». Revisa a vista previa antes de confirmar «Substituír o que teño». O mesmo ficheiro serve entre dous Android, entre dous iPhone e ao pasar dun sistema ao outro. Se xa tes unha copia recente no cartafol de copia automática de Drive, podes importar ese ficheiro.';
 
   @override
   String get faqImportQ =>
@@ -4426,7 +4481,7 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get autoBackupFolderIntro =>
-      'Unha copia ao día no cartafol que escollas: Drive, Dropbox, OneDrive ou un do dispositivo. Se perdes o dispositivo, tela alí. Gardamos as 10 últimas.';
+      'Unha copia ao día no cartafol que escollas. Se escolles un de Drive, Dropbox ou OneDrive, consérvala aínda que perdas o dispositivo; non todos aparecen no selector. Gardamos as 10 últimas.';
 
   @override
   String get autoBackupFolderPrivacy =>
@@ -7991,4 +8046,49 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get patternDurationShortcuts => 'Atallos de duración';
+
+  @override
+  String backupOutsideLast(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Última copia fóra do móbil: hai $days días',
+      one: 'Última copia fóra do móbil: onte',
+      zero: 'Última copia fóra do móbil: hoxe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupOutsideNone =>
+      'Aínda non gardaches ningunha copia fóra do móbil';
+
+  @override
+  String get backupReminderSave => 'Gardar copia';
+
+  @override
+  String get backupReminderNotNow => 'Agora non';
+
+  @override
+  String get backupReminderTitle => 'Recordatorio de copia';
+
+  @override
+  String get backupReminderHelp =>
+      'Unha tarxeta no calendario avísate cando pasa ese tempo desde a última copia gardada nun ficheiro ou no cartafol de copia automática.';
+
+  @override
+  String get backupReminderHelpFile =>
+      'Unha tarxeta no calendario avísate cando pasa ese tempo desde a última vez que gardaches unha copia nun ficheiro.';
+
+  @override
+  String get backupReminderSheetTitle =>
+      'Avisarme se a última copia fóra do móbil ten máis de';
+
+  @override
+  String backupReminderDays(int days) {
+    return '$days días';
+  }
+
+  @override
+  String get backupReminderNever => 'Nunca';
 }

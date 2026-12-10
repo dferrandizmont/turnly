@@ -29,6 +29,7 @@ import '../domain/backup_codec.dart';
 import '../domain/backup_retention.dart';
 import '../domain/backup_store.dart';
 import '../domain/icloud_errors.dart';
+import '../domain/outside_backup.dart' show ShareOutcome;
 import 'auto_backup_runner.dart';
 import 'backup_models.dart';
 import 'backup_service.dart';
@@ -280,8 +281,9 @@ class CloudBackupEnabled extends AsyncNotifier<bool> {
       BackupSettingsRepository(ref.watch(appDatabaseProvider)).loadCloud();
 
   Future<void> set(bool value) async {
-    await BackupSettingsRepository(ref.read(appDatabaseProvider))
-        .saveCloud(value);
+    await BackupSettingsRepository(
+      ref.read(appDatabaseProvider),
+    ).saveCloud(value);
     state = AsyncData(value);
   }
 }
@@ -365,8 +367,9 @@ class AutoBackupEnabled extends AsyncNotifier<bool> {
       BackupSettingsRepository(ref.watch(appDatabaseProvider)).loadAuto();
 
   Future<void> set(bool value) async {
-    await BackupSettingsRepository(ref.read(appDatabaseProvider))
-        .saveAuto(value);
+    await BackupSettingsRepository(
+      ref.read(appDatabaseProvider),
+    ).saveAuto(value);
     state = AsyncData(value);
   }
 }
@@ -546,14 +549,17 @@ final systemBackupStateProvider = FutureProvider.autoDispose<SystemBackupState>(
 
 /// Hands an exported file to the system share sheet (WhatsApp, Drive, mail).
 /// Tests override it.
-typedef BackupSharer = Future<void> Function(Uint8List bytes, String fileName);
+///
+/// Returns what came of it ([ShareOutcome]): only `shared` makes the file a
+/// copy outside the phone (docs/copia-de-seguridad.md, "Aviso de copia fuera
+/// del móvil").
+typedef BackupSharer =
+    Future<ShareOutcome> Function(Uint8List bytes, String fileName);
 
 /// Writes an exported file where the user chooses with the system's save
 /// dialog. Tests override it.
-typedef BackupFileSaver = Future<BackupSaveOutcome> Function(
-  Uint8List bytes,
-  String fileName,
-);
+typedef BackupFileSaver =
+    Future<BackupSaveOutcome> Function(Uint8List bytes, String fileName);
 
 final backupFileSaverProvider = Provider<BackupFileSaver>(
   (ref) => saveWithSystemDialog,
@@ -582,14 +588,26 @@ final exportCacheSweepProvider = FutureProvider<void>((ref) async {
 });
 
 /// Opens the system share sheet for an exported file. Tests override it.
-typedef ExportFileSender = Future<void> Function(File file);
+typedef ExportFileSender = Future<ShareOutcome> Function(File file);
 
-Future<void> _shareWithSystem(File file) => SharePlus.instance.share(
-  ShareParams(
-    files: [XFile(file.path, mimeType: 'application/octet-stream')],
-    sharePositionOrigin: shareOrigin(),
-  ),
-);
+Future<ShareOutcome> _shareWithSystem(File file) async {
+  final result = await SharePlus.instance.share(
+    ShareParams(
+      files: [XFile(file.path, mimeType: 'application/octet-stream')],
+      sharePositionOrigin: shareOrigin(),
+    ),
+  );
+  return shareOutcomeOf(result.status);
+}
+
+/// What a share_plus status means for a copy outside the phone: `success` is
+/// a place chosen, `dismissed` is nothing sent, and `unavailable` (the
+/// platform cannot tell) is never taken as a copy.
+ShareOutcome shareOutcomeOf(ShareResultStatus status) => switch (status) {
+  ShareResultStatus.success => ShareOutcome.shared,
+  ShareResultStatus.dismissed => ShareOutcome.dismissed,
+  ShareResultStatus.unavailable => ShareOutcome.unknown,
+};
 
 final exportFileSenderProvider = Provider<ExportFileSender>(
   (ref) => _shareWithSystem,
@@ -602,7 +620,7 @@ final exportFileSenderProvider = Provider<ExportFileSender>(
 final backupSharerProvider = Provider<BackupSharer>(
   (ref) => (bytes, fileName) async {
     final cache = await ref.read(exportCacheProvider.future);
-    await cache.share(bytes, fileName, ref.read(exportFileSenderProvider));
+    return cache.share(bytes, fileName, ref.read(exportFileSenderProvider));
   },
 );
 

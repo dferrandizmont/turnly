@@ -262,25 +262,35 @@ w_install() {
 # the list up until it does: a node half under the navigation bar reports
 # clamped bounds and the tap lands on the row above (seen on a OnePlus 8T).
 w_tap_visible() {
-  local i b h
+  local i b h previous="" pattern="$1"
   h="$(qa_adb shell wm size | tr -d '\r' | sed -n 's/.*x\([0-9]*\)$/\1/p' | tail -n1)"
   [ -n "$h" ] || h=2400
-  for i in 1 2 3 4 5 6; do
-    w_ui_dump tap
-    b="$(sed 's/>/>\n/g' "$WQ_OUT/ui_tap.xml" | grep -E "(text|content-desc)=\"[^\"]*($1)" | head -n1 \
+  for i in {1..10}; do
+    w_ui_dump tap || return 1
+    b="$(sed 's/>/>\n/g' "$WQ_OUT/ui_tap.xml" | grep -E "(text|content-desc)=\"[^\"]*($pattern)" | head -n1 \
       | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p')"
     if [ -n "$b" ]; then
       set -- $b
       if [ "$2" -ge 150 ] && [ "$4" -le $((h * 82 / 100)) ] && [ "$4" -gt "$2" ]; then
         qa_adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
+        [ -z "$previous" ] || rm -f "$previous"
         return 0
       fi
     fi
+    if [ -n "$previous" ] && cmp -s "$previous" "$WQ_OUT/ui_tap.xml"; then
+      qa_log "Fin de la lista sin encontrar o mostrar «$pattern»"
+      rm -f "$previous"
+      return 1
+    fi
+    previous="$WQ_OUT/ui_tap_previous.xml"
+    cp "$WQ_OUT/ui_tap.xml" "$previous"
     # Slow drag (no fling) and a pause: a tap while the list still glides
     # lands on the neighbouring row (seen: «Importar turnos» on a OnePlus 8T).
     qa_adb shell input swipe 540 $((h * 75 / 100)) 540 $((h * 45 / 100)) 1200
     sleep 2
   done
+  rm -f "$previous"
+  qa_log "No se encontró o no se pudo mostrar «$pattern» tras 10 intentos de desplazamiento"
   return 1
 }
 

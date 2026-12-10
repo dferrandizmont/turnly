@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../theme/theme_context.dart';
 import 'adaptive.dart';
@@ -45,6 +46,15 @@ class AppSnackBarLayout extends StatelessWidget {
   }
 }
 
+/// The share of the bar the action may take and still sit beside the text,
+/// for the notices that ask for it (`actionOverflowThreshold`). Material drops
+/// the action under the text as soon as it takes a quarter of the bar, which
+/// is the case of «Deshacer» on a narrow phone even at the normal text size,
+/// and makes the swap notice a third of the screen at x1.5 (QA 1.3.1, m3).
+/// Beside the text it costs one line less; only past this share (about x2)
+/// does it still go below. The other notices keep Material's value.
+const double kSnackBarActionInlineMax = 0.45;
+
 /// How long a [SnackBar] of the app stays up before it goes away by itself.
 const Duration kSnackBarDuration = Duration(seconds: 6);
 
@@ -55,6 +65,7 @@ SnackBar appSnackBar({
   required Widget content,
   SnackBarAction? action,
   Duration duration = kSnackBarDuration,
+  double? actionOverflowThreshold,
 }) {
   assert(
     action == null || context != null,
@@ -64,6 +75,7 @@ SnackBar appSnackBar({
     content: content,
     action: action,
     duration: duration,
+    actionOverflowThreshold: actionOverflowThreshold,
     persist:
         action != null &&
         (context != null && MediaQuery.accessibleNavigationOf(context)),
@@ -83,6 +95,9 @@ final snackBarCoverProvider = NotifierProvider<SnackBarCover, double?>(
 
 class SnackBarCover extends Notifier<double?> {
   Object? _current;
+
+  /// The token of the notice that is up, or `null`.
+  Object? get current => _current;
 
   @override
   double? build() {
@@ -139,6 +154,9 @@ void showTrackedSnackBar(
 /// The same notice for a screen that is already gone (the "Deshacer" of an
 /// import, said from the calendar): the [messenger], the [cover] and the
 /// [clearance] are the ones that screen had.
+///
+/// With an [owner] the notice belongs to that screen: it is not shown when
+/// the screen is already gone and it is taken down when the screen is left.
 void showTrackedSnackBarAfter(
   SnackBarCover cover, {
   required ScaffoldMessengerState messenger,
@@ -146,6 +164,8 @@ void showTrackedSnackBarAfter(
   required Widget content,
   SnackBarAction? action,
   Duration duration = kSnackBarDuration,
+  SnackBarOwner? owner,
+  double? actionOverflowThreshold,
 }) => _showTracked(
   cover,
   messenger,
@@ -153,6 +173,8 @@ void showTrackedSnackBarAfter(
   content: content,
   action: action,
   duration: duration,
+  owner: owner,
+  actionOverflowThreshold: actionOverflowThreshold,
 );
 
 void _showTracked(
@@ -162,7 +184,10 @@ void _showTracked(
   required Widget content,
   SnackBarAction? action,
   Duration duration = kSnackBarDuration,
+  SnackBarOwner? owner,
+  double? actionOverflowThreshold,
 }) {
+  if (owner != null && !owner.isAlive) return;
   final token = Object();
   final bar = appSnackBar(
     context: messenger.context,
@@ -172,14 +197,22 @@ void _showTracked(
     ),
     action: action,
     duration: duration,
+    actionOverflowThreshold: actionOverflowThreshold,
   );
-  // The one on screen goes first: the new notice takes its place.
-  messenger.hideCurrentSnackBar();
+  // The one on screen goes first: the new notice takes its place at once.
+  // Hiding it would leave the new one queued behind its exit, where a page
+  // that is left meanwhile could not take it down (it is not the one being
+  // shown yet) and it would turn up on the next screen.
+  messenger.removeCurrentSnackBar();
   final controller = messenger.showSnackBar(bar);
   cover.shown(token, clearance);
+  owner?._adopt(token, messenger, cover);
   // `closed` ends when the bar leaves: by timeout, by its action or because
   // another one replaced it (which has already taken the cover over).
-  controller.closed.then((_) => cover.gone(token));
+  controller.closed.then((_) {
+    owner?._release(token);
+    cover.gone(token);
+  });
 }
 
 /// Reports the height of the [SnackBar] that holds [child]. The bar grows to
@@ -230,4 +263,92 @@ class _HeightProbeState extends State<_HeightProbe> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// Where the person was when something began: the page (route) a notice
+/// belongs to. A notice said with the [SnackBarOwner] of [maybeOf] is not shown
+/// if that page is no longer the one on top by the time it is said (the end of
+/// a write the person did not wait for), and it is taken down when the page is
+/// left, by going elsewhere or by opening another page over it: its
+/// «Deshacer» makes no sense on another screen (QA 1.3.1, m3). Only the
+/// notices said with this owner are taken down, never one of another page, and
+/// sheets and dialogs over the page do not count as leaving it.
+///
+/// The page is told apart by its route, not only by where the router is: a
+/// page opened again at the same address and depth is another page.
+class SnackBarOwner {
+  SnackBarOwner._(this._router, this._origin, this._route);
+
+  /// The owner of the page [context] is in, or `null` outside the router.
+  /// Taken when the action begins, before waiting for anything.
+  static SnackBarOwner? maybeOf(BuildContext context) {
+    final router = GoRouter.maybeOf(context);
+    if (router == null) return null;
+    // A sheet or a dialog is not a page: under one, the router tells where.
+    final route = ModalRoute.of(context);
+    return SnackBarOwner._(
+      router,
+      _where(router),
+      route is PageRoute<dynamic> ? route : null,
+    );
+  }
+
+  final GoRouter _router;
+  final ({String uri, int depth}) _origin;
+  final Route<dynamic>? _route;
+  final Set<Object> _tokens = {};
+  ScaffoldMessengerState? _messenger;
+  SnackBarCover? _cover;
+  bool _listening = false;
+
+  static ({String uri, int depth}) _where(GoRouter router) {
+    final config = router.routerDelegate.currentConfiguration;
+    return (uri: config.uri.toString(), depth: config.matches.length);
+  }
+
+  /// False once the page is no longer the one on top: its route is gone (the
+  /// person went back) or the router is somewhere else.
+  bool get isAlive =>
+      (_route == null || _route.isActive) && _where(_router) == _origin;
+
+  void _adopt(
+    Object token,
+    ScaffoldMessengerState messenger,
+    SnackBarCover cover,
+  ) {
+    _tokens.add(token);
+    _messenger = messenger;
+    _cover = cover;
+    if (!_listening) {
+      _listening = true;
+      _router.routerDelegate.addListener(_routeChanged);
+    }
+  }
+
+  void _release(Object token) {
+    _tokens.remove(token);
+    if (_tokens.isEmpty) _stopListening();
+  }
+
+  void _stopListening() {
+    if (!_listening) return;
+    _listening = false;
+    _router.routerDelegate.removeListener(_routeChanged);
+  }
+
+  void _routeChanged() {
+    // The router is in the middle of building and the route of a page that
+    // was left is still active: look again after the frame, and hide the
+    // notice only if the one that is up then is still one of this page's.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (isAlive) return;
+      final messenger = _messenger;
+      if (messenger != null &&
+          messenger.mounted &&
+          _tokens.contains(_cover?.current)) {
+        messenger.hideCurrentSnackBar();
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
 }

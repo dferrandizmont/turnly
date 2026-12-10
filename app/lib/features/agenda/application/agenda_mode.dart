@@ -21,3 +21,16 @@ class AgendaModeNotifier extends Notifier<AgendaMode> {
 
   void select(AgendaMode mode) => state = mode;
 }
+
+/// Search text survives screen recreation, until the agenda is left.
+final agendaSearchProvider =
+    NotifierProvider.autoDispose<AgendaSearchNotifier, String>(
+      AgendaSearchNotifier.new,
+    );
+
+class AgendaSearchNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void update(String query) => state = query;
+}

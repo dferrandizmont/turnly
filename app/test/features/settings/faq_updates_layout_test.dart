@@ -26,7 +26,7 @@ void main() {
       expect(l10n.faqNotesA, contains('15/10'));
       expect(l10n.faqHolidaysA.split('\n\n'), hasLength(2));
       expect(l10n.faqSummaryA.split('\n\n'), hasLength(3));
-      expect(faqEntries(l10n), hasLength(12));
+      expect(faqEntries(l10n), hasLength(19));
     });
 
     for (final size in [

@@ -3094,7 +3094,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get faqBackupAIos =>
-      'Configuració › Còpia de seguretat desa còpies automàtiques en aquest dispositiu després de cada canvi, però es perden si el perds o desinstal·les l’app. Exporta un fitxer amb «Exporta un fitxer» i desa’l a iCloud Drive o envia-te’l per WhatsApp o correu.\n\nPer canviar de dispositiu: exporta el fitxer, instal·la Turnly al nou, obre el fitxer amb l’app (o fes servir «Importa un fitxer» a la còpia de seguretat) i revisa la previsualització abans de restaurar. «Prova la restauració» comprova que la teva última còpia es pot recuperar sencera.';
+      'Per canviar de dispositiu, obre Configuració › Còpia de seguretat al mòbil antic i toca «Desa una còpia fora de Turnly». Porta el fitxer .turnly al nou, instal·la Turnly i toca «Importa un fitxer». Revisa la previsualització abans de confirmar «Substitueix el que tinc». El mateix fitxer serveix per passar a un altre iPhone o iPad, i també des d’un altre mòbil o cap a un altre. El pots desar a iCloud Drive des del full per compartir.';
 
   @override
   String get calExportPermissionDeniedBodyIos =>
@@ -3165,6 +3165,61 @@ class AppLocalizationsCa extends AppLocalizations {
   String get faqPatternQ => 'Com creo i aplico un patró?';
 
   @override
+  String get faqSwapQ => 'Com anoto un canvi de torn?';
+
+  @override
+  String get faqSwapA =>
+      'A Configuració › Llibre de canvis, toca «Afegeix un canvi» i anota amb qui cedeixes o intercanvies el torn i qui el deu. Pots deixar pendent la data de devolució. Si tries els torns, «Canvia també el meu quadrant» aplica el canvi en desar. Després pots marcar-lo com a saldat o fer servir «Treu del quadrant» per recuperar els torns anteriors dels dies que continuen tal com els va deixar el canvi.';
+
+  @override
+  String get faqAbsenceQ => 'Com porto el compte de vacances i permisos?';
+
+  @override
+  String get faqAbsenceA =>
+      'A Configuració › Vacances i permisos, afegeix un saldo per a vacances, assumptes propis o lliure disposició i escriu els dies permesos. Tria els tipus d’absència que compten i pinta’ls al quadrant. Si actives «Compta només els dies hàbils», els caps de setmana i els festius del calendari no gasten saldo. Pots ajustar el saldo i arrossegar dies de l’any anterior.';
+
+  @override
+  String get faqHoursBankQ =>
+      'Com funcionen la borsa d’hores i el dia de tancament?';
+
+  @override
+  String get faqHoursBankA =>
+      'Fixa l’objectiu d’hores al resum per consultar la borsa d’hores: acumula mes a mes les hores del quadrant que compten per a l’objectiu, menys l’objectiu del mes. El saldo de desembre passa al gener. A Configuració › Hores i diners › Dia de tancament pots triar l’últim dia del mes de nòmina; si el deixes buit, compta el mes natural.';
+
+  @override
+  String get faqPayTemplateQ => 'Com faig servir la plantilla de plusos?';
+
+  @override
+  String get faqPayTemplateA =>
+      'A Configuració › Hores i diners › Plantilla de plusos, tria el sector i els tipus de torn als quals vols aplicar-la. Revisa els imports del teu conveni. Per a cada plus veuràs el valor que ja comparteixen els tipus de torn als quals s’aplica, o zero si no tenen un import comú. En aplicar-la, omple els plusos dels torns triats per a l’estimació del resum.';
+
+  @override
+  String get faqSilenceQ => 'Puc silenciar el mòbil durant els torns?';
+
+  @override
+  String get faqSilenceA =>
+      'A Android, ves a Configuració › Alarmes, activa «Silencia el mòbil durant els meus torns», permet l’accés a No molestis i tria què deixa passar. A Configuració › Els meus torns, obre un torn de treball amb horari i activa «Activa No molestis durant aquest torn». Turnly programa el silenci per a aquest horari i, en acabar, recupera el mode anterior si no l’has canviat. Sense el permís «Alarmes i recordatoris», Android pot retardar el canvi.';
+
+  @override
+  String get faqDeviceEventsQ =>
+      'Com veig les cites del mòbil al costat dels torns?';
+
+  @override
+  String get faqDeviceEventsA =>
+      'A Configuració › Cites del mòbil, permet l’accés al calendari i tria els calendaris que vols veure. Al mes, un punt indica els dies amb cites. Toca un dia per veure les cites al costat dels torns. Turnly només les llegeix i no canvia els esdeveniments.';
+
+  @override
+  String get faqReportQ => 'Com creo un informe PDF?';
+
+  @override
+  String get faqReportA =>
+      'Al resum, toca «Informe en PDF o CSV». A l’informe, tria «Mes» o marca l’interval a «Dates…». Selecciona «PDF per imprimir o enviar» i les dades que vols incloure. Toca «Crea i comparteix» per generar el fitxer.';
+
+  @override
+  String get faqSilenceAIos =>
+      'A l’iPhone i l’iPad, Turnly no pot activar No molestar durant el torn. Pots configurar un mode de concentració als ajustos del dispositiu. Consulta-hi les opcions per triar quan activar-lo.';
+
+  @override
   String get faqPatternA =>
       'En mode pintar prem «Patró» i tria una rotació. A «Crea el meu» afegeixes blocs d’un torn i canvies quants dies dura cadascun; «Repeteix» copia des d’un bloc fins a l’últim. El constructor admet fins a 371 dies. A Indústria, «Setmanes per torn» permet triar l’ordre, les setmanes de cada torn i si tens els caps de setmana lliures.\n\nTria la data d’inici i toca a la tira el dia del cicle que et toca. A sota veus mesos complets fins a completar el cicle. A l’últim pas tries fins quan i si respectes o substitueixes els canvis a mà; la vista prèvia s’actualitza.\n\n«Edita» obre una còpia de qualsevol patró: «Desa com a patró nou» conserva l’original i les seves rotacions. Pots treure un patró propi si cap rotació el fa servir. Per acabar o treure una rotació ves a Configuració › Les meves rotacions.';
 
@@ -3216,7 +3271,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get faqBackupA =>
-      'Configuració › Còpia de seguretat desa còpies automàtiques en aquest dispositiu després de cada canvi, però es perden si el perds o desinstal·les l’app. Exporta un fitxer amb «Exporta un fitxer» i desa’l a Drive o envia-te’l per WhatsApp o correu.\n\nPer canviar de dispositiu: exporta el fitxer, instal·la Turnly al nou, obre el fitxer amb l’app (o fes servir «Importa un fitxer» a la còpia de seguretat) i revisa la previsualització abans de restaurar. «Prova la restauració» comprova que la teva última còpia es pot recuperar sencera.';
+      'Per canviar de dispositiu, obre Configuració › Còpia de seguretat al mòbil antic i toca «Desa una còpia fora de Turnly». Porta el fitxer .turnly al nou, instal·la Turnly i toca «Importa un fitxer». Revisa la previsualització abans de confirmar «Substitueix el que tinc». El mateix fitxer serveix entre dos Android, entre dos iPhone i per passar d’un sistema a l’altre. Si ja tens una còpia recent a la carpeta de còpia automàtica de Drive, pots importar aquest fitxer.';
 
   @override
   String get faqImportQ =>
@@ -4432,7 +4487,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get autoBackupFolderIntro =>
-      'Una còpia al dia a la carpeta que triïs: Drive, Dropbox, OneDrive o una del dispositiu. Si perds el dispositiu, la tens allà. Desem les 10 últimes.';
+      'Una còpia al dia a la carpeta que triïs. Si en tries una de Drive, Dropbox o OneDrive, la conserves encara que perdis el dispositiu; no totes surten al selector. Desem les 10 últimes.';
 
   @override
   String get autoBackupFolderPrivacy =>
@@ -7992,4 +8047,49 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get patternDurationShortcuts => 'Dreceres de durada';
+
+  @override
+  String backupOutsideLast(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Última còpia fora del mòbil: fa $days dies',
+      one: 'Última còpia fora del mòbil: ahir',
+      zero: 'Última còpia fora del mòbil: avui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupOutsideNone =>
+      'Encara no has desat cap còpia fora del mòbil';
+
+  @override
+  String get backupReminderSave => 'Desa una còpia';
+
+  @override
+  String get backupReminderNotNow => 'Ara no';
+
+  @override
+  String get backupReminderTitle => 'Recordatori de còpia';
+
+  @override
+  String get backupReminderHelp =>
+      'Una targeta al calendari t’avisa quan passa aquest temps des de la teva última còpia en un fitxer o a la carpeta automàtica.';
+
+  @override
+  String get backupReminderHelpFile =>
+      'Una targeta al calendari t’avisa quan passa aquest temps des de l’última vegada que vas desar un fitxer.';
+
+  @override
+  String get backupReminderSheetTitle =>
+      'Avisa’m si l’última còpia fora del mòbil té més de';
+
+  @override
+  String backupReminderDays(int days) {
+    return '$days dies';
+  }
+
+  @override
+  String get backupReminderNever => 'Mai';
 }

@@ -31,12 +31,36 @@
       "answer": "Yes: Turnly has been on the App Store since 10 November 2026, free, for iPhone with iOS 17 or later and, since 1.1.0, also for iPad with iPadOS 17 or later."
     },
     {
-      "question": "How do I move Turnly to a new phone?",
-      "answer": [
-        "The easiest way: on the old phone, open Settings › Backup and tap “Save a backup outside Turnly”. Save the .turnly file and take it to the new phone; there, install Turnly and open the file or tap “Import file”. You see what the backup contains and nothing is replaced until you confirm it.",
-        "Other ways, all of them free: when you set up a new Android, the direct transfer of apps and data by cable or Wi-Fi, or the Google backup (Android 9 or later, with backup turned on and a screen lock: PIN, pattern or password); on Android, also the automatic daily copy in the folder you choose, from which you import the latest one; on iPhone, the iCloud or computer backup.",
-        "Copies that only stay inside the app are lost if you uninstall it."
-      ]
+      "question": "How do I record a shift swap?",
+      "answer": "In Settings › Swap book, tap «Add swap» and record who you are giving or exchanging a shift with and who owes it. You can leave the return date pending. If you choose the shifts, «Change my schedule too» applies the change when you save. Later you can mark it settled or use «Remove from the schedule» to restore the previous shifts on days that still match the swap."
+    },
+    {
+      "question": "How do I track leave balances?",
+      "answer": "In Settings › Vacation and leave, add a balance for vacation or personal leave and enter the days allowed. Choose the absence types that count and paint them on your schedule. If you turn on «Count working days only», weekends and holidays in your calendar do not use up your balance. You can adjust the balance and carry days over from the previous year."
+    },
+    {
+      "question": "How do the hours bank and closing day work?",
+      "answer": "Set your hours goal in the summary to see the hours bank: each month it adds your scheduled hours that count toward the goal, minus your monthly goal. The December balance carries over to January. In Settings › Hours and money › Closing day, choose the last day of your payroll month; leave it blank to use the calendar month."
+    },
+    {
+      "question": "How do I use an allowance template?",
+      "answer": "In Settings › Hours and money › Allowance template, choose your sector and the shift types to apply it to. Check the amounts in your agreement. For each allowance you will see the value already shared by the applicable shift types, or zero if they have no common value. Applying the template fills in the chosen shifts’ allowances for the summary estimate."
+    },
+    {
+      "question": "Can I silence my phone during shifts?",
+      "answer": "On Android, in Settings › Alarms, turn on «Silence the phone on my shifts», allow Do Not Disturb access and choose what can get through. In Settings › My shifts, open a work shift with times and turn on «Turn on Do Not Disturb during this shift». Turnly schedules silence and restores the previous mode afterward if you have not changed it; without the «Alarms & reminders» permission, Android may delay it. On iPhone and iPad you can set up a Focus mode in the device settings and choose when to activate it."
+    },
+    {
+      "question": "How do I see phone calendar appointments alongside my shifts?",
+      "answer": "In Settings › Phone events, allow calendar access and choose the calendars you want to see. In the month view, a dot marks days with appointments. Tap a day to see its appointments alongside your shifts. Turnly only reads them and does not change the events."
+    },
+    {
+      "question": "How do I create a PDF report?",
+      "answer": "In the summary, tap «Report as PDF or CSV». In the report, choose «Month» or mark the range in «Dates…». Select «PDF to print or send» and which data to include. Tap «Create and share» to generate the file."
+    },
+    {
+      "question": "How do I back up and change devices?",
+      "answer": "To change devices, open Settings › Backup on your old phone and tap «Save a backup outside Turnly». Take the .turnly file to the new phone, install Turnly and tap «Import file». Review the preview before confirming «Replace what I have». The same file works between two Android phones, two iPhones, and across the two systems. On Android you can import a recent file from the automatic backup folder; on iPhone you can save the file to iCloud Drive from the share sheet."
     },
     {
       "question": "What if I want to start over?",

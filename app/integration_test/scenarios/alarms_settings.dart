@@ -228,6 +228,9 @@ Future<void> _dayBeforeBody(QaContext qa) async {
     expect(before, isNotEmpty);
     expect(before.length, _plan(app).length, reason: 'pendientes = plan');
 
+    // Notification synchronization can finish between polling frames. Let the
+    // resulting provider updates finish building before changing the switch.
+    await t.settle();
     await t.tapAndSettle(
       _k('alarms-daybefore-switch-night'),
       reason: 'aviso el día anterior',

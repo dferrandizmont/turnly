@@ -74,7 +74,7 @@ void main() {
   }
 
   // Agenda with shifts and search by date: the two options, the shift chips
-  // with their hours and the «Libre» line fit at the smallest phone with the
+  // with their hours and the «Sin turno» line fit at the smallest phone with the
   // largest text.
   for (final width in [320.0, 360.0, 412.0]) {
     for (final scale in [1.0, 1.3, 2.0]) {
@@ -116,7 +116,7 @@ void main() {
         expect(
           find.descendant(
             of: _key('agenda-day-2026-10-22'),
-            matching: find.text('Libre'),
+            matching: find.text('Sin turno'),
           ),
           findsOneWidget,
         );
@@ -127,14 +127,14 @@ void main() {
         );
         expect(tester.takeException(), isNull);
 
-        // A date typed in the search: the day shows, with «Libre».
+        // A date typed in the search: the day shows as having no shift.
         await tester.enterText(_key('agenda-search'), '22 de octubre');
         await tester.pumpAndSettle();
         expect(_key('agenda-day-2026-10-22'), findsOneWidget);
         expect(
           find.descendant(
             of: _key('agenda-day-2026-10-22'),
-            matching: find.text('Libre'),
+            matching: find.text('Sin turno'),
           ),
           findsOneWidget,
         );

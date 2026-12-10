@@ -78,7 +78,7 @@ void main() {
       l10n = await AppLocalizations.delegate.load(const Locale('es'));
     });
 
-    test('are the twelve topics of the help, in order', () {
+    test('are the topics of the help, in order', () {
       final entries = faqEntries(l10n, platform: TargetPlatform.android);
       expect(entries.map((e) => e.id), [
         'paint',
@@ -89,10 +89,17 @@ void main() {
         'alarms',
         'holidays',
         'widget',
-        'backup',
         'import',
         'calendars',
         'summary',
+        'swap',
+        'absence',
+        'hours-bank',
+        'pay-template',
+        'silence',
+        'device-events',
+        'report',
+        'backup',
       ]);
     });
 
@@ -239,7 +246,7 @@ void main() {
       final app = await AppUnderTest.pump(tester, size: const Size(390, 2000));
       app.container.read(routerProvider).go(AppRoutes.settingsFaq);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(_key('faq-contact'));
+      await tester.scrollUntilVisible(_key('faq-contact'), 500);
       await tester.tap(_key('faq-contact'));
       await tester.pumpAndSettle();
       expect(find.text('turnly@mainshai.com'), findsOneWidget);

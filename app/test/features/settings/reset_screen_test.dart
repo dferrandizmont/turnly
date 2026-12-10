@@ -7,6 +7,10 @@ import 'package:cuadrante/core/widgets/app_card.dart';
 import 'package:cuadrante/core/providers.dart';
 import 'package:cuadrante/core/diagnostics/crash_reporting.dart';
 import 'package:cuadrante/features/calendar/application/schedule_controller.dart';
+import 'package:cuadrante/features/backup/application/outside_backup_providers.dart';
+import 'package:cuadrante/features/backup/data/outside_backup_repository.dart';
+import 'package:cuadrante/features/backup/domain/outside_backup.dart'
+    show OutsideBackupThreshold;
 import 'package:cuadrante/features/settings/application/reset_everything.dart';
 import 'package:cuadrante/features/calendar_export/application/ics_export.dart';
 import 'package:cuadrante/features/backup/application/backup_models.dart';
@@ -372,6 +376,33 @@ void main() {
     },
   );
 
+  testWidgets('«Borrar todo» also forgets the notice about the copy outside', (
+    tester,
+  ) async {
+    final h = BackupUiHarness(tester);
+    final app = await open(tester, h);
+    final settings = app.container.read(outsideBackupSettingsProvider.notifier);
+    await app.real(() async {
+      await settings.recordExport(DateTime(2026, 10, 1, 22));
+      await settings.setThreshold(OutsideBackupThreshold.days60);
+    });
+    expect(
+      app.container.read(outsideBackupSettingsProvider).value!.threshold,
+      OutsideBackupThreshold.days60,
+    );
+    await tapIo(tester, key('reset-delete'), until: find.byType(AlertDialog));
+    await tester.tap(key('confirm-ok'));
+    await pumpIo(tester, until: find.byType(OnboardingScreen));
+    final after = await app.real(
+      () => app.container.read(outsideBackupSettingsProvider.future),
+    );
+    expect(after.lastExportAt, isNull);
+    expect(after.threshold, OutsideBackupThreshold.standard);
+    await app.real(() async {
+      await app.container.read(autoBackupRunnerProvider).pause();
+    });
+  });
+
   testWidgets('failed mandatory backup blocks deletion and offers retry', (
     tester,
   ) async {
@@ -618,6 +649,59 @@ void main() {
       );
     },
   );
+  testWidgets('«Borrar todo» forgets the date of the last folder copy too', (
+    tester,
+  ) async {
+    final h = BackupUiHarness(tester);
+    final folder = FakeFolderPlatform();
+    final stateFile = File('${h.root.path}/folder-state.json');
+    final copyAt = DateTime.utc(2026, 10, 16, 20);
+    await tester.runAsync(
+      () => FolderBackupStateStore(stateFile).save(
+        FolderBackupState(
+          uri: folder.uri,
+          name: folder.name,
+          lastAttemptAt: copyAt,
+          lastSuccessAt: copyAt,
+          lastFileName: 'turnly-auto.turnly',
+          lastFileId: 'doc-1',
+        ),
+      ),
+    );
+    final app = await open(
+      tester,
+      h,
+      extra: [
+        folderBackupSupportedProvider.overrideWithValue(true),
+        folderBackupPlatformProvider.overrideWithValue(folder),
+        folderBackupSchedulerProvider.overrideWithValue(FakeFolderScheduling()),
+        folderBackupStateFileProvider.overrideWith((ref) async => stateFile),
+        folderBackupRunLockProvider.overrideWithValue(const NoFolderRunLock()),
+      ],
+    );
+    await app.real(
+      () => OutsideBackupRepository(app.database).saveFolderCopy(copyAt),
+    );
+    await tapIo(tester, key('reset-delete'), until: find.byType(AlertDialog));
+    await tester.tap(key('confirm-ok'));
+    await pumpIo(tester, until: find.byType(OnboardingScreen));
+    expect(
+      (await app.real(() => FolderBackupStateStore(stateFile).load())).uri,
+      isNull,
+    );
+    final after = await app.real(
+      () => OutsideBackupRepository(app.database).load(),
+    );
+    expect(after.folderCopyAt, isNull);
+    final inMemory = await app.real(
+      () => app.container.read(outsideBackupSettingsProvider.future),
+    );
+    expect(inMemory.folderCopyAt, isNull);
+    await app.real(() async {
+      await app.container.read(autoBackupRunnerProvider).pause();
+    });
+  });
+
   testWidgets(
     'offline revocation is reported without secrets and does not block first use',
     (tester) async {

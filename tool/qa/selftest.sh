@@ -238,16 +238,62 @@ dart() {
 EOF
 chmod +x "$SB/sdk/build-tools/1.0.0/aapt2"
 
+# Fake local tags and old build; never create a real worktree in the selftest.
+cat >>"$SB/tool/qa/common.sh" <<'EOF'
+git() {
+shift 2 # -C root
+case "$1 $2" in
+  'tag --list') printf '%s\n' v1.2.9 v1.3.1 v1.3.2 v1.3.10 v2.0.0 ;;
+  'rev-list --count') echo 10 ;;
+  'worktree add')
+    mkdir -p "$4/app"
+    printf '%s\n' "$5" >"$QA_FIXTURE_STATE/tag"
+    ;;
+  'worktree remove') rm -rf "$4" ;;
+  *) exit 1 ;;
+esac
+}
+EOF
+cat >"$SB/bin/flutter" <<'EOF'
+#!/usr/bin/env bash
+case "$1" in
+  pub) exit 0 ;;
+  build)
+    mkdir -p build/app/outputs/flutter-apk
+    printf '%s\n' "$FIXTURE_OLD_PACKAGE" >build/app/outputs/flutter-apk/app-release.apk
+    ;;
+  test)
+    echo "QA_START|Q01|Uno"
+    echo "QA_RESULT|Q01|PASS|10|"
+    ;;
+esac
+EOF
+cat >"$SB/sdk/build-tools/1.0.0/apksigner" <<'EOF'
+#!/usr/bin/env bash
+case "$(cat "$3")" in
+  bad) exit 1 ;;
+  *)
+    if [ "${FIXTURE_SIGNATURE_MISMATCH:-0}" = 1 ] && [[ "$3" = *actual.apk ]]; then
+      echo 'Signer #1 certificate SHA-256 digest: different'
+    else
+      echo 'Signer #1 certificate SHA-256 digest: same'
+    fi
+    ;;
+esac
+EOF
+chmod +x "$SB/bin/flutter" "$SB/sdk/build-tools/1.0.0/apksigner"
+printf 'version: 1.3.2+1\n' >"$SB/app/pubspec.yaml"
+
 upgrade_check() {
   local name="$1" old="$2" new="$3" want="$4" expected="$5" mode="$6" script="$7" rc
   shift 7
   rm -f "$SB/device/"* "$SB/out/report.md"
   [ "$mode" = existing ] && touch "$SB/device/online"
-  printf '%s\n' "$old" >"$SB/out/cuadrante-0.12.0.apk"
+  printf '%s\n' "$old" >"$SB/out/cuadrante-1.3.1.apk"
   printf '%s\n' "$new" >"$SB/actual.apk"
   env PATH="$SB/bin:$PATH" ANDROID_HOME="$SB/sdk" QA_OUT="$SB/out" QA_DEVICE= \
-    QA_AVD=Cuadrante_QA QA_EMULATOR_PORT=5580 QA_OLD_TAG=v0.12.0 QA_U02_USE_PARENT_LOCK=0 \
-    QA_CURRENT_APK="$SB/actual.apk" QA_FIXTURE_STATE="$SB/device" "$@" \
+    QA_AVD=Cuadrante_QA QA_EMULATOR_PORT=5580 QA_OLD_TAG=v1.3.1 QA_U02_USE_PARENT_LOCK=0 \
+    QA_CURRENT_APK="$SB/actual.apk" QA_FIXTURE_STATE="$SB/device" FIXTURE_OLD_PACKAGE="$old" "$@" \
     timeout 240 bash "$SB/tool/qa/$script" >"$SB/last.log" 2>&1
   rc=$?
   local access=1
@@ -274,9 +320,15 @@ upgrade_check() {
     fails=$((fails + 1))
   fi
 }
-old=es.cuadrante.app
+old=es.turnly.app
 new=es.turnly.app
 upgrade=upgrade_android.sh
+upgrade_check 'missing tag' "$old" "$new" 2 'FAIL.*tag solicitado.*no existe' none "$upgrade" QA_OLD_TAG=v9.9.9
+upgrade_check 'different signatures' "$old" "$new" 2 'FAIL.*firmas.*no coinciden' none "$upgrade" FIXTURE_SIGNATURE_MISMATCH=1
+upgrade_check 'automatic previous tag' "$old" "$new" 0 'PASS' owned "$upgrade" QA_OLD_TAG=
+if [ "$(cat "$SB/device/tag")" != v1.3.1 ]; then
+  echo 'FAIL U02 selected the wrong previous tag'; fails=$((fails + 1))
+fi
 upgrade_check 'unknown source APK' es.other.app "$new" 2 'FAIL.*applicationId de origen' none "$upgrade"
 upgrade_check 'unknown destination APK' "$old" es.other.app 2 'FAIL.*applicationId de destino' none "$upgrade"
 upgrade_check 'unreadable APK' bad "$new" 2 'FAIL.*applicationId' none "$upgrade"
@@ -293,15 +345,8 @@ upgrade_check 'owned in-place update' "$new" "$new" 0 'PASS' owned "$upgrade"
 if ! grep -q -- '^-s emulator-5580 install -r ' "$SB/device/adb"; then
   echo "FAIL U02 in-place update did not use install -r"; fails=$((fails + 1))
 fi
-upgrade_check 'transfer using the battery reservation' "$old" "$new" 0 'PASS' owned run_android.sh QA_UPGRADE=1
-if ! grep -q 'copia de fixture restaurada en fixture' "$SB/out/u02.log"; then
-  echo "FAIL U02 transfer did not reach restore verification"; fails=$((fails + 1))
-fi
-upgrade_check 'save picker downloads' "$old" "$new" 3 'SKIP.*selector de guardado' owned "$upgrade" FIXTURE_BLOCK=save-downloads
-upgrade_check 'save picker filename' "$old" "$new" 3 'SKIP.*nombre del archivo' owned "$upgrade" FIXTURE_BLOCK=backup-name
-upgrade_check 'save picker button' "$old" "$new" 3 'SKIP.*Guardar' owned "$upgrade" FIXTURE_BLOCK=save-button
-upgrade_check 'import picker downloads' "$old" "$new" 3 'SKIP.*selector de importación' owned "$upgrade" FIXTURE_BLOCK=import-downloads
-upgrade_check 'restore failure' "$old" "$new" 1 'FAIL.*confirmación de restauración' owned "$upgrade" FIXTURE_BLOCK=restore
+upgrade_check 'old application ID rejected' es.cuadrante.app "$new" 2 'FAIL.*applicationId de origen' none "$upgrade"
+upgrade_check 'update using the battery reservation' "$old" "$new" 0 'PASS' owned run_android.sh QA_UPGRADE=1
 
 # Rerunning U02 replaces its verdict, including its failure text, while a
 # failing Flutter run or a battery that never ran remains red.

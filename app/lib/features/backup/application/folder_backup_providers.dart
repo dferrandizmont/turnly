@@ -16,6 +16,7 @@ import '../domain/folder_backup.dart';
 import '../domain/restore_summary.dart';
 import 'auto_backup_runner.dart';
 import 'backup_providers.dart';
+import 'outside_backup_providers.dart';
 import 'folder_backup_engine.dart';
 
 // The automatic copy to a folder (P10, docs/copia-de-seguridad.md, section
@@ -175,6 +176,9 @@ class FolderBackupController extends AsyncNotifier<FolderBackupView> {
     final engine = await _engine;
     final old = await engine.locked(() async {
       String? old;
+      // The date of the copy in the folder that is left, from the very state
+      // that is replaced here (a copy that ended while this waited counts).
+      await _keepCopyDate(await states.load());
       await states.update((s) {
         old = s.uri;
         return s.withFolder(picked.uri, picked.name);
@@ -197,19 +201,39 @@ class FolderBackupController extends AsyncNotifier<FolderBackupView> {
 
   /// "Dejar de copiar en esta carpeta": forgets the folder, gives its
   /// permission back and stops the daily copy. The copies already in the
-  /// folder stay there.
-  Future<void> stop() async {
+  /// folder stay there. Their date is kept for the notice about the copy
+  /// outside the phone unless [keepCopyDate] is false («Borrar todo» forgets
+  /// everything, that date included).
+  Future<void> stop({bool keepCopyDate = true}) async {
     final states = await _states();
     final uri = await (await _engine).locked(() async {
-      final uri = (await states.load()).uri;
+      final current = await states.load();
+      if (keepCopyDate) await _keepCopyDate(current);
       await states.save(const FolderBackupState());
-      return uri;
+      return current.uri;
     });
     if (uri != null) {
       await ref.read(folderBackupPlatformProvider).release(uri);
     }
     await _schedule(false);
     await refresh();
+  }
+
+  /// The state of the folder is wiped when the folder is disconnected or
+  /// another one is picked, but the copies already in it stay there: their
+  /// date is kept as a device setting for the notice about the copy outside
+  /// the phone. Never stops the change if it cannot be written.
+  Future<void> _keepCopyDate(FolderBackupState state) async {
+    try {
+      final at = state.lastDoneAt;
+      if (at != null) {
+        await ref
+            .read(outsideBackupSettingsProvider.notifier)
+            .recordFolderCopy(at);
+      }
+    } catch (_) {
+      // The change goes on; the notice just does not know that date.
+    }
   }
 
   Future<void> _schedule(bool enabled) async {

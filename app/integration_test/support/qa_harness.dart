@@ -32,6 +32,10 @@ export 'month_navigation.dart';
 final DateTime qaNow = DateTime(2026, 10, 19, 18, 20);
 const CivilDate qaToday = CivilDate(2026, 10, 19);
 
+/// Treat typographic non-breaking spaces as ordinary spaces in UI assertions.
+String normalizeQaSpaces(String text) =>
+    text.replaceAll(RegExp('[\u00a0\u202f]'), ' ');
+
 /// What `prepare` of [QaApp.open] gets: the stored data, before the app
 /// loads it.
 class QaStorage {
@@ -185,7 +189,8 @@ class QaApp {
   Future<void> _dispose() async {
     try {
       await unmount();
-    } catch (_) {
+    } on FlutterError catch (error) {
+      if (!error.message.contains('pumpAndSettle timed out')) rethrow;
       // The tree may already be gone.
     }
     try {

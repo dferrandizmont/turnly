@@ -31,12 +31,36 @@
       "answer": "Sí: Turnly és a l’App Store des del 10 de novembre de 2026, gratis, per a iPhone amb iOS 17 o posterior i, des de la 1.1.0, també per a iPad amb iPadOS 17 o posterior."
     },
     {
-      "question": "Com passo Turnly a un mòbil nou?",
-      "answer": [
-        "El més senzill: al mòbil antic, obre Configuració › Còpia de seguretat i prem «Desa una còpia fora de Turnly». Guarda el fitxer .turnly i porta’l al mòbil nou; allà instal·la Turnly i obre el fitxer o prem «Importa un fitxer». Veuràs què conté la còpia i no se substitueix res sense que ho confirmis.",
-        "Altres maneres, totes gratis: en configurar un Android nou, el pas directe d’aplicacions i dades per cable o wifi, o la còpia de Google (Android 9 o posterior, amb la còpia de seguretat activada i un bloqueig de pantalla: PIN, patró o contrasenya); a Android, també la còpia automàtica diària a la carpeta que triïs, de la qual importes l’última; a l’iPhone, la còpia d’iCloud o la de l’ordinador.",
-        "Les còpies que només són dins de l’app es perden en desinstal·lar-la."
-      ]
+      "question": "Com anoto un canvi de torn?",
+      "answer": "A Configuració › Llibre de canvis, toca «Afegeix un canvi» i anota amb qui cedeixes o intercanvies el torn i qui el deu. Pots deixar pendent la data de devolució. Si tries els torns, «Canvia també el meu quadrant» aplica el canvi en desar. Després pots marcar-lo com a saldat o fer servir «Treu del quadrant» per recuperar els torns anteriors dels dies que continuen tal com els va deixar el canvi."
+    },
+    {
+      "question": "Com porto el compte de vacances i permisos?",
+      "answer": "A Configuració › Vacances i permisos, afegeix un saldo per a vacances, assumptes propis o lliure disposició i escriu els dies permesos. Tria els tipus d’absència que compten i pinta’ls al quadrant. Si actives «Compta només els dies hàbils», els caps de setmana i els festius del calendari no gasten saldo. Pots ajustar el saldo i arrossegar dies de l’any anterior."
+    },
+    {
+      "question": "Com funcionen la borsa d’hores i el dia de tancament?",
+      "answer": "Fixa l’objectiu d’hores al resum per consultar la borsa d’hores: acumula mes a mes les hores del quadrant que compten per a l’objectiu, menys l’objectiu del mes. El saldo de desembre passa al gener. A Configuració › Hores i diners › Dia de tancament pots triar l’últim dia del mes de nòmina; si el deixes buit, compta el mes natural."
+    },
+    {
+      "question": "Com faig servir la plantilla de plusos?",
+      "answer": "A Configuració › Hores i diners › Plantilla de plusos, tria el sector i els tipus de torn als quals vols aplicar-la. Revisa els imports del teu conveni. Per a cada plus veuràs el valor que ja comparteixen els tipus de torn als quals s’aplica, o zero si no tenen un import comú. En aplicar-la, omple els plusos dels torns triats per a l’estimació del resum."
+    },
+    {
+      "question": "Puc silenciar el mòbil durant els torns?",
+      "answer": "A Android, a Configuració › Alarmes, activa «Silencia el mòbil durant els meus torns», permet l’accés a No molestis i tria què deixa passar. A Configuració › Els meus torns, obre un torn de treball amb horari i activa «Activa No molestis durant aquest torn». Turnly programa el silenci i recupera el mode anterior en acabar si no l’has canviat; sense el permís «Alarmes i recordatoris», Android pot retardar-lo. A l’iPhone i l’iPad pots configurar un mode de concentració als ajustos del dispositiu i triar quan activar-lo."
+    },
+    {
+      "question": "Com veig les cites del mòbil al costat dels torns?",
+      "answer": "A Configuració › Cites del mòbil, permet l’accés al calendari i tria els calendaris que vols veure. Al mes, un punt indica els dies amb cites. Toca un dia per veure les cites al costat dels torns. Turnly només les llegeix i no canvia els esdeveniments."
+    },
+    {
+      "question": "Com creo un informe PDF?",
+      "answer": "Al resum, toca «Informe en PDF o CSV». A l’informe, tria «Mes» o marca l’interval a «Dates…». Selecciona «PDF per imprimir o enviar» i les dades que vols incloure. Toca «Crea i comparteix» per generar el fitxer."
+    },
+    {
+      "question": "Com faig una còpia i canvio de dispositiu?",
+      "answer": "Per canviar de dispositiu, obre Configuració › Còpia de seguretat al mòbil antic i toca «Desa una còpia fora de Turnly». Porta el fitxer .turnly al nou, instal·la Turnly i toca «Importa un fitxer». Revisa la previsualització abans de confirmar «Substitueix el que tinc». El mateix fitxer serveix entre dos Android, entre dos iPhone i per passar d’un sistema a l’altre. A Android pots importar una còpia recent de la carpeta de còpia automàtica; a l’iPhone pots desar el fitxer a iCloud Drive des del full per compartir."
     },
     {
       "question": "I si vull començar de zero?",

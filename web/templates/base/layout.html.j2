@@ -31,7 +31,7 @@
 <div class="wrap foot-in">
 <ul class="foot-links">
 {% if site.open_source %}<li><a href="{{ site.repo_url }}">{{ icon('code') }}{{ t.code }}</a></li>
-{% endif %}{% if site.free %}<li><a href="https://buymeacoffee.com/danielmf.dev">{{ icon('coffee') }}{{ t.coffee }}</a></li>
+{% endif %}{% if site.free %}<li><a href="{{ donation_url }}">{{ icon('coffee') }}{{ t.coffee }}</a></li>
 {% endif %}<li><a href="mailto:{{ contact_email }}">{{ icon('mail') }}{{ t.contact }}</a></li>
 </ul>
 <p class="foot-meta"><span>{{ author_parts[0].format(app=c.name) }}<a href="https://mainshai.com">DanielMF</a>{{ author_parts[1] }}</span>

@@ -9,6 +9,8 @@ import 'package:cuadrante/features/backup/application/backup_service.dart'
 import 'package:cuadrante/features/backup/data/platform_backup_channel.dart';
 import 'package:cuadrante/features/backup/domain/backup_codec.dart';
 import 'package:cuadrante/features/backup/domain/backup_data.dart';
+import 'package:cuadrante/features/backup/domain/outside_backup.dart'
+    show ShareOutcome;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -101,6 +103,9 @@ class BackupUiHarness {
   /// What "Importar archivo" gets from the picker (`null`: cancelled).
   IncomingFile? picked;
 
+  /// What the share sheet answers (`dismissed`: the person closed it).
+  ShareOutcome shareOutcome = ShareOutcome.shared;
+
   /// Replace the share sheet / the picker (to make them fail).
   Future<void> Function(Uint8List bytes, String fileName)? shareImpl;
   Future<IncomingFile?> Function()? pickImpl;
@@ -123,8 +128,12 @@ class BackupUiHarness {
     backupDirectoryProvider.overrideWith((ref) async => backups),
     backupSharerProvider.overrideWithValue((bytes, fileName) async {
       final impl = shareImpl;
-      if (impl != null) return impl(bytes, fileName);
+      if (impl != null) {
+        await impl(bytes, fileName);
+        return shareOutcome;
+      }
       shared.add((bytes: bytes, fileName: fileName));
+      return shareOutcome;
     }),
     backupSaveSupportedProvider.overrideWithValue(saveSupported),
     backupFileSaverProvider.overrideWithValue((bytes, fileName) async {

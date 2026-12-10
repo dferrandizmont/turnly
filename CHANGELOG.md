@@ -10,6 +10,16 @@ at once, so they can skip numbers.
 
 ## Unreleased
 
+## 1.4.0 · 2026-12-10
+
+- Agenda keeps your search when the screen is recreated and labels empty days consistently as having no shift.
+- Shift swap notes now show their character limit and counter.
+- Help now explains more of Turnly’s features.
+- The automatic folder backup explains that not every cloud app appears in the folder picker.
+- Shift swaps: the “Saved and applied” notice with Undo is more compact at large text sizes (the action sits beside the text) and disappears when you leave the screen that showed it, instead of following you to the swap book.
+- Day detail: the Undo arrow now works after a swap has been applied to that day (not after editing or removing the swap).
+- New: Settings and the Backup screen now say how long ago your last backup outside the phone was ("Last backup outside your phone: 40 days ago"), counting a file you exported or saved and, on Android, the automatic folder copy. When it is older than 30 days (or you have data and first opened Turnly at least that many days ago without saving a backup), a small card at the top of the month offers "Save backup" or "Not now" (hidden for 7 days). Choose 14, 30 or 60 days, or never, in Settings › Backup › Backup reminder; the line stays either way. No notifications.
+
 ## 1.3.2 · 2026-12-04
 
 - Website: on a computer, the home page's demo now sits inside a phone and fits on the first screen. The rotations and "Your sequence" open in a sheet that rises over the month. On a phone, the demo fills the screen with no frame.

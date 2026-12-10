@@ -109,7 +109,14 @@ Future<void> _splitShift(QaContext qa) async {
   await _setTime(t, 'shift-start2', 17, 0);
   await _setTime(t, 'shift-end2', 21, 0);
   expect(_k('shift-split-error'), findsNothing);
-  expect(find.text('Trabajas 4 h y 4 h: 8 h en total'), findsOneWidget);
+  expect(
+    find.byWidgetPredicate(
+      (w) =>
+          w is Text &&
+          normalizeQaSpaces(w.data ?? '') == 'Trabajas 4 h y 4 h: 8 h en total',
+    ),
+    findsOneWidget,
+  );
   await qa.shot('formulario');
   await t.tapAndSettle(_k('shift-save'));
 
@@ -183,7 +190,7 @@ Future<void> _splitShift(QaContext qa) async {
       matching: find.byWidgetPredicate(
         (w) =>
             w is Text &&
-            w.data?.replaceAll('\u2060', '') ==
+            normalizeQaSpaces((w.data ?? '').replaceAll('\u2060', '')) ==
                 '09:00–13:00 · 17:00–21:00 · 8 h',
       ),
     ),
@@ -199,7 +206,8 @@ Future<void> _splitShift(QaContext qa) async {
   await t.tapAndSettle(_k('open-summary'), reason: 'Resumen del mes');
   expect(t.widget<Text>(_k('summary-hours')).data, '96 h');
   expect(t.widget<Text>(_k('summary-legend-planned')).data, '80 h');
-  expect(t.widget<Text>(_k('summary-shifts-value')).data, '22');
+  expect(t.widget<Text>(_k('summary-shifts-value')).data, '12');
+  expect(t.widget<Text>(_k('summary-shifts-detail')).data, 'y 10 previstos');
   await qa.shot('resumen');
   qa.expectNoFlutterErrors('turno partido');
 }
