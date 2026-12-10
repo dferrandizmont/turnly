@@ -12,7 +12,7 @@ Antes chamábase Cuadrante.
 [![Contido: CC BY-SA 4.0](https://img.shields.io/badge/Contido-CC_BY--SA_4.0-4B4FD1)](LICENSE-CONTENT.md)
 [![Última versión](https://img.shields.io/github/v/release/dferrandizmont/turnly?include_prereleases&label=versi%C3%B3n&color=4B4FD1)](https://github.com/dferrandizmont/turnly/releases)
 [![Descargas](https://img.shields.io/github/downloads/dferrandizmont/turnly/total?label=descargas&color=4B4FD1)](https://github.com/dferrandizmont/turnly/releases)
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Conv%C3%ADdame_a_un_caf%C3%A9-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/danielmfdev)
+[![Buy Me a Coffee](https://img.shields.io/badge/Conv%C3%ADdame_a_un_caf%C3%A9-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/danielmf.dev)
 
 Calendario de quendas para quen traballa a quendas en España: sanidade, policía,
 bombeiros, industria, hostalaría ou calquera outro sector. Organiza mañás, tardes,

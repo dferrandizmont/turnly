@@ -12,7 +12,7 @@ Abans es deia Cuadrante.
 [![Contingut: CC BY-SA 4.0](https://img.shields.io/badge/Contingut-CC_BY--SA_4.0-4B4FD1)](LICENSE-CONTENT.md)
 [![Darrera versió](https://img.shields.io/github/v/release/dferrandizmont/turnly?include_prereleases&label=versi%C3%B3&color=4B4FD1)](https://github.com/dferrandizmont/turnly/releases)
 [![Baixades](https://img.shields.io/github/downloads/dferrandizmont/turnly/total?label=baixades&color=4B4FD1)](https://github.com/dferrandizmont/turnly/releases)
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Convida%27m_a_un_caf%C3%A8-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/danielmfdev)
+[![Buy Me a Coffee](https://img.shields.io/badge/Convida%27m_a_un_caf%C3%A8-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/danielmf.dev)
 
 Calendari de torns per a qui treballa a torns a Espanya: sanitat, policia,
 bombers, indústria, hostaleria o qualsevol altre sector. Organitza matins, tardes,
