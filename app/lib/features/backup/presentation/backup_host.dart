@@ -9,6 +9,7 @@ import '../../notes/application/notes_providers.dart';
 import '../application/backup_models.dart';
 import '../application/backup_providers.dart';
 import '../application/folder_backup_providers.dart';
+import '../application/outside_backup_providers.dart';
 import '../data/platform_backup_channel.dart';
 
 /// Keeps the automatic copies running for the whole life of the app and opens
@@ -138,6 +139,13 @@ class _BackupHostState extends ConsumerState<BackupHost> {
     // Watching the runner is what starts it (and keeps it alive).
     ref.listen(autoBackupRunnerProvider, (previous, next) {});
     ref.listen(folderBackupRunnerProvider, (previous, next) {});
+    // What the card of the month needs is read from the first frame, not
+    // when the month asks: the card is then there (or not) when the month
+    // is laid out, and does not push the days down a few seconds later
+    // (1.4.0 QA, Android F2). Nothing here rebuilds the host.
+    ref.listen(outsideBackupProvider, (previous, next) {});
+    ref.listen(outsideHasDataProvider, (previous, next) {});
+    ref.listen(outsideInstalledOnProvider, (previous, next) {});
     return widget.child;
   }
 }

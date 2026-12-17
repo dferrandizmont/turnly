@@ -31,6 +31,7 @@ import '../domain/backup_store.dart';
 import '../domain/icloud_errors.dart';
 import '../domain/outside_backup.dart' show ShareOutcome;
 import 'auto_backup_runner.dart';
+import 'backup_settings_changes.dart';
 import 'backup_models.dart';
 import 'backup_service.dart';
 import '../../../core/platform/share_origin.dart';
@@ -467,9 +468,28 @@ final autoBackupRunnerProvider = Provider<AutoBackupRunner>((ref) {
           .catchError((_) {}),
     ),
   );
+  // The settings table also holds the device-only rows (the date of the last
+  // export, the language...): only a change to a row that a backup carries
+  // asks for a copy.
+  final settingsChanges = BackupSettingsChanges(db);
+  var disposed = false;
   final changes = db
       .tableUpdates(TableUpdateQuery.onAllTables(_userTables(db)))
       .listen((_) => runner.noteChange());
+  // The rows are read one event turn after the write, like
+  // `autoBackupReadyProvider`: a read that starts inside the notification
+  // can hold the executor, in widget tests, while a multi-write action in
+  // `runAsync` waits for it.
+  Timer? settingsTurn;
+  final settingsWatch = db
+      .tableUpdates(TableUpdateQuery.onAllTables([db.settings]))
+      .listen((_) {
+        settingsTurn ??= Timer(Duration.zero, () async {
+          settingsTurn = null;
+          if (disposed) return;
+          if (await settingsChanges.check() && !disposed) runner.noteChange();
+        });
+      });
   void updateEnabled() {
     runner.enabled =
         (ref.read(autoBackupEnabledProvider).value ?? true) &&
@@ -485,20 +505,22 @@ final autoBackupRunnerProvider = Provider<AutoBackupRunner>((ref) {
   // not allow a provider to modify another one while it is being built (a
   // `fireImmediately` here broke the month tests whenever the readiness had
   // already resolved).
-  var disposed = false;
   scheduleMicrotask(() {
     if (!disposed) updateEnabled();
   });
   ref.onDispose(() {
     disposed = true;
     unawaited(changes.cancel());
+    unawaited(settingsWatch.cancel());
+    settingsTurn?.cancel();
     runner.dispose();
   });
   return runner;
 });
 
 /// Every table whose rows a backup carries (holidays: the user's own; the
-/// derived ones change rarely and cost one cheap copy).
+/// derived ones change rarely and cost one cheap copy), except `settings`:
+/// it also holds device-only rows, see [BackupSettingsChanges].
 List<ResultSetImplementation<dynamic, dynamic>> _userTables(AppDatabase db) => [
   db.calendars,
   db.shiftTypes,
@@ -513,7 +535,6 @@ List<ResultSetImplementation<dynamic, dynamic>> _userTables(AppDatabase db) => [
   db.overtimeBlocks,
   db.holidays,
   db.absenceBalances,
-  db.settings,
 ];
 
 // ---- the platform -------------------------------------------------------
@@ -597,13 +618,20 @@ Future<ShareOutcome> _shareWithSystem(File file) async {
       sharePositionOrigin: shareOrigin(),
     ),
   );
-  return shareOutcomeOf(result.status);
+  return shareOutcomeOf(result);
 }
 
-/// What a share_plus status means for a copy outside the phone: `success` is
+/// The iOS share sheet's «Copy» action (`UIActivityType.copyToPasteboard`).
+const iosCopyToPasteboard = 'com.apple.UIKit.activity.CopyToPasteboard';
+
+/// What a share_plus result means for a copy outside the phone: `success` is
 /// a place chosen, `dismissed` is nothing sent, and `unavailable` (the
-/// platform cannot tell) is never taken as a copy.
-ShareOutcome shareOutcomeOf(ShareResultStatus status) => switch (status) {
+/// platform cannot tell) is never taken as a copy. Neither is «Copy» on iOS:
+/// the file only reaches the clipboard, not a place that keeps it (decided on
+/// 14-dic-2026).
+ShareOutcome shareOutcomeOf(ShareResult result) => switch (result.status) {
+  ShareResultStatus.success when result.raw == iosCopyToPasteboard =>
+    ShareOutcome.unknown,
   ShareResultStatus.success => ShareOutcome.shared,
   ShareResultStatus.dismissed => ShareOutcome.dismissed,
   ShareResultStatus.unavailable => ShareOutcome.unknown,

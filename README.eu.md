@@ -98,7 +98,8 @@ Sakatu pantaila-argazki bat handitzeko. Benetako pantailak dira, datu asmatuekin
   dira.
 - **Jaiegunak herrialdeka.** Espainia, bere erkidego eta udalerriekin, eta beste 21
   herrialde (Portugal, Brasil, Latinoamerika, Europa, Ameriketako Estatu Batuak eta
-  Kanada), dena konexiorik gabe, zuk gehitzen dituzunez gain.
+  Kanada), dena konexiorik gabe, zuk gehitzen dituzunez gain. Zer dagoen eta
+  data bakoitza nondik datorren: [HOLIDAYS.md](HOLIDAYS.md) (ingelesez).
 - **Alarmak, widgetak eta ez molestatu.** Alarmak txanda motaren arabera, oharren
   gogorarazpenak eta Androiderako widgetak, lau astekoa barne. Aparteko orduak eta
   irteera aurreratuak erakusten dituzte; zazpi egunekoak orduak batzen ditu.
@@ -168,6 +169,7 @@ dago zifratuta.
 
 ## Berriak
 
+- **1.4.1 (2026-12-17):** Jaiegunak: 2027ko tokiko jaiegunak 7.000 udalerri baino gehiagotakoak, aldizkari ofizialetatik hartuak eta zure hizkuntzan. Zurea falta bada, eskuz gehi ditzakezu. Babeskopia: Turnlytik kanpo kopia bat gordetzeak ez du jada «Aldaketa berriak daude» erakusten. Oharrak: erantsitako argazkiek memoria askoz gutxiago erabiltzen dute. Gainera: diru-eremuak teklatuaren gainean geratzen dira horizontalean eta txanda-truke bat gorde ondoren «Desegin» duen oharra ikusten duzu.
 - **1.4.0 (2026-12-10):** «Ezarpenak» eta «Babeskopia» pantailetan ikus dezakezu noiz gorde zenuen azken kopia mugikorretik kanpo. 30 egun baino gehiago igaroz gero, «Hila» ikuspegian txartel bat agertzen da beste kopia bat gordetzeko. Aukeratu 14, 30 edo 60 egun, edo «Inoiz ez». Esportatutako kopiek eta karpetan automatikoki gordetakoek balio dute. Trukea aplikatzean, oharrak leku gutxiago hartzen du eta eguneko «Desegin» gezia erabil dezakezu. Agendak bilaketa gordetzen du. Laguntzan azalpen gehiago daude.
 - **1.3.2 (2026-12-04):** 2027ko jai lokalak: Huesca, Teruel, Zaragoza, Santander, Iruñea, Alacant, Castelló de la Plana, València, Ceuta eta Melilla, aldizkari ofizial bakoitzetik hartuak. Kataluniak, Madrilek eta Gaztela-Mantxak ez dituzte oraindik argitaratu: zure herrikoak falta badira, aplikazioak abisatuko dizu.
 - **1.3.1 (2026-11-30):** Turnly Google Play-ko probetatik atera da eta guztien eskura dago orain, bertsio berarekin Androiden, iPhonen eta iPaden. Aplikatutako truke batek egun bat nahita hutsik uzten badu, hilabeteko laburpen-barrak egun hori zure hurrengo egun libretzat hartzen du. Letra-tamaina handienean, galdera-ikurra ez da lerro batean bakarrik geratzen ongietorriko pantailetako izenburuetan. iPhonen, letra-tamaina handienetan, eguneko marka txikiek ez dute egunaren zenbakia estaltzen. Horizontalean bi egutegirekin, alboko panelak data eta egutegiaren izen osoa erakusten ditu. Laburpena atalean, pantaila-irakurgailuak behin bakarrik irakurtzen du «Aldiaren guztira, aurreikusitakoa barne». Katalanez eta euskaraz, hilabetea gorantz mugitzen baduzu, laburpen-barra osorik ikus dezakezu beheko barraren gainean. iPhone eta iPad gailuetan, trukearen formularioko data-botoiek eta Trukeen liburuko «Markatu itzulitzat» aukerak aplikazioaren data-orria irekitzen dute. Hasierako orri berria turnly.mainshai.com helbidean.

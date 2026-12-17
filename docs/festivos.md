@@ -414,6 +414,8 @@ Ejemplos reales de los datos:
 
 ## Cobertura incluida (paquete `2026-10-31`)
 
+La cobertura pública, por país, comunidad y año y con el enlace a cada boletín, está en [`HOLIDAYS.md`](../HOLIDAYS.md) (en inglés). La genera `app/tool/holidays_coverage.dart` a partir de `app/assets/holidays/`, nunca se edita a mano, y una prueba falla si no está al día.
+
 De Mochila solo entra lo que su manifiesto marca `verified: true` y `status: complete`; lo de `tool/holidays_es` se
 revisó a mano el 31-oct-2026 contra el boletín oficial de cada municipio (tabla de abajo).
 
@@ -422,16 +424,76 @@ revisó a mano el 31-oct-2026 contra el boletín oficial de cada municipio (tabl
 | Nacionales (BOE-A-2025-21667 y BOE-A-2026-21254) | 7 días | 8 días |
 | Autonómicos (19: 17 comunidades, Ceuta y Melilla) | 19 de 19, revisados | 19 de 19, revisados |
 | Insulares de Canarias (7 islas, los 88 municipios) | sí (Decreto 61/2025) | sí (Decreto 115/2026) |
-| Locales Cataluña (Mochila) | 870 de 947 municipios (1.739 días) | **pendiente** (DOGC, diciembre de 2026) |
-| Locales Madrid (Mochila) | 163 de 179 municipios (331 días) | **pendiente** (BOCM, diciembre de 2026) |
+| Locales Cataluña (2026: Mochila; 2027: DOGC núm. 9816) | 870 de 947 municipios (1.739 días) | 862 de 947 municipios (DOGC 16-dic-2026; 56 sin propuesta, 9 por núcleos, 20 sin fila propia) |
+| Locales Madrid (2026: Mochila; 2027: BOCM núm. 299) | 163 de 179 municipios (331 días) | 171 de 179 municipios (BOCM 14-dic-2026; 7 no comunicados y Valdeolmos-Alalpardo, por núcleos) |
 | Locales Murcia (BORM, calendario laboral) | 45 de 45 municipios | 45 de 45 municipios |
-| **Capitales de provincia** (50) | **50 de 50** | **39 de 50** (faltan las de CT, MD, CM y León) |
+| **Capitales de provincia** (50) | **50 de 50** | **50 de 50** |
 | Ceuta y Melilla, locales | las dos | las dos |
-| Resto de municipios, locales | no hay | no hay |
+| Resto de municipios, locales | no hay | **6.430 de 7.006** en 18 comunidades con boletín oficial (ver «Locales de todos los municipios (2027)») |
 | Índice de municipios (INE) | 8.132 municipios, 19 comunidades | igual |
 
 Tamaño total: **315 KB** (`municipalities.json` 192 KB, `ES-CT` 48 KB, `ES-MD` 9 KB, cada `ES-CN` 8 KB, el resto
 menos de 3 KB cada uno).
+
+### Locales de todos los municipios (2027)
+
+El 14-dic-2026 los locales de 2027 pasaron de las capitales a **todos los municipios que publica el boletín oficial**
+de cada comunidad o provincia (solo fiestas laborales; ningún agregador). Los scripts que los extraen del texto de
+cada boletín (`pdftotext`, sin red) son `app/tool/holidays_es/import_2027_a.py` (AN, AR, AS, CB, EX, GA, VC, RI, IB;
+escrito por MiniMax M4), `import_2027_b.py` (CL, CM, PV, NC; Codex) , `import_2027_c.py` (MD y CN; Claude Sonnet), `import_2027_d.py` (CT; Claude Sonnet) e `import_2027_e.py` (León, Burgos y Valladolid desde los BOP originales; Claude Sonnet). Los municipios que ya estaban (capitales)
+se conservan tal cual. Revisión: un comprobador independiente busca cada municipio y cada día en el texto del
+boletín; lo que no casó se miró a mano. Cuatro reglas:
+
+- **Solo municipios.** Pedanías, entidades locales menores, concejos y núcleos quedan fuera; si un municipio solo
+  aparece por sus núcleos (p. ej. Ayala/Aiara, varios valles de Navarra), no lleva días.
+- **Días comunes:** Navarra, 3 de diciembre en todos; Gipuzkoa y Bizkaia, 31 de julio; Álava, 28 de abril.
+- **Fiestas móviles** escritas como regla (Navarra: «Viernes de carnaval», «Lunes de Pentecostés»…) se calculan
+  para 2027 (Pascua, 28 de marzo) y la regla queda en `note`.
+- **Días por parroquia** (Asturias: Llanes, Mieres, Piloña, Salas, San Martín del Rey Aurelio, Siero, Tineo,
+  Valdés): se dejan los dos del concejo o de su capital y el resto va en `note`.
+- **Madrid** (BOCM núm. 299, 14-dic-2026): 171 de 179. Los siete «No comunicado por el Ayuntamiento» no llevan
+  entrada. Valdeolmos-Alalpardo da días distintos por núcleo y se deja fuera. Cerceda y Mataelpino (núcleos de El Boalo)
+  y El Espartal figuran como filas del boletín pero no son municipios: no se toman, y El Boalo usa solo su propia fila.
+  Tres nombres del boletín difieren del índice del INE (Berzosa de Lozoya, Braojos de la Sierra, Buitrago de Lozoya).
+- **Canarias** (BOC 168 más tres modificaciones, que sustituyen los dos días del municipio): BOC 234 (Arona, Arico,
+  Tacoronte y San Cristóbal de La Laguna pasan el martes de Carnaval al 23-feb), BOC 248 (Tinajo: 9-feb y 24-jun) y
+  BOC 249 (La Guancha: 18-ene y 9-feb). Las Palmas de Gran Canaria y Santa Cruz de Tenerife se conservan como se
+  revisaron a mano. Los festivos insulares siguen aparte (`canarias-islands.json`).
+- **Cataluña** (DOGC núm. 9816, 16-dic-2026, Ordre EMT/252/2026): 862 de 947. Las líneas sangradas son agregats y
+  no se toman. El DOGC omite la línea del municipio en 20 municipios fusionados (p. ej. Vandellòs i l'Hospitalet de
+  l'Infant, Vielha e Mijaran, Forallac): solo trae sus núcleos, así que no llevan días.
+- **León, Burgos y Valladolid** (BOP originales de julio-agosto): los anexos de León y Burgos tienen la capa de texto
+  rota; se transcribieron a mano de las páginas renderizadas (`2027/transcripts/*.tsv`, que lee el importador) y un
+  segundo agente los releyó a ciegas sin encontrar diferencias de día. Las complementarias (Burgos 202, Valladolid 204)
+  mandan sobre las originales. Cillaperalta e Iglesas son erratas del BOP de Burgos (Cillaperlata, Iglesias), y
+  Hontoria de Valdearados queda fuera por imprimir una fecha de 2026.
+- Los textos de los boletines viven en `app/tool/holidays_es/_fuentes_2027/` (no se versionan: `.gitignore`).
+  `python tool/holidays_es/import_2027_c.py` escribe `2027/ES-MD.json` y `2027/ES-CN.json`; `--check` falla si no están
+  al día y `--dump` imprime la extracción.
+
+| Comunidad | Con días / INE | Fuente | Faltan, por qué |
+|---|---|---|---|
+| ES-AN | 766 / 785 | BOJA 210 | no salen en el boletín |
+| ES-AR | 540 / 731 | BOA 230 | 191 no comunicaron (no están en el anexo) |
+| ES-AS | 78 / 78 | BOPA 110 | — |
+| ES-CB | 102 / 102 | BOC 224 | — |
+| ES-CL | 1.776 / 2.248 | BOP de Palencia, Salamanca, Segovia, Soria, Zamora y Ávila; León 144; Burgos 145 y 202; Valladolid 129 y 204 | no salen en el anexo (47 de León, 189 de Burgos), por núcleos (18 de León) y los no comunicados |
+| ES-CT | 862 / 947 | DOGC 9816 | 56 «Proposta no formulada», 9 por núcleos, 20 solo con núcleos sin fila del municipio |
+| ES-CM | 905 / 919 | BOP de Albacete, Ciudad Real, Cuenca, Guadalajara y Toledo | solo pedanías o sin fila |
+| ES-EX | 386 / 388 | DOE 207 | — |
+| ES-GA | 313 / 313 | DOG 204 | — |
+| ES-IB | 64 / 67 | BOIB 122 y corrección BOIB 142 | — |
+| ES-NC | 241 / 272 | BON 243 | 31 solo por concejos |
+| ES-PV | 248 / 252 | BOG, BOB, BOTHA | solo núcleos |
+| ES-RI | 164 / 174 | BOR 160 | «las dos fiestas tradicionales», sin fecha |
+| ES-VC | 541 / 542 | DOGV 10508 | — |
+| ES-CN | 88 / 88 (más los insulares de los 88) | BOC 168 y sus tres modificaciones (BOC 234, 248 y 249) | — |
+| ES-MC, ES-CE, ES-ML | todos | — | — |
+| ES-MD | 171 / 179 | BOCM 299 | 7 «No comunicado por el Ayuntamiento» (Carabaña, Cercedilla, Chapinería, El Álamo, Gargantilla del Lozoya y Pinilla de Buitrago, Pezuela de las Torres, Torrelaguna) y Valdeolmos-Alalpardo (días distintos por núcleo) |
+| ES-CT | — | — | **pendiente** de su boletín (Generalitat) |
+
+Tamaño del paquete: **799 KB** (la prueba lo limita a 1 MiB). Las ~11.000 filas nuevas se insertan en una sola
+transacción por lotes y solo cuando cambia `bundleVersion`.
 
 ### Autonómicos: revisión del 31-oct-2026
 
@@ -467,18 +529,18 @@ Dos días por capital (dd/mm). «Mochila» = viene del repositorio hermano; el r
 | Ceuta (51001) | ES-CE | 20/03, 13/06 | [BOCCE núm. 6.549, 19.9.2025](https://www.ceuta.es/ceuta/component/jdownloads/finish/1960-septiembre/22923-bocce-6549-19-09-2025?Itemid=0) | 10/03, 02/09 | [BOCCE núm. 6.666, 3.11.2026, anuncio 731](https://www.ceuta.es/ceuta/component/jdownloads/finish/1983-noviembre/23314-bocce-6666-03-11-2026?Itemid=534) |
 | Ávila (05019) | ES-CL | 02/05, 15/10 | [BOP de Ávila núm. 186, 26.9.2025](https://www.diputacionavila.es/bops/2025/26-09-2025/26-09-2025_188425.pdf) | 03/05, 15/10 | [BOP de Ávila núm. 129, 8.7.2026](https://www.diputacionavila.es/bops/2026/08-07-2026/08-07-2026_144826.pdf) |
 | Burgos (09059) | ES-CL | 12/06, 29/06 | [BOP de Burgos núm. 165, 3.9.2025, CVE BOPBUR-2025-04120 (anuncio 202504120)](http://bopbur.diputaciondeburgos.es/sites/default/files/private/publicado/bopbur-2025-165/bopbur-2025-165-anuncio-202504120.pdf) | 04/06, 29/06 | [BOP de Burgos núm. 202, 23.10.2026, CVE BOPBUR-2026-04503 (anuncio 202604503)](http://bopbur.diputaciondeburgos.es/sites/default/files/private/publicado/bopbur-2026-202/bopbur-2026-202-anuncio-202604503.pdf) |
-| León (24089) | ES-CL | 24/06, 05/10 | [BOP de León núm. 177, 17.9.2025, CVE BOP-LE-2025-177019](https://bop.dipuleon.es/export/sites/bop/.galleries/Documentos-BOPs-en-PDF/bop-17_09_2025-8096efeb-92fa-11f0-a28c-dd38f9a6a5be-1758084338473.pdf) | — | pendiente (BOP de León: la capital no está aún) |
+| León (24089) | ES-CL | 24/06, 05/10 | [BOP de León núm. 177, 17.9.2025, CVE BOP-LE-2025-177019](https://bop.dipuleon.es/export/sites/bop/.galleries/Documentos-BOPs-en-PDF/bop-17_09_2025-8096efeb-92fa-11f0-a28c-dd38f9a6a5be-1758084338473.pdf) | 24/06, 05/10 | [BOP de León núm. 144, 31.7.2026, BOP-LE-2026-144033](https://bop.dipuleon.es/export/sites/bop/.galleries/Documentos-Anuncios-en-PDF/firmado-1785473203697-final-5ba4d1de.pdf) |
 | Palencia (34120) | ES-CL | 02/02, 02/09 | [BOP de Palencia núm. 112, 17.9.2025](https://www.diputaciondepalencia.es/system/files/bop/2025/20250917-bop-112-Ordinario.pdf) | 02/02, 02/09 | [BOP de Palencia núm. 83, 13.7.2026](https://www.diputaciondepalencia.es/system/files/bop/2026/20260713-bop-83-Ordinario.pdf) |
 | Salamanca (37274) | ES-CL | 12/06, 08/09 | [BOP de Salamanca núm. 234, 4.12.2025, CVE BOP-SA-20251204-001](https://sede.diputaciondesalamanca.gob.es/documentacion/bop/2025/20251204/BOP-SA-20251204-001.pdf) | 12/06, 08/09 | [BOP de Salamanca núm. 129, 8.7.2026, CVE BOP-SA-20260708-001](https://sede.diputaciondesalamanca.gob.es/documentacion/bop/2026/20260708/BOP-SA-20260708-001.pdf) |
 | Segovia (40194) | ES-CL | 29/06, 26/10 | [BOP de Segovia núm. 113, 19.9.2025](https://www.dipsegovia.es/documents/39512/01582b77-49da-7674-975e-ffa4d2debaa2) | 29/06, 25/10 | [BOP de Segovia núm. 80, 6.7.2026 (RC-9105)](https://www.dipsegovia.es/documents/39512/56aab79e-edee-6aff-6ffd-544ebb560401) |
 | Soria (42173) | ES-CL | 25/06, 02/10 | [BOP de Soria núm. 108, 22.9.2025 (BOPSO-108-22092025)](http://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_1968_ee41f700%232E%23pdf) | 24/06, 02/10 | [BOP de Soria núm. 81, 15.7.2026 (BOPSO-81-15072026)](http://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_1390_b8116e16%232E%23pdf) |
 | Valladolid (47186) | ES-CL | 13/05, 08/09 | [BOP de Valladolid núm. 2025/179, 19.9.2025](https://bop.sede.diputaciondevalladolid.es/boletines/2025/septiembre/19/BOPVA-A-2025-03050.pdf) | 13/05, 08/09 | [BOP de Valladolid núm. 2026/204, 23.10.2026, BOPVA-A-2026-03085](https://bop.sede.diputaciondevalladolid.es/boletines/2026/octubre/23/BOPVA-A-2026-03085.pdf) |
 | Zamora (49275) | ES-CL | 25/05, 29/06 | [BOP de Zamora núm. 106, 19.9.2025, anuncio R-202502347](https://www.diputaciondezamora.es/opencms/export/sites/dipu-zamora/servicios/BOP/.Archivos/documentos/BOP/anuncios/2025/106/202502347.pdf) | 17/05, 29/06 | [BOP de Zamora núm. 87, 27.7.2026 (anuncio 202601859)](https://www.diputaciondezamora.es/opencms/export/sites/dipu-zamora/servicios/BOP/.Archivos/documentos/BOP/anuncios/2026/87/202601859.pdf) |
-| Albacete (02003) | ES-CM | 24/06, 08/09 | [DOCM núm. 240, 12.12.2025](https://docm.jccm.es/docm/descargarArchivo.do?ruta=2025/12/12/pdf/2025_9468.pdf&tipo=rutaDocm) | — | pendiente (DOCM, dic.) |
-| Ciudad Real (13034) | ES-CM | 25/05, 22/08 | [DOCM núm. 240, 12.12.2025](https://docm.jccm.es/docm/descargarArchivo.do?ruta=2025/12/12/pdf/2025_9468.pdf&tipo=rutaDocm) | — | pendiente (DOCM, dic.) |
-| Cuenca (16078) | ES-CM | 01/06, 21/09 | [DOCM núm. 240, 12.12.2025](https://docm.jccm.es/docm/descargarArchivo.do?ruta=2025/12/12/pdf/2025_9468.pdf&tipo=rutaDocm) | — | pendiente (DOCM, dic.) |
-| Guadalajara (19130) | ES-CM | 08/09, 18/09 | [DOCM núm. 240, 12.12.2025](https://docm.jccm.es/docm/descargarArchivo.do?ruta=2025/12/12/pdf/2025_9468.pdf&tipo=rutaDocm) | — | pendiente (DOCM, dic.) |
-| Toledo (45168) | ES-CM | 23/01, 26/11 | [DOCM núm. 240, 12.12.2025](https://docm.jccm.es/docm/descargarArchivo.do?ruta=2025/12/12/pdf/2025_9468.pdf&tipo=rutaDocm) | — | pendiente (DOCM, dic.) |
+| Albacete (02003) | ES-CM | 24/06, 08/09 | [DOCM núm. 240, 12.12.2025](https://docm.jccm.es/docm/descargarArchivo.do?ruta=2025/12/12/pdf/2025_9468.pdf&tipo=rutaDocm) | 24/06, 08/09 | [BOP de Albacete núm. 137, 25.11.2026](https://bop.dipualba.es/servicesajax/descargararchivopaginaBOP/300008) |
+| Ciudad Real (13034) | ES-CM | 25/05, 22/08 | [DOCM núm. 240, 12.12.2025](https://docm.jccm.es/docm/descargarArchivo.do?ruta=2025/12/12/pdf/2025_9468.pdf&tipo=rutaDocm) | 17/05, 31/07 | [BOP de Ciudad Real núm. 202, 20.10.2026](https://se1.dipucr.es:4443/SIGEM_BuscadorDocsWeb/getDocument.do?entidad=005&doc=7828286) |
+| Cuenca (16078) | ES-CM | 01/06, 21/09 | [DOCM núm. 240, 12.12.2025](https://docm.jccm.es/docm/descargarArchivo.do?ruta=2025/12/12/pdf/2025_9468.pdf&tipo=rutaDocm) | 01/06, 21/09 | [BOP de Cuenca núm. 130, 13.11.2026](https://www.dipucuenca.es/documents/34525/677c6742-e5d3-5de4-d58b-818c94f036b4) |
+| Guadalajara (19130) | ES-CM | 08/09, 18/09 | [DOCM núm. 240, 12.12.2025](https://docm.jccm.es/docm/descargarArchivo.do?ruta=2025/12/12/pdf/2025_9468.pdf&tipo=rutaDocm) | 08/09, 17/09 | [BOP de Guadalajara núm. 221, 18.11.2026](https://boletin.dguadalajara.es/boletin/pdf/pdf2026_3030.pdf) |
+| Toledo (45168) | ES-CM | 23/01, 26/11 | [DOCM núm. 240, 12.12.2025](https://docm.jccm.es/docm/descargarArchivo.do?ruta=2025/12/12/pdf/2025_9468.pdf&tipo=rutaDocm) | 19/03, 29/03 | [BOP de Toledo núm. 203, 22.10.2026](https://bop.diputoledo.es/webEbop/DocGet?id=26104825;0&insert_number=4840&insert_year=2026) |
 | Las Palmas de Gran Canaria (35016) | ES-CN | 17/02, 24/06 | [BOC núm. 165, 21.8.2025](https://www.gobiernodecanarias.org/boc/2025/165/3029.html) | 09/02, 24/06 | [BOC núm. 168, 21.8.2026](https://www.gobiernodecanarias.org/boc/2026/168/3035.html) |
 | Santa Cruz de Tenerife (38038) | ES-CN | 17/02, 04/05 | [BOC núm. 165, 21.8.2025](https://www.gobiernodecanarias.org/boc/2025/165/3029.html) | 23/02, 03/05 | [BOC núm. 168, 21.8.2026](https://www.gobiernodecanarias.org/boc/2026/168/3035.html) |
 | Badajoz (06015) | ES-EX | 17/02, 24/06 | [DOE núm. 204, 23.10.2025](https://doe.juntaex.es/pdfs/doe/2025/2040o/25063799.pdf) | 09/02, 24/06 | [DOE núm. 207, 27.10.2026](https://doe.juntaex.es/pdfs/doe/2026/2070o/26062650.pdf) |
@@ -502,7 +564,7 @@ Dos días por capital (dd/mm). «Mochila» = viene del repositorio hermano; el r
 | Girona (17079) | ES-CT | 25/07, 29/10 | [Dades Obertes Catalunya b4eh-r8up](https://analisi.transparenciacatalunya.cat/Treball/Calendari-de-festes-locals-a-Catalunya/b4eh-r8up) (Mochila) | — | pendiente (DOGC, dic.) |
 | Lleida (25120) | ES-CT | 11/05, 29/09 | [Dades Obertes Catalunya b4eh-r8up](https://analisi.transparenciacatalunya.cat/Treball/Calendari-de-festes-locals-a-Catalunya/b4eh-r8up) (Mochila) | — | pendiente (DOGC, dic.) |
 | Tarragona (43148) | ES-CT | 19/08, 23/09 | [Dades Obertes Catalunya b4eh-r8up](https://analisi.transparenciacatalunya.cat/Treball/Calendari-de-festes-locals-a-Catalunya/b4eh-r8up) (Mochila) | — | pendiente (DOGC, dic.) |
-| Madrid (28079) | ES-MD | 15/05, 09/11 | [BOCM núm. 296, 12.12.2025](https://www.bocm.es/bocm-20251212-34) (Mochila) | — | pendiente (BOCM, dic.) |
+| Madrid (28079) | ES-MD | 15/05, 09/11 | [BOCM núm. 296, 12.12.2025](https://www.bocm.es/bocm-20251212-34) (Mochila) | 15/05, 09/11 | [BOCM núm. 299, 14.12.2026](https://www.bocm.es/bocm-20261214-29) |
 
 Comprobaciones hechas y avisos:
 
@@ -528,12 +590,9 @@ Comprobaciones hechas y avisos:
 
 ## Qué falta para la v1
 
-- **Locales de 2027 aún sin publicar** (4-dic-2026): Cataluña (DOGC, segunda quincena de diciembre: la orden de 2026
-  es del 11-dic-2025 y la de 2025 del 26-dic-2024; el conjunto abierto `b4eh-r8up` aún no tiene filas de 2027), Madrid
-  (BOCM, hacia el 12 de diciembre: la de 2026 salió el 12-dic-2025), Castilla-La Mancha (DOCM, hacia el 12 de
-  diciembre: la de 2026 salió el 12-dic-2025) y León (no está en los BOP de julio ni de octubre). La app ya avisa del
-  año que falta; al salir, Cataluña y Madrid entran por Mochila y el resto se añade a `tool/holidays_es/2027/`, y se
-  regenera el paquete.
+- **Locales de 2027:** todas las comunidades tienen ya su boletín (17-dic-2026; Cataluña por el DOGC 9816, no por
+  Mochila). Lo que falta son municipios que su boletín no trae; la app avisa y se pueden añadir a mano. Si salen
+  correcciones (p. ej. una complementaria de León), van a `tool/holidays_es/2027/` y se regenera el paquete.
 - **Locales del resto de municipios.** No existe un conjunto abierto fuera de Cataluña y Madrid. Lo siguiente:
   municipios de más de 50.000 habitantes (~150, decisión pendiente §12). Casi todas las comunidades publican **una
   sola resolución** con todos sus municipios (BOJA, DOGV, DOG, BOC, BOPV…), así que cada una se puede volcar entera
@@ -568,6 +627,8 @@ Comprobaciones hechas y avisos:
 4. `flutter analyze && flutter test`. Las pruebas comprueban que cada archivo coincide con su suma del manifiesto y
    que el paquete se carga desde los assets reales. `dart run tool/build_holidays.dart --check` dice si el paquete
    incluido está al día respecto a Mochila.
+   Después, `dart run tool/holidays_coverage.dart` regenera `HOLIDAYS.md` (la prueba `holidays_coverage_test.dart`
+   falla si se olvida).
 5. Revisar el `git diff` de `assets/holidays/` (los archivos son estables: una línea por municipio, orden fijo) y
    publicar versión. Al instalar la app nueva, `bundleVersion` cambia y la base de datos se refresca sola; los
    festivos propios no se tocan.

@@ -131,6 +131,38 @@ void main() {
       expect(find.text('Ahora no'), findsOneWidget);
     });
 
+    testWidgets('slides in when it is decided after the month is up', (
+      tester,
+    ) async {
+      final app = await pumpMonth(
+        tester,
+        lastExport: DateTime(2026, 10, 9, 22),
+      );
+      expect(_key('backup-reminder-card'), findsNothing);
+      final grid = find.byKey(const ValueKey('day-2026-10-19'));
+      final before = tester.getTopLeft(grid).dy;
+
+      // The folder, the copies and the data were read late: the answer says
+      // that the last copy is old, with the month already on screen.
+      await app.app.real(
+        () =>
+            OutsideBackupRepository(app.app.database).saveLastExport(_fortyAgo),
+      );
+      app.app.container.invalidate(outsideBackupSettingsProvider);
+      await pumpIo(tester, until: _key('backup-reminder-card'));
+      // The card is in, but the days have not jumped to their place: they
+      // are on their way (one frame later they still moved less than the
+      // card is tall).
+      final cardHeight = tester.getSize(_key('backup-reminder-card')).height;
+      await tester.pump(const Duration(milliseconds: 16));
+      final midway = tester.getTopLeft(grid).dy - before;
+      expect(midway, lessThan(cardHeight));
+      await tester.pumpAndSettle();
+      final moved = tester.getTopLeft(grid).dy - before;
+      expect(moved, greaterThan(midway));
+      expect(moved, closeTo(cardHeight, 1));
+    });
+
     testWidgets('does not show with a recent copy', (tester) async {
       await pumpMonth(tester, lastExport: DateTime(2026, 10, 9, 22));
       expect(_key('backup-reminder-card'), findsNothing);

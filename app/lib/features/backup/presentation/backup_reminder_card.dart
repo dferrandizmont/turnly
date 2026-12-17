@@ -51,12 +51,31 @@ class _BackupReminderCardState extends ConsumerState<BackupReminderCard>
     }
   }
 
+  /// The card slides in and out, it never jumps: what decides it (the
+  /// copies, the folder, the data) is read in the background, and when the
+  /// answer comes after the month is already on screen the days glide down
+  /// instead of being pushed in one frame (1.4.0 QA, Android F2). The width
+  /// is kept, so only the height moves.
   @override
   Widget build(BuildContext context) {
-    if (!ref.watch(outsideBackupReminderProvider)) {
-      return const SizedBox.shrink();
-    }
-    return const _ReminderBody();
+    final show = ref.watch(outsideBackupReminderProvider);
+    // Only a change of [show] animates (a change of the room it is given, as
+    // when a screen is opened over the month, does not).
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: show ? 1 : 0),
+      duration: Motion.of(context, Motion.state),
+      curve: Motion.curve,
+      builder: (context, open, child) => !show && open == 0
+          ? const SizedBox.shrink()
+          : ClipRect(
+              child: Align(
+                alignment: Alignment.topCenter,
+                heightFactor: open,
+                child: child,
+              ),
+            ),
+      child: const _ReminderBody(),
+    );
   }
 }
 

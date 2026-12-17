@@ -27,6 +27,9 @@ String? localizedHolidayName(AppLocalizations l10n, String bundleName) {
   final local = _localFeast.firstMatch(bundleName.trim());
   if (local != null) return l10n.holidayNameLocalFeast(local.group(1)!);
   return switch (foldSpanish(bundleName.trim())) {
+    // A bundle day without a name of its own (most municipal ones since the
+    // 2027 bulletins): the plain default, in the app's language.
+    'fiesta local' => l10n.holidaysSettingsAddDefaultName,
     'ano nuevo' => l10n.holidayNameNewYear,
     'epifania del senor' => l10n.holidayNameEpiphany,
     'jueves santo' => l10n.holidayNameMaundyThursday,

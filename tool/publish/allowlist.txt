@@ -10,6 +10,7 @@
 CHANGELOG.md
 CONTRIBUTING.es.md
 CONTRIBUTING.md
+HOLIDAYS.md
 LICENSE
 LICENSE-CONTENT.en.md
 LICENSE-CONTENT.md
@@ -757,6 +758,7 @@ app/test/features/holidays/holiday_import_ui_support.dart
 app/test/features/holidays/holiday_names_test.dart
 app/test/features/holidays/holiday_repository_test.dart
 app/test/features/holidays/holidays_crash_redaction_test.dart
+app/test/features/holidays/holidays_coverage_test.dart
 app/test/features/holidays/holidays_layout_test.dart
 app/test/features/holidays/holidays_settings_test.dart
 app/test/features/import/csv_hardening_test.dart
@@ -892,6 +894,7 @@ app/test/support/v2_database.dart
 app/test/support/v3_database.dart
 app/test/widget_test.dart
 app/tool/build_holidays.dart
+app/tool/holidays_coverage.dart
 docs/alarmas.md
 docs/copia-de-seguridad.md
 docs/datos.md
@@ -1719,6 +1722,7 @@ app/test/features/swaps/swap_day_ownership_test.dart
 # Added 2026-12-10: 1.3.x-1.4.0 sources, tests, synthetic fixture and 2027 municipal holidays
 app/assets/holidays/2027/municipal/ES-AR.json
 app/assets/holidays/2027/municipal/ES-CB.json
+app/assets/holidays/2027/municipal/ES-CM.json
 app/assets/holidays/2027/municipal/ES-CE.json
 app/assets/holidays/2027/municipal/ES-ML.json
 app/assets/holidays/2027/municipal/ES-NC.json
@@ -1758,3 +1762,24 @@ app/tool/holidays_es/2027/ES-CE.json
 app/tool/holidays_es/2027/ES-ML.json
 app/tool/holidays_es/2027/ES-NC.json
 app/tool/holidays_es/2027/ES-VC.json
+app/assets/holidays/2027/municipal/ES-CT.json
+app/assets/holidays/2027/municipal/ES-MD.json
+app/test/features/holidays/local_holidays_2027_cl_test.dart
+app/test/features/holidays/local_holidays_2027_ct_test.dart
+app/test/features/holidays/local_holidays_2027_md_cn_test.dart
+app/tool/holidays_es/.gitignore
+app/tool/holidays_es/2027/ES-CM.json
+app/tool/holidays_es/2027/ES-CT.json
+app/tool/holidays_es/2027/ES-MD.json
+app/tool/holidays_es/2027/transcripts/BU-bop145.tsv
+app/tool/holidays_es/2027/transcripts/LE-bop144.tsv
+app/tool/holidays_es/2027/transcripts/VA-bop129.tsv
+app/tool/holidays_es/import_2027_a.py
+app/tool/holidays_es/import_2027_b.py
+app/tool/holidays_es/import_2027_c.py
+app/tool/holidays_es/import_2027_d.py
+app/tool/holidays_es/import_2027_e.py
+app/lib/features/backup/application/backup_settings_changes.dart
+app/test/features/backup/auto_backup_device_settings_test.dart
+app/test/features/calendar/destination_rotation_test.dart
+app/test/features/settings/money_sheets_keyboard_test.dart

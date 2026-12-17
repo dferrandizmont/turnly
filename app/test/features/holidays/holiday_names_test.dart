@@ -436,6 +436,14 @@ void main() {
     );
   });
 
+  test('a local holiday without a place translates too (QA 1.4.1 F1)', () {
+    expect(localizedHolidayName(l10nOf('en'), 'Fiesta local'), 'Local holiday');
+    expect(localizedHolidayName(l10nOf('ca'), 'Fiesta local'), 'Festa local');
+    expect(localizedHolidayName(l10nOf('gl'), 'Fiesta local'), 'Festa local');
+    expect(localizedHolidayName(l10nOf('eu'), 'Fiesta local'), 'Tokiko jaia');
+    expect(localizedHolidayName(l10nOf('es'), 'Fiesta local'), 'Fiesta local');
+  });
+
   test('the variants of a name share one translation', () {
     final en = l10nOf('en');
     expect(

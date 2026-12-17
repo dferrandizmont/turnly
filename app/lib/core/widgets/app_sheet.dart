@@ -22,12 +22,19 @@ import 'keyboard_done_bar.dart';
 /// overtime block (1.1.0 QA, iPhone F5). Anything else that has the focus (a
 /// button a keyboard user pressed to open the sheet) keeps it and gets it
 /// back, as the framework does.
+///
+/// A sheet whose content may be as tall as the screen (a long form) passes
+/// [maxHeightShare]: it then stops short of the top, so a band of the dimmed
+/// area is always left to tap and close it. Without it such a sheet fills
+/// the screen under the status bar, where the scrim cannot be reached (1.4.0
+/// QA, Android F1).
 Future<T?> showAppSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool padded = false,
   bool isDismissible = true,
   bool enableDrag = true,
+  double? maxHeightShare,
 }) {
   final barrierLabel = context.l10n.close;
   dropTextFocus();
@@ -42,7 +49,21 @@ Future<T?> showAppSheet<T>({
     // read «Sombreado», H-T18-3).
     barrierLabel: barrierLabel,
     constraints: const BoxConstraints(maxWidth: Sp.maxContentWidth),
-    builder: padded ? (ctx) => AppSheetBody(child: builder(ctx)) : builder,
+    builder: (ctx) {
+      final body = padded ? AppSheetBody(child: builder(ctx)) : builder(ctx);
+      if (maxHeightShare == null) return body;
+      return ConstrainedBox(
+        constraints: BoxConstraints(
+          // The drag handle sits above the content and is part of the share.
+          maxHeight: math.max(
+            0,
+            MediaQuery.sizeOf(ctx).height * maxHeightShare -
+                kMinInteractiveDimension,
+          ),
+        ),
+        child: body,
+      );
+    },
   );
 }
 
@@ -84,7 +105,7 @@ class AppSheetBody extends StatefulWidget {
 }
 
 class _AppSheetBodyState extends State<AppSheetBody> {
-  bool _hadBar = false;
+  bool _hadField = false;
   Size? _lastSize;
   BuildContext? _revealed;
   Timer? _settle;
@@ -101,49 +122,71 @@ class _AppSheetBodyState extends State<AppSheetBody> {
     super.dispose();
   }
 
-  /// Brings the focused field into view once the bar has made room for
-  /// itself, and again when the keyboard has finished rising.
-  void _reveal(bool bar, Size size) {
-    final field = FocusManager.instance.primaryFocus?.context;
-    // Turning the device with the pad up re-lays the sheet out: the field
+  /// Brings the focused field into view above the keyboard (and above the
+  /// Done bar when [bar] says a number pad is up), once the bar has made room
+  /// for itself and again when the keyboard has finished rising. [field] is
+  /// whether a text field has the focus with the keyboard up (a frame with no
+  /// keyboard, as the first one of a turn, is not).
+  ///
+  /// The sheet reaches under the keyboard, so the scroll view alone only
+  /// brings a field into the sheet, not above the keyboard (1.4.0 QA, Android
+  /// F3: the closing day of Ajustes › Horas y dinero in landscape).
+  void _reveal(bool field, bool bar, Size size) {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    // Turning the device with the keyboard up re-lays the sheet out: the field
     // that was in view can end under the keyboard, so it is revealed again.
     final turned = _lastSize != null && _lastSize != size;
     _lastSize = size;
-    if (turned) _turnedField = field;
-    if (_turnedField != null && !identical(field, _turnedField)) {
+    if (turned) _turnedField = focused;
+    if (_turnedField != null && !identical(focused, _turnedField)) {
       _turnedField = null;
     }
     final settling = _turnedField != null;
-    final fresh = bar && (!_hadBar || !identical(field, _revealed) || turned);
-    _hadBar = bar;
-    if (!bar) {
+    final fresh =
+        field && (!_hadField || !identical(focused, _revealed) || turned);
+    _hadField = field;
+    if (!field) {
       _revealed = null;
       _settle?.cancel();
       return;
     }
     if (!fresh) return;
-    _revealed = field;
+    _revealed = focused;
     void show() {
       final ctx = FocusManager.instance.primaryFocus?.context;
       if (!mounted || ctx == null || !ctx.mounted) return;
       final box = ctx.findRenderObject();
       final scrollable = Scrollable.maybeOf(ctx);
       if (box is! RenderBox || !box.attached || scrollable == null) return;
+      // The sheet is still sliding in: where the field is now says nothing
+      // about where it ends up. The wait below asks again.
+      final route = ModalRoute.of(context);
+      if (route?.animation?.isCompleted == false) return;
+      final viewport = scrollable.context.findRenderObject();
+      if (viewport is! RenderBox || !viewport.attached) return;
       // The sheet reaches under the keyboard and the Done bar: what is
       // visible ends above both, with a line of room for a helper or error.
       final media = MediaQuery.of(context);
       final visibleBottom =
           media.size.height -
           media.viewInsets.bottom -
-          KeyboardDoneBar.height -
+          (bar ? KeyboardDoneBar.height : 0) -
           Sp.xxl;
+      final visibleTop = viewport.localToGlobal(Offset.zero).dy + Sp.s;
       final top = box.localToGlobal(Offset.zero).dy;
       final bottom = top + box.size.height;
       var delta = bottom - visibleBottom;
-      if (delta <= 0) return;
-      // Never push the field itself off the top.
-      delta = math.min(delta, top - media.padding.top - Sp.xl);
-      if (delta <= 0) return;
+      if (delta > 0) {
+        // Never push the field itself off the top.
+        delta = math.min(delta, top - visibleTop);
+      } else if (top < visibleTop) {
+        // Scrolled past the top (the sheet was still moving when it was
+        // first brought into view): back up, never past the field's bottom.
+        delta = math.max(top - visibleTop, bottom - visibleBottom);
+      } else {
+        return;
+      }
+      if (delta == 0) return;
       final position = scrollable.position;
       final target = (position.pixels + delta).clamp(
         position.minScrollExtent,
@@ -159,7 +202,9 @@ class _AppSheetBodyState extends State<AppSheetBody> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) => show());
     _settle?.cancel();
-    // After a turn the keyboard takes longer to settle into its new size.
+    // After a turn the keyboard takes longer to settle into its new size, and
+    // a sheet that opens with the keyboard (a field with the focus from the
+    // start) takes as long as its own slide.
     _settle = Timer(Duration(milliseconds: settling ? 900 : 400), () {
       show();
       _turnedField = null;
@@ -177,11 +222,14 @@ class _AppSheetBodyState extends State<AppSheetBody> {
         builder: (context, _) {
           // Only the sheet on top: one opened from another (the form of a
           // type over the list) leaves the one below without the bar.
-          final bar =
-              inset > 0 &&
-              (ModalRoute.of(context)?.isCurrent ?? true) &&
-              numberPadHasFocus();
-          _reveal(bar, MediaQuery.sizeOf(context));
+          final keyboard =
+              inset > 0 && (ModalRoute.of(context)?.isCurrent ?? true);
+          final bar = keyboard && numberPadHasFocus();
+          _reveal(
+            keyboard && textFieldHasFocus(),
+            bar,
+            MediaQuery.sizeOf(context),
+          );
           final footer = widget.footer;
           return Stack(
             children: [
@@ -246,6 +294,14 @@ class _AppSheetBodyState extends State<AppSheetBody> {
       ),
     );
   }
+}
+
+/// Whether a text field has the focus.
+bool textFieldHasFocus() {
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null) return false;
+  return context.widget is EditableText ||
+      context.findAncestorWidgetOfExactType<EditableText>() != null;
 }
 
 /// Unfocuses the primary focus only when it is an editable text field (a

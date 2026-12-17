@@ -35,10 +35,16 @@ import 'swap_apply.dart';
 /// [date] is the day the change starts on (the day of the detail when it is
 /// opened from there). It saves through [swapLedgerProvider] and says so
 /// when the write fails; the screen behind refreshes by itself.
+///
+/// [onDone] runs when the sheet has closed because the change was saved or
+/// removed (not when it was dismissed), before the notice is said. The day
+/// detail uses it to leave too: its sheet would otherwise cover the notice,
+/// which the page under it shows (1.4.0 QA, iOS F1).
 Future<void> showSwapSheet(
   BuildContext context, {
   ShiftSwap? swap,
   CivilDate? date,
+  VoidCallback? onDone,
 }) {
   // The notices the sheet says belong to the page that opened it (the month,
   // the swap book), not to the sheet: they go away when that page is left.
@@ -48,13 +54,14 @@ Future<void> showSwapSheet(
     // The sheet lays itself out: the form scrolls and «Guardar» stays under it
     // (see [SwapSheet]), so it is within reach however short the screen or
     // large the text (QA M3: seven swipes in landscape at x2.0).
-    builder: (_) => SwapSheet(swap: swap, date: date, owner: owner),
+    builder: (_) =>
+        SwapSheet(swap: swap, date: date, owner: owner, onDone: onDone),
   );
 }
 
 /// The form of a change of shift.
 class SwapSheet extends ConsumerStatefulWidget {
-  const SwapSheet({super.key, this.swap, this.date, this.owner});
+  const SwapSheet({super.key, this.swap, this.date, this.owner, this.onDone});
 
   /// The change being edited; `null` for a new one.
   final ShiftSwap? swap;
@@ -64,6 +71,9 @@ class SwapSheet extends ConsumerStatefulWidget {
 
   /// The screen the notices of the sheet belong to, if it has one.
   final SnackBarOwner? owner;
+
+  /// Called once the sheet has closed after saving or removing the change.
+  final VoidCallback? onDone;
 
   @override
   ConsumerState<SwapSheet> createState() => _SwapSheetState();
@@ -309,7 +319,7 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
         isNew: isNew,
         onSkipped: (days) => skipped = days,
       );
-      _closeSheet(navigator, route);
+      if (_closeSheet(navigator, route)) widget.onDone?.call();
       if (!messenger.mounted) return;
       if (skipped.isNotEmpty) {
         showSkippedSwapDays(
@@ -372,13 +382,16 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
   /// Closes this sheet once its write is done, but only if it is still open:
   /// the person may have closed it meanwhile, and a pop then would close
   /// whatever is under it (the day detail).
-  void _closeSheet(NavigatorState navigator, Route<dynamic>? route) {
-    if (!navigator.mounted || route == null || !route.isActive) return;
+  ///
+  /// Whether this call closed it (not when the person had already done it).
+  bool _closeSheet(NavigatorState navigator, Route<dynamic>? route) {
+    if (!navigator.mounted || route == null || !route.isActive) return false;
     if (route.isCurrent) {
       navigator.pop();
     } else {
       navigator.removeRoute(route);
     }
+    return true;
   }
 
   Future<void> _remove() async {
@@ -423,7 +436,7 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
           );
         }
       } else {
-        _closeSheet(navigator, route);
+        if (_closeSheet(navigator, route)) widget.onDone?.call();
       }
       if (step != null && messenger.mounted) {
         showSwapUndoNotice(

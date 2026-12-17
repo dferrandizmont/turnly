@@ -260,10 +260,11 @@ void main() {
       expect(wrong.on(const CivilDate(2026, 5, 25)), isNull);
     });
 
-    test('2027 locals are not published yet: nothing, not an error', () {
-      final bcn = calendar(region: 'ES-CT', municipality: '08019');
+    test('no 2027 locals for the municipality: nothing, not an error', () {
+      // Vic sent no proposal for 2027 (DOGC núm. 9816).
+      final vic = calendar(region: 'ES-CT', municipality: '08298');
       expect(
-        bcn
+        vic
             .list(_year2027.$1, _year2027.$2)
             .where((h) => h.scope == HolidayScope.local),
         isEmpty,

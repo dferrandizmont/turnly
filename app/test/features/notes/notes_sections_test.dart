@@ -7,6 +7,7 @@ import 'package:cuadrante/features/notes/data/attachment_picker.dart';
 import 'package:cuadrante/features/notes/data/sketch_png.dart';
 import 'package:cuadrante/features/notes/domain/note_attachment.dart';
 import 'package:cuadrante/features/notes/domain/sketch.dart';
+import 'package:cuadrante/features/notes/presentation/attachment_thumbnail.dart';
 import 'package:cuadrante/features/notes/presentation/attachment_viewer_screen.dart';
 import 'package:cuadrante/features/notes/presentation/sketch_screen.dart';
 import 'package:cuadrante/features/schedule/domain/schedule_domain.dart';
@@ -166,6 +167,15 @@ void main() {
       // The strip shows it.
       expect(_key('day-attachments-strip'), findsOneWidget);
       expect(_key('attachment-${stored.single.id}'), findsOneWidget);
+      // The thumbnail decodes a small copy, never the full photo.
+      final image = tester.widget<Image>(
+        _key('attachment-image-${stored.single.id}'),
+      );
+      final resized = image.image as ResizeImage;
+      expect(resized.policy, ResizeImagePolicy.fit);
+      expect(resized.allowUpscaling, isFalse);
+      expect(resized.width, isNotNull);
+      expect(resized.width, lessThanOrEqualTo(1000));
     });
 
     testWidgets('a file keeps its name and its type', (tester) async {
@@ -198,6 +208,11 @@ void main() {
       expect(stored.single.kind, AttachmentKind.file);
       expect(stored.single.displayName, 'nomina.pdf');
       expect(stored.single.mimeType, 'application/pdf');
+      // Its tile is an icon: the bytes of the file are never read for it.
+      expect(
+        container.exists(attachmentBytesProvider(stored.single.relativePath)),
+        isFalse,
+      );
     });
 
     testWidgets('a file that is too big is not stored', (tester) async {
@@ -328,6 +343,11 @@ void main() {
       await _settle(tester);
       expect(find.byType(AttachmentViewerScreen), findsOneWidget);
       expect(_key('attachment-view-image'), findsOneWidget);
+      // The viewer decodes at most twice the screen, never the full photo.
+      final viewed = tester.widget<Image>(_key('attachment-view-image'));
+      final resized = viewed.image as ResizeImage;
+      expect(resized.policy, ResizeImagePolicy.fit);
+      expect(resized.allowUpscaling, isFalse);
 
       // «Quitar» takes it off the day and comes back to the detail, which
       // offers the undo.

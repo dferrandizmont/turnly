@@ -413,29 +413,43 @@ void main() {
       expect(await missing('08019', DateTime(2026, 10, 19)), isEmpty);
     });
 
-    test('Barcelona in November 2026: 2027 is not out yet', () async {
-      expect(await missing('08019', DateTime(2026, 11, 20)), [2027]);
+    test('Barcelona in November 2026: 2027 is in the DOGC order', () async {
+      expect(await missing('08019', DateTime(2026, 11, 20)), isEmpty);
     });
 
-    test(
-      'Barcelona in 2027: missing (some other year is not enough)',
-      () async {
-        expect(await missing('08019', DateTime(2027, 3, 1)), [2027]);
-      },
-    );
+    test('Barcelona in 2027: covered', () async {
+      expect(await missing('08019', DateTime(2027, 3, 1)), isEmpty);
+    });
+
+    test('Vic in 2027: missing, it sent no proposal (some other year is not '
+        'enough)', () async {
+      expect(await missing('08298', DateTime(2027, 3, 1)), [2027]);
+    });
 
     test('Murcia city has both years', () async {
       // Region de Murcia ships 2026 and 2027 locals for its capital.
       expect(await missing('30030', DateTime(2026, 12, 1)), isEmpty);
     });
 
-    test('Dos Hermanas: none at all', () async {
-      expect(await missing('41038', DateTime(2026, 12, 1)), [2026, 2027]);
+    test(
+      'Dos Hermanas: 2027 only (every Andalusian town ships 2027)',
+      () async {
+        expect(await missing('41038', DateTime(2026, 12, 1)), [2026]);
+      },
+    );
+
+    test('Ponferrada: 2027 only (BOP de León núm. 144)', () async {
+      expect(await missing('24115', DateTime(2026, 12, 1)), [2026]);
+    });
+
+    test('Astorga: none at all (not in the León annex)', () async {
+      expect(await missing('24008', DateTime(2026, 12, 1)), [2026, 2027]);
     });
 
     test('Arona: the island holiday is not its locals', () async {
-      // Tenerife's Candelaria day is in the bundle, Arona's own two are not.
-      expect(await missing('38006', DateTime(2026, 12, 1)), [2026, 2027]);
+      // 2026: Tenerife's Candelaria day is in the bundle, Arona's own two are
+      // not. 2027 has its own (BOC 234).
+      expect(await missing('38006', DateTime(2026, 12, 1)), [2026]);
     });
 
     test('Sevilla: both years', () async {

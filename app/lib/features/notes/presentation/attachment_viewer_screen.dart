@@ -65,10 +65,13 @@ class AttachmentViewerScreen extends ConsumerWidget {
               onRetry: () => ref.invalidate(attachmentByIdProvider(id)),
             );
           }
-          final bytes = ref.watch(attachmentBytesProvider(row.relativePath));
           final isImage =
               row.kind != AttachmentKind.file ||
               row.mimeType.startsWith('image/');
+          // A file that is not a picture shows its card: its bytes (up to
+          // 50 MiB) are never read for it.
+          if (!isImage) return _FileCard(attachment: row);
+          final bytes = ref.watch(attachmentBytesProvider(row.relativePath));
           return bytes.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (_, _) => ErrorState(
@@ -76,13 +79,24 @@ class AttachmentViewerScreen extends ConsumerWidget {
                   ref.invalidate(attachmentBytesProvider(row.relativePath)),
             ),
             data: (data) {
-              if (data == null || !isImage) {
-                return _FileCard(attachment: row);
-              }
+              if (data == null) return _FileCard(attachment: row);
+              // Decoded no bigger than [viewerDecodeFactor] times the screen,
+              // in physical pixels: sharp when zoomed, without holding a
+              // full 12 MP bitmap (~48 MiB). The stored file is untouched.
+              final screen =
+                  MediaQuery.sizeOf(context) *
+                  MediaQuery.devicePixelRatioOf(context) *
+                  viewerDecodeFactor;
               return Center(
                 child: InteractiveViewer(
-                  child: Image.memory(
-                    data,
+                  child: Image(
+                    image: ResizeImage(
+                      MemoryImage(data),
+                      width: screen.width.round(),
+                      height: screen.height.round(),
+                      policy: ResizeImagePolicy.fit,
+                      allowUpscaling: false,
+                    ),
                     key: const ValueKey('attachment-view-image'),
                     fit: BoxFit.contain,
                     errorBuilder: (_, _, _) => _FileCard(attachment: row),
@@ -117,6 +131,10 @@ class AttachmentViewerScreen extends ConsumerWidget {
     context.pop();
   }
 }
+
+/// How many times the screen, in physical pixels, the viewer decodes a
+/// picture at (see [AttachmentViewerScreen]).
+const viewerDecodeFactor = 2.0;
 
 /// A file that is not a picture: its icon, its name and its size.
 class _FileCard extends StatelessWidget {

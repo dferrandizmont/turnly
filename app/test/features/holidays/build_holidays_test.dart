@@ -624,8 +624,9 @@ void main() {
     test('is small and covers 2026 and 2027', () {
       final files = shippedBundleFiles();
       final total = files.values.fold<int>(0, (n, b) => n + b.length);
-      // Spain (~320 KB) plus the 42 files of 21 other countries (~116 KB).
-      expect(total, lessThan(512 * 1024));
+      // Spain (~620 KB since the 2027 local holidays of every municipality
+      // with an official bulletin) plus the other countries (~170 KB).
+      expect(total, lessThan(1024 * 1024));
       expect(
         files['assets/holidays/municipalities.json']!.length,
         lessThan(300 * 1024),

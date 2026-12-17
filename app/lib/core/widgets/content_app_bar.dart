@@ -63,7 +63,10 @@ class ContentAppBar extends StatelessWidget implements PreferredSizeWidget {
     final canPop =
         Navigator.of(context).canPop() && !TopLevelDestination.of(context);
     final spacing =
-        titleSpacing ?? Theme.of(context).appBarTheme.titleSpacing ?? Sp.xs;
+        titleSpacing ??
+        (canPop ? null : Sp.page) ??
+        Theme.of(context).appBarTheme.titleSpacing ??
+        Sp.xs;
     final leading = canPop
         ? kToolbarHeight
         : centered
@@ -130,7 +133,8 @@ class ContentAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget? backButton;
   final List<Widget>? actions;
 
-  /// Phone only: passed to [AppBar.titleSpacing] (tab screens use `Sp.page`).
+  /// Phone only: passed to [AppBar.titleSpacing]. Left out, a screen with a
+  /// back arrow keeps the theme's gap and one without it (a tab) uses `Sp.page`.
   final double? titleSpacing;
   final double maxWidth;
   final double? wideMaxWidth;
@@ -215,7 +219,10 @@ class ContentAppBar extends StatelessWidget implements PreferredSizeWidget {
             leading: canPop && backButton != null
                 ? Center(child: backButton)
                 : null,
-            titleSpacing: titleSpacing,
+            // Next to a back arrow the theme's small gap; with none (Agenda,
+            // Resumen, Rotación as tabs) the title lines up with the page's
+            // content, not 4 dp from the edge (1.4.0 QA, iOS F5).
+            titleSpacing: titleSpacing ?? (canPop ? null : Sp.page),
             title: title,
             actions: actions,
           );

@@ -208,8 +208,9 @@ Future<bool> removeAttachment(
   DayKey key,
   NoteAttachment attachment,
 ) async {
-  final bytes = await ref.read(
-    attachmentBytesProvider(attachment.relativePath).future,
+  final bytes = await readAttachmentBytes(
+    await ref.read(attachmentStoreProvider.future),
+    attachment.relativePath,
   );
   try {
     await ref.read(dayAttachmentsProvider(key).notifier).remove(attachment.id);

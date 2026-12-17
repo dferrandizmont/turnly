@@ -31,6 +31,9 @@ Future<void> showReportSheet(
   required CivilDate month,
 }) => showAppSheet<void>(
   context: context,
+  // The options are longer than a phone is tall: stopping short of the top
+  // leaves the dimmed area to tap and close the sheet (1.4.0 QA, F1).
+  maxHeightShare: 0.9,
   // The sheet lays itself out: the options scroll and «Crear y compartir»
   // stays under them, so it is within reach however short the screen or
   // large the text (iPad QA 1.1.0 F3).

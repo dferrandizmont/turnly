@@ -14,16 +14,34 @@ import 'note_format.dart';
 /// The bytes of an attachment (the file in the store of the app). `null`
 /// when the file is not there (a row left without its file, a store swept
 /// too early).
-final attachmentBytesProvider = FutureProvider.family<Uint8List?, String>(
-  (ref, relativePath) async {
-    final store = await ref.watch(attachmentStoreProvider.future);
-    try {
-      return await store.read(relativePath);
-    } on AttachmentStoreException {
-      return null;
-    }
-  },
-);
+///
+/// Auto-disposed: an attachment can weigh up to 50 MiB, so its bytes are
+/// dropped as soon as no thumbnail or viewer shows it (Google Play memory
+/// limits, 2027).
+final attachmentBytesProvider = FutureProvider.autoDispose
+    .family<Uint8List?, String>((ref, relativePath) async {
+      final store = await ref.watch(attachmentStoreProvider.future);
+      return readAttachmentBytes(store, relativePath);
+    });
+
+/// The bytes of an attachment, `null` when its file is not there.
+Future<Uint8List?> readAttachmentBytes(
+  AttachmentStore store,
+  String relativePath,
+) async {
+  try {
+    return await store.read(relativePath);
+  } on AttachmentStoreException {
+    return null;
+  }
+}
+
+/// How many times the side of the tile, in physical pixels, a picture is
+/// decoded at. The tile crops it to a square (`BoxFit.cover`); decoding the
+/// whole picture inside a box three times as big keeps the short side sharp
+/// for any picture up to 3:1, while a 12 MP photo takes a few hundred KiB of
+/// memory instead of ~48 MiB.
+const thumbnailDecodeFactor = 3;
 
 /// The thumbnail of an attachment: the picture itself when it is one (a
 /// photo or a drawing), the icon of a file when it is not.
@@ -51,10 +69,17 @@ class AttachmentThumbnail extends ConsumerWidget {
     final l10n = context.l10n;
     final colors = context.colors;
     final name = attachmentName(l10n, attachment);
-    final bytes = ref.watch(attachmentBytesProvider(attachment.relativePath));
     final isImage =
         attachment.kind != AttachmentKind.file ||
         attachment.mimeType.startsWith('image/');
+    // A file that is not a picture shows an icon: its bytes (a PDF can weigh
+    // 50 MiB) are never read for it.
+    final bytes = isImage
+        ? ref.watch(attachmentBytesProvider(attachment.relativePath))
+        : const AsyncData<Uint8List?>(null);
+    final decodeSide =
+        (size * MediaQuery.devicePixelRatioOf(context) * thumbnailDecodeFactor)
+            .round();
 
     final tile = Container(
       width: size,
@@ -70,8 +95,14 @@ class AttachmentThumbnail extends ConsumerWidget {
         error: (_, _) => _broken(colors),
         data: (data) {
           if (data == null || !isImage) return _fileIcon(colors);
-          return Image.memory(
-            data,
+          return Image(
+            image: ResizeImage(
+              MemoryImage(data),
+              width: decodeSide,
+              height: decodeSide,
+              policy: ResizeImagePolicy.fit,
+              allowUpscaling: false,
+            ),
             key: ValueKey('attachment-image-${attachment.id}'),
             fit: BoxFit.cover,
             gaplessPlayback: true,

@@ -280,6 +280,23 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('saved from the day detail, the notice is not hidden by it', (
+      tester,
+    ) async {
+      await pumpCalendar(tester, size: const Size(390, 844));
+      await _saveFromMonth(tester);
+      expect(_ids(tester), const ['afternoon']);
+      // The day detail left with the sheet of the change: the notice and its
+      // «Deshacer» are on the page, within reach (iOS 1.4.0 QA, F1).
+      expect(_key('day-undo'), findsNothing);
+      expect(find.text('Guardado y aplicado a tu cuadrante'), findsOneWidget);
+      expect(find.text('Deshacer').hitTestable(), findsOneWidget);
+      await tester.tap(find.text('Deshacer'));
+      await _settle(tester);
+      expect(_ids(tester), _both);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('the «Deshacer» of a notice still works while it is up', (
       tester,
     ) async {

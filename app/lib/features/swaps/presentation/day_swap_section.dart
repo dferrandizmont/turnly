@@ -17,6 +17,25 @@ import 'swap_stage_badge.dart';
 /// ARB files.
 String swapDaySectionName(AppLocalizations l10n) => l10n.swapDaySection;
 
+/// What closes the day detail when it is a bottom sheet, for the moment a
+/// change saved from it is done: the sheet covers the page that shows the
+/// notice («Guardado y aplicado a tu cuadrante · Deshacer»), as «Duplicar en
+/// otro día» and «Borrar día» already close it for theirs. `null` in the
+/// right pane of the two-pane month, which does not cover the notice.
+VoidCallback? leaveDayDetailSheet(BuildContext context) {
+  final route = ModalRoute.of(context);
+  if (route is! PopupRoute<dynamic>) return null;
+  final navigator = Navigator.of(context, rootNavigator: true);
+  return () {
+    if (!navigator.mounted || !route.isActive) return;
+    if (route.isCurrent) {
+      navigator.pop();
+    } else {
+      navigator.removeRoute(route);
+    }
+  };
+}
+
 /// The section of the day detail for [date] (P4): the change of shift of
 /// that day, or the button to note one.
 Widget swapDaySection(BuildContext context, CivilDate date) =>
@@ -66,7 +85,11 @@ class SwapDaySection extends ConsumerWidget {
           key: const ValueKey('day-swap-add'),
           icon: AppIcons.add,
           label: l10n.swapDayAdd,
-          onPressed: () => showSwapSheet(context, date: date),
+          onPressed: () => showSwapSheet(
+            context,
+            date: date,
+            onDone: leaveDayDetailSheet(context),
+          ),
         ),
       ],
     );
@@ -112,7 +135,11 @@ class _DaySwapRow extends StatelessWidget {
             key: ValueKey('day-swap-edit-${swap.id}'),
             tooltip: l10n.swapEditTooltip(swap.colleague),
             icon: Icon(AppIcons.edit, size: IconSize.inline),
-            onPressed: () => showSwapSheet(context, swap: swap),
+            onPressed: () => showSwapSheet(
+              context,
+              swap: swap,
+              onDone: leaveDayDetailSheet(context),
+            ),
           ),
         ],
       ),

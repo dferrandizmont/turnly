@@ -8,7 +8,8 @@ import 'package:cuadrante/features/backup/domain/outside_backup.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:share_plus/share_plus.dart' show ShareResultStatus;
+import 'package:share_plus/share_plus.dart'
+    show ShareResult, ShareResultStatus;
 
 import 'backup_test_support.dart';
 
@@ -98,15 +99,24 @@ void main() {
     });
 
     test('only a place chosen is a copy; «cannot tell» is not', () {
-      expect(shareOutcomeOf(ShareResultStatus.success), ShareOutcome.shared);
+      const saved = ShareResult(
+        'com.apple.DocumentManagerUICore.SaveToFiles',
+        ShareResultStatus.success,
+      );
+      expect(shareOutcomeOf(saved), ShareOutcome.shared);
       expect(
-        shareOutcomeOf(ShareResultStatus.dismissed),
+        shareOutcomeOf(const ShareResult('', ShareResultStatus.dismissed)),
         ShareOutcome.dismissed,
       );
-      expect(
-        shareOutcomeOf(ShareResultStatus.unavailable),
-        ShareOutcome.unknown,
+      expect(shareOutcomeOf(ShareResult.unavailable), ShareOutcome.unknown);
+    });
+
+    test('«Copy» on iOS only reaches the clipboard: not a copy', () {
+      const copied = ShareResult(
+        iosCopyToPasteboard,
+        ShareResultStatus.success,
       );
+      expect(shareOutcomeOf(copied), ShareOutcome.unknown);
     });
   });
 

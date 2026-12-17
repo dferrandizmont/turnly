@@ -275,7 +275,12 @@ void main() {
       );
       final locals = entries.where((e) => e.scope == HolidayScope.local);
       expect(locals.map((e) => e.municipalityCode).toSet(), {'08019'});
-      expect(locals.map((e) => e.date.toIso()), ['2026-05-25', '2026-09-24']);
+      expect(locals.map((e) => e.date.toIso()), [
+        '2026-05-25',
+        '2026-09-24',
+        '2027-05-17',
+        '2027-09-24',
+      ]);
     });
 
     test('a region without municipality: no local rows', () async {

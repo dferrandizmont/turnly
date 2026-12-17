@@ -10,6 +10,22 @@ at once, so they can skip numbers.
 
 ## Unreleased
 
+## 1.4.1 · 2026-12-17
+
+- Holidays: 2027 local holidays for every municipality listed in its region's or province's official bulletin, not just the provincial capitals: about 5,650 towns across Andalusia, Aragon, Asturias, the Balearic Islands, Basque Country, Cantabria, Castile and León, Castilla-La Mancha, Extremadura, Galicia, La Rioja, Navarre and Valencia.
+- Holidays: 2027 local holidays of every municipality of the Community of Madrid and the Canary Islands, from their official bulletins (BOCM and BOC, including the later amendments).
+- Holidays: 2027 local holidays of Catalonia (862 of 947 towns, DOGC 16 December 2026) and of the provinces of León, Burgos and Valladolid, from their official bulletins. In all, more than 7,200 Spanish towns have their 2027 local holidays; where a bulletin leaves a town out, you can still add its days by hand.
+- Holidays: a local holiday without a name of its own («Fiesta local») now shows in the app's language (Local holiday, Festa local, Tokiko jaia) instead of always in Spanish.
+- Backup: on iPhone, «Copy» in the share sheet no longer counts as a copy outside the phone, because the file only reaches the clipboard.
+- Notes: attachment thumbnails and the attachment viewer use much less memory; they decode a copy sized to the screen and no longer read files that are not pictures. The stored file is untouched.
+- Shift report: the sheet now leaves a band of dimmed screen above it, so tapping outside it closes it, like the other sheets.
+- Backup: saving a copy outside Turnly no longer shows «There are new changes» or makes an extra automatic copy; only changes to your data and settings do.
+- Swaps: when you save or remove a swap from the day detail, the day detail closes so the «Saved and applied · Undo» notice is visible.
+- Month: the old-backup reminder slides in instead of pushing the calendar down in one jump, and is read from app start so it is usually there from the first frame.
+- Settings: the closing day, overtime cap and other number fields of the money sheets scroll above the keyboard in landscape and at large text.
+- Turning the phone on Agenda, Resumen or Rotación no longer turns the tab into a pushed page (back arrow, no bottom bar); the screen keeps its place.
+- Agenda, Resumen and Rotación: the title lines up with the page content instead of sitting a few points from the screen edge.
+
 ## 1.4.0 · 2026-12-10
 
 - Agenda keeps your search when the screen is recreated and labels empty days consistently as having no shift.

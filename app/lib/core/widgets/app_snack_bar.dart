@@ -16,32 +16,30 @@ class AppSnackBarLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.sizeOf(context).width < Adaptive.splitLandscapeMin) {
-      return child;
+    // The same widgets above [child] in a narrow window and in a wide one:
+    // returning [child] alone for one and wrapping it for the other moves it
+    // in the tree, and turning a phone across the cut-off then mounted the
+    // whole app again (the router lost the `extra` of the page, so Agenda and
+    // Resumen came back as pushed pages with a back arrow and no bottom bar;
+    // 1.4.0 QA, iOS F3). The window is as wide as the room this gets (the app
+    // and the month fill it), so no LayoutBuilder is needed to tell.
+    final theme = Theme.of(context);
+    final width = MediaQuery.sizeOf(context).width;
+    if (width < Adaptive.splitLandscapeMin) {
+      return Theme(data: theme, child: child);
     }
-    return LayoutBuilder(
-      builder: (context, box) {
-        final available = box.maxWidth - endInset;
-        final side = ((available - Sp.snackBarMaxWidth) / 2).clamp(
-          Sp.l,
-          double.infinity,
-        );
-        final theme = Theme.of(context);
-        return Theme(
-          data: theme.copyWith(
-            snackBarTheme: theme.snackBarTheme.copyWith(
-              behavior: SnackBarBehavior.floating,
-              insetPadding: EdgeInsets.fromLTRB(
-                side,
-                Sp.l,
-                side + endInset,
-                Sp.l,
-              ),
-            ),
-          ),
-          child: child,
-        );
-      },
+    final side = ((width - endInset - Sp.snackBarMaxWidth) / 2).clamp(
+      Sp.l,
+      double.infinity,
+    );
+    return Theme(
+      data: theme.copyWith(
+        snackBarTheme: theme.snackBarTheme.copyWith(
+          behavior: SnackBarBehavior.floating,
+          insetPadding: EdgeInsets.fromLTRB(side, Sp.l, side + endInset, Sp.l),
+        ),
+      ),
+      child: child,
     );
   }
 }

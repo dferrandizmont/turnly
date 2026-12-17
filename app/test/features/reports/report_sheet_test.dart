@@ -30,13 +30,20 @@ Finder _key(String key) => find.byKey(ValueKey(key));
 Future<List<_Sent>> _openSheet(
   WidgetTester tester, {
   bool failSending = false,
+  Size size = const Size(390, 844),
 }) async {
   final sent = <_Sent>[];
   await pumpCalendar(
     tester,
+    size: size,
     overrides: [
       reportFontsProvider.overrideWith((ref) => ReportFonts.standard()),
-      reportSenderProvider.overrideWithValue((bytes, name, mime, subject) async {
+      reportSenderProvider.overrideWithValue((
+        bytes,
+        name,
+        mime,
+        subject,
+      ) async {
         if (failSending) throw StateError('no share sheet');
         sent.add(_Sent(bytes, name, mime, subject));
       }),
@@ -80,6 +87,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ReportSheet), findsOneWidget);
     expect(tester.widget<Text>(_key('report-month')).data, 'Octubre 2026');
+  });
+
+  testWidgets('tapping the dimmed area above the sheet closes it', (
+    tester,
+  ) async {
+    await _openSheet(tester);
+    // The sheet leaves a band of the scrim at the top, even though its
+    // options are taller than the screen.
+    expect(tester.getTopLeft(find.byType(BottomSheet)).dy, greaterThan(40));
+    await tester.tapAt(const Offset(195, 20));
+    await tester.pumpAndSettle();
+    expect(find.byType(ReportSheet), findsNothing);
+  });
+
+  testWidgets('the band of scrim is there on a short screen and on a tablet', (
+    tester,
+  ) async {
+    for (final size in const [Size(390, 360), Size(1024, 768)]) {
+      await _openSheet(tester, size: size);
+      final top = tester.getTopLeft(find.byType(BottomSheet)).dy;
+      expect(top, greaterThan(size.height * 0.08), reason: '$size');
+      await tester.tapAt(Offset(size.width / 2, top / 2));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReportSheet), findsNothing, reason: '$size');
+    }
+  });
+
+  testWidgets('the handle closes the sheet for TalkBack', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _openSheet(tester);
+    tester.semantics.tap(find.semantics.byLabel('Cerrar').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(ReportSheet), findsNothing);
+    handle.dispose();
   });
 
   testWidgets('opens on the visible month with PDF and the private defaults', (

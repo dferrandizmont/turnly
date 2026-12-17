@@ -95,7 +95,8 @@ por [tests de Flutter](app/test/store/), tamén [en castelán](README.es.md#capt
   Tipos de quenda, cores, iconas e horarios editables.
 - **Festivos por país.** España coas súas comunidades e municipios, e 21 países
   máis (Portugal, Brasil, Latinoamérica, Europa, Estados Unidos e Canadá), todo
-  sen conexión, ademais dos que engadas ti.
+  sen conexión, ademais dos que engadas ti. Que hai e de onde sae cada data:
+  [HOLIDAYS.md](HOLIDAYS.md) (en inglés).
 - **Alarmas, widgets e non molestar.** Alarma por tipo de quenda, recordatorios
   de notas e widgets de Android, incluído un de catro semanas. Mostran extras e
   saídas anticipadas; o de sete días suma as horas. En Android,
@@ -160,6 +161,7 @@ datos van ao destino que escollas. O ficheiro de copia `.turnly` non está cifra
 
 ## Novidades
 
+- **1.4.1 (17-dec-2026):** Festivos: festivos locais de 2027 de máis de 7.000 concellos de todas as comunidades, tirados dos boletíns oficiais e no teu idioma. Se o teu non está, podes engadilos a man. Copia de seguranza: gardar unha copia fóra de Turnly xa non marca «Hai cambios novos» nin fai unha copia de máis. Notas: as fotos anexas usan moita menos memoria. Ademais: os campos de diñeiro quedan sobre o teclado en horizontal e despois de gardar un cambio de quenda ves o aviso con Desfacer.
 - **1.4.0 (10-dec-2026):** En Configuración e en Copia de seguranza podes ver cando gardaches a última copia fóra do móbil. Se pasan máis de 30 días, unha tarxeta na vista Mes permíteche gardar outra. Podes escoller 14, 30 ou 60 días ou desactivar o recordatorio. Contan as copias que exportas e as que se gardan automaticamente nun cartafol. Cando aplicas un cambio de quenda, o aviso ocupa menos espazo e xa podes usar a frecha «Desfacer» da vista do día. A Axenda conserva a busca e hai máis detalles na Axuda.
 - **1.3.2 (4-dec-2026):** Festivos locais de 2027 de Huesca, Teruel, Zaragoza, Santander, Pamplona, Alacant, Castelló da Plana, València, Ceuta e Melilla, tirados de cada boletín oficial. Cataluña, Madrid e Castela-A Mancha aínda non publicaron os seus: a app avísate se faltan os da túa localidade.
 - **1.3.1 (30-nov-2026):** Turnly sae de probas en Google Play e xa está dispoñible para todo o mundo, coa mesma versión en Android, iPhone e iPad. Se un cambio aplicado deixa un día baleiro á mantenta, a tira de resumo do mes cóntao como o teu próximo libre. Co tamaño de letra máximo, o signo de interrogación xa non queda só nunha liña nos títulos de benvida. No iPhone, cos tamaños de letra máis grandes, as marcas pequenas do día xa non tapan o número. En horizontal con dous cadros, o panel lateral mostra a data e o nome enteiro do cadro. No Resumo, o lector de pantalla le «Total do período, co previsto» unha soa vez. En catalán e en éuscaro, se desprazas o mes cara arriba, podes ver a tira de resumo enteira por riba da barra inferior. No iPhone e no iPad, os botóns de data do formulario de cambios e a opción «Marcar como devolto» do Libro de cambios abren a folla da app para escoller a data. Portada nova en turnly.mainshai.com.

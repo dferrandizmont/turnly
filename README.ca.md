@@ -95,7 +95,8 @@ per [tests de Flutter](app/test/store/), també [en castellà](README.es.md#capt
   icones i horaris editables.
 - **Festius per país.** Espanya amb les seves comunitats i municipis, i 21 països
   més (Portugal, Brasil, Llatinoamèrica, Europa, Estats Units i Canadà), tot
-  sense connexió, a més dels que hi afegeixis tu.
+  sense connexió, a més dels que hi afegeixis tu. Què hi ha i d’on surt cada
+  data: [HOLIDAYS.md](HOLIDAYS.md) (en anglès).
 - **Alarmes, widgets i no molestar.** Alarma per tipus de torn, recordatoris de
   notes i widgets d’Android, inclòs un de quatre setmanes. Mostren extres i
   sortides anticipades; el de set dies suma les hores. A Android, «Silencia
@@ -160,6 +161,7 @@ dades van a la destinació que triïs. El fitxer de còpia `.turnly` no està xi
 
 ## Novetats
 
+- **1.4.1 (17-des-2026):** Festius: festius locals del 2027 de més de 7.000 municipis de totes les comunitats, extrets dels butlletins oficials i en el teu idioma. Si el teu no hi és, els pots afegir a mà. Còpia de seguretat: desar una còpia fora de Turnly ja no marca «Hi ha canvis nous» ni fa una còpia de més. Notes: les fotos adjuntes fan servir molta menys memòria. També: els camps de diners queden sobre el teclat en horitzontal i després de desar un canvi de torn veus l'avís amb Desfer.
 - **1.4.0 (10-des-2026):** A Configuració i a Còpia de seguretat pots veure quan vas desar l’última còpia fora del mòbil. Si passen més de 30 dies, una targeta a la vista Mes et proposa desar-ne una. Pots triar 14, 30 o 60 dies o desactivar el recordatori. Compten tant les còpies que exportes com les que es desen automàticament en una carpeta. Quan apliques un canvi de torn, l’avís ocupa menys espai i ja pots usar la fletxa «Desfés» de la vista del dia. L’Agenda conserva la cerca i trobaràs més detalls a l’Ajuda.
 - **1.3.2 (4-des-2026):** Festius locals del 2027 d’Osca, Terol, Saragossa, Santander, Pamplona, Alacant, Castelló de la Plana, València, Ceuta i Melilla, presos de cada butlletí oficial. Catalunya, Madrid i Castella-la Manxa encara no han publicat els seus: l’app t’avisa si falten els de la teva localitat.
 - **1.3.1 (30-nov-2026):** Turnly surt de proves a Google Play i ja està disponible per a tothom, amb la mateixa versió a l’Android, l’iPhone i l’iPad. Un dia que un canvi aplicat va deixar buit compta com el teu proper dia lliure a la tira de resum del mes. Amb la lletra més gran, els títols del primer ús no deixen sol el signe d’interrogació en una línia. A l’iPhone, amb les mides de lletra més grans, les marques petites d’un dia ja no tapen el número. En horitzontal amb dos quadrants, el panell lateral mostra la data i el nom sencer del quadrant. Amb lector de pantalla, el Resum llegeix el total del període una sola vegada. En català i en basc la tira de resum del mes es veu sencera. A l’iPhone i l’iPad, els botons de data del formulari de canvi i «Marca com a retornat» obren el full de data de la mateixa app. Portada nova a turnly.mainshai.com.

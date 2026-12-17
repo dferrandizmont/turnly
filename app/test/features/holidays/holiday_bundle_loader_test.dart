@@ -43,12 +43,12 @@ void main() {
         bundle.entries.where((e) => e.source != HolidaySource.bundled),
         isEmpty,
       );
-      // Barcelona's two locals are in there.
+      // Barcelona's locals are in there, two per year.
       expect(
         bundle.entries
             .where((e) => e.municipalityCode == '08019')
             .map((e) => e.date.toIso()),
-        ['2026-05-25', '2026-09-24'],
+        ['2026-05-25', '2026-09-24', '2027-05-17', '2027-09-24'],
       );
     },
   );

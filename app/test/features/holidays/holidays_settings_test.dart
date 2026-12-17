@@ -346,17 +346,17 @@ void main() {
     });
 
     testWidgets(
-      'Dos Hermanas (41038) has none in the bundle: the screen says to add them',
+      'Astorga (24008) has none in the bundle: the screen says to add them',
       (tester) async {
         final app = await AppUnderTest.pump(tester, size: tall);
         await openHolidays(tester, app);
         await warmIndex(tester, app);
-        await chooseRegion(tester, 'ES-AN');
+        await chooseRegion(tester, 'ES-CL');
 
-        await chooseMunicipality(tester, 'dos hermanas', '41038');
+        await chooseMunicipality(tester, 'astorga', '24008');
 
         expect(
-          inRow('holidays-municipality', find.text('Dos Hermanas')),
+          inRow('holidays-municipality', find.text('Astorga')),
           findsOneWidget,
         );
         expect(
@@ -366,8 +366,8 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Fiesta local'), findsNothing);
-        // Andalucía's own holidays are there.
-        expect(find.text('Día de Andalucía'), findsOneWidget);
+        // Castilla y León's own holidays are there.
+        expect(find.text('Fiesta de Castilla y León'), findsOneWidget);
       },
     );
 
@@ -482,7 +482,8 @@ void main() {
       await openHolidays(tester, app);
       await warmIndex(tester, app);
       await chooseRegion(tester, 'ES-CT');
-      await chooseMunicipality(tester, 'barcelona', '08019');
+      // Vic sent no proposal for 2027 (DOGC núm. 9816), but has 2026 locals.
+      await chooseMunicipality(tester, 'vic', '08298');
       expect(key('holidays-year-2026'), findsOneWidget);
       expect(key('holidays-year-2027'), findsOneWidget);
       expect(key('holidays-year-2028'), findsNothing);
@@ -492,7 +493,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // 2027: Viernes Santo is on 26 Mar, Todos los Santos is national on
-      // a Monday 1 Nov, and Catalunya has no local file yet.
+      // a Monday 1 Nov, and Vic has no local days in the 2027 order.
       expect(key('holiday-row-2026-05-25-0'), findsNothing);
       expect(
         inRow('holiday-row-2027-03-26-0', find.text('Viernes Santo')),
@@ -502,15 +503,34 @@ void main() {
       expect(find.text('San Juan'), findsOneWidget);
       expect(find.text('Fiesta local'), findsNothing);
       expect(
-        find.text(
-          'Todavía no tenemos los de Barcelona en 2027: añádelos tú abajo',
-        ),
+        find.text('Todavía no tenemos los de Vic en 2027: añádelos tú abajo'),
         findsOneWidget,
       );
 
       await tester.tap(key('holidays-year-2026'));
       await tester.pumpAndSettle();
       expect(key('holiday-row-2026-05-25-0'), findsOneWidget);
+      expect(find.text('Festivos locales de Vic: incluidos'), findsOneWidget);
+    });
+
+    testWidgets('Barcelona has its 2027 locals from the DOGC order', (
+      tester,
+    ) async {
+      final app = await AppUnderTest.pump(tester, size: tall);
+      await openHolidays(tester, app);
+      await warmIndex(tester, app);
+      await chooseRegion(tester, 'ES-CT');
+      await chooseMunicipality(tester, 'barcelona', '08019');
+
+      await tester.tap(key('holidays-year-2027'));
+      await tester.pumpAndSettle();
+
+      // 17 May and 24 Sep 2027, as Local.
+      expect(
+        inRow('holiday-row-2027-05-17-0', find.text('Fiesta local')),
+        findsOneWidget,
+      );
+      expect(key('holiday-row-2027-09-24-0'), findsOneWidget);
       expect(
         find.text('Festivos locales de Barcelona: incluidos'),
         findsOneWidget,
