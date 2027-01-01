@@ -3411,7 +3411,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calExportPermissionWriteBody =>
-      'To add your shifts, Turnly needs access to your calendars. It only adds or changes its own events, and only when you export. If the calendar you choose syncs with an account (Google, iCloud...), that account will also get the shifts.';
+      'To add your shifts, Turnly needs access to your calendars. It only adds or changes its own events, and only when you export or while “Keep up to date” is on. If the calendar you choose syncs with an account (Google, iCloud...), that account will also get the shifts.';
 
   @override
   String get calExportPermissionAgainBody =>
@@ -3575,7 +3575,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importMappingHelp =>
-      'We group the events by title. Choose one of your shifts, create a new one or ignore them.';
+      'We group the events by title and hours. Choose one of your shifts, create a new one or ignore them.';
 
   @override
   String importMappingSummary(int days, int groups) {
@@ -3628,6 +3628,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importGroupAllDay => 'All day';
+
+  @override
+  String get importGroupOtherHours => 'Same title, different hours';
+
+  @override
+  String importGroupTypeHours(String name, String hours) {
+    return 'These days will use the hours of your “$name” shift ($hours).';
+  }
+
+  @override
+  String importGroupSomeDays(String name) {
+    return 'On some of these days your “$name” shift has other hours: the shift’s hours will be used.';
+  }
+
+  @override
+  String importGroupHoursDropped(String name) {
+    return 'Your “$name” shift has no hours: these days will be saved without a time.';
+  }
 
   @override
   String importGroupExamples(String dates) {
@@ -4143,6 +4161,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get calSyncLocked =>
       'To pick another calendar, turn off “Keep up to date” first.';
+
+  @override
+  String calSyncSource(String name) {
+    return 'The calendar being kept up to date is “$name”. What you choose here does not change it.';
+  }
 
   @override
   String get calSyncRunning => 'Updating the calendar…';
@@ -5602,6 +5625,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String alarmsScheduledUntil(String date) {
     return 'Alerts scheduled until $date';
   }
+
+  @override
+  String get alarmsSyncFailedTitle => 'Alerts not up to date';
+
+  @override
+  String get alarmsSyncFailedBody =>
+      'We couldn’t schedule every alert on this device. One may be missing, or an old one may still ring.';
 
   @override
   String get alarmsRenewalTitle => 'Shift alerts';

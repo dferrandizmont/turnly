@@ -156,10 +156,12 @@ class BackupUiHarness {
     List<Override> extraOverrides = const [],
     Size size = const Size(390, 1800),
     Future<void> Function(AppDatabase database)? prepare,
+    DateTime Function()? clock,
   }) async {
     final app = await AppUnderTest.pump(
       tester,
       size: size,
+      clock: clock,
       overrides: [...overrides, ...extraOverrides],
       prepare: prepare,
     );

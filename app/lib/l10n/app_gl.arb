@@ -2021,7 +2021,7 @@
   "importHowToBody": "LRHSoft ou Shifter: na app, Menú › Copia de seguranza › Copia local. Despois escolle aquí ese ficheiro .Shifter: está na memoria do móbil, en Documents › ShifterBackups.\nSupershift: exporta as túas quendas ao calendario do móbil e escolle «Calendario do móbil».",
   "calExportPermissionTitle": "Falta o permiso do calendario",
   "calExportPermissionReadBody": "Para importar, Turnly necesita ler os eventos dos teus calendarios. Só o fai agora, mentres importas, e non garda nada fóra do móbil.",
-  "calExportPermissionWriteBody": "Para engadir as túas quendas, Turnly necesita acceso aos teus calendarios. Só engade ou cambia os seus propios eventos, e só cando ti exportas. Se o calendario que escollas se sincroniza cunha conta (Google, iCloud...), esa conta tamén recibirá as quendas.",
+  "calExportPermissionWriteBody": "Para engadir as túas quendas, Turnly necesita acceso aos teus calendarios. Só engade ou cambia os seus propios eventos, e só cando exportas ou mentres teñas activado «Manter ao día». Se o calendario que escollas se sincroniza cunha conta (Google, iCloud...), esa conta tamén recibirá as quendas.",
   "calExportPermissionAgainBody": "Non deches o permiso. Sen el non podemos usar os teus calendarios, pero podes permitilo agora. Se o rexeitas outra vez, terás que activalo nos axustes do sistema.",
   "calExportPermissionAllow": "Permitir acceso",
   "calExportPermissionDeniedTitle": "O acceso ao calendario está desactivado",
@@ -2116,7 +2116,7 @@
   "importColumnsScrollHint": "Despraza cara aos lados para ver todas as columnas.",
   "importColumnsPreview": "Primeiras filas",
   "importMappingTitle": "A que quenda corresponde cada título?",
-  "importMappingHelp": "Agrupamos os eventos por título. Escolle unha das túas quendas, crea unha nova ou ignóraos.",
+  "importMappingHelp": "Agrupamos os eventos por título e horario. Escolle unha das túas quendas, crea unha nova ou ignóraos.",
   "importMappingSummary": "{days, plural, =1{1 día} other{{days} días}} en {groups, plural, =1{1 título} other{{groups} títulos}}",
   "@importMappingSummary": {
     "placeholders": {
@@ -2157,6 +2157,10 @@
     }
   },
   "importGroupAllDay": "Todo o día",
+  "importGroupOtherHours": "Mesmo título, con outro horario",
+  "importGroupTypeHours": "O teu tipo «{name}» é de {hours}: estes días terán ese horario.",
+  "importGroupSomeDays": "Nalgúns destes días, o teu tipo «{name}» ten outro horario: usarase o do tipo.",
+  "importGroupHoursDropped": "O teu tipo «{name}» non ten horario: estes días gardaranse sen hora.",
   "importGroupExamples": "p. ex. {dates}",
   "@importGroupExamples": {
     "placeholders": {
@@ -2446,6 +2450,14 @@
     }
   },
   "calSyncLocked": "Para escoller outro calendario, apaga antes «Manter ao día».",
+  "calSyncSource": "Mantense ao día o calendario «{name}». O que escollas aquí non o cambia.",
+  "@calSyncSource": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "calSyncRunning": "Actualizando o calendario…",
   "calSyncNoticePermission": "«Manter ao día» apagouse: Turnly xa non ten permiso para usar o teu calendario.",
   "calSyncNoticeCalendarGone": "«Manter ao día» apagouse: o calendario do móbil xa non está ou cambiou de nome.",
@@ -3333,6 +3345,8 @@
   "alarmsNextNone": "Non hai ningún aviso previsto nos próximos días.",
   "alarmsNextOff": "As alarmas están desactivadas.",
   "alarmsScheduledUntil": "Avisos programados ata o {date}",
+  "alarmsSyncFailedTitle": "Avisos sen actualizar",
+  "alarmsSyncFailedBody": "Non puidemos programar todos os avisos no dispositivo. Pode que falte algún ou que soe un antigo.",
   "alarmsRenewalTitle": "Avisos de quenda",
   "alarmsRenewalBody": "Os teus avisos de quenda chegan ata o {date}. Abre Turnly para programar os seguintes.",
   "alarmsSkipDay": "Sen alarma este día",

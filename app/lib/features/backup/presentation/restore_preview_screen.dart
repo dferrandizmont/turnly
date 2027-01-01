@@ -50,7 +50,9 @@ class _RestorePreviewScreenState extends ConsumerState<RestorePreviewScreen> {
   /// an I/O error).
   Object? _problem;
   RestoreFailure? _failure;
-  bool _hasSafetyCopy = false;
+
+  /// The copy of what this restore replaced («Volver a como estaba»).
+  BackupCopy? _safety;
 
   /// What the safety copy made before the restore left out.
   int _skippedAttachments = 0;
@@ -125,14 +127,14 @@ class _RestorePreviewScreenState extends ConsumerState<RestorePreviewScreen> {
       final warnings = await _actions.restore(pending);
       BackupCopy? safety;
       try {
-        safety = await _actions.latestSafetyCopy();
+        safety = await _actions.restoreSafetyCopy();
       } catch (_) {
         // Only the "volver a como estaba" shortcut depends on it; the copy is
         // still in the list of copies.
       }
       if (!mounted) return;
       setState(() {
-        _hasSafetyCopy = safety != null;
+        _safety = safety;
         _skippedAttachments = skippedAttachmentCount(warnings);
         _skippedSwapApplications = warnings.any(
           (warning) => warning is SwapApplicationsSkipped,
@@ -153,9 +155,11 @@ class _RestorePreviewScreenState extends ConsumerState<RestorePreviewScreen> {
     }
   }
 
-  Future<void> _undo() async {
-    final safety = await _actions.latestSafetyCopy();
-    if (safety == null || !mounted) return;
+  /// Opens the preview of the copy of this restore. If it is gone meanwhile
+  /// the preview says it cannot be read: no other copy takes its place.
+  void _undo() {
+    final safety = _safety;
+    if (safety == null) return;
     context.pushReplacement(
       AppRoutes.settingsBackupImport,
       extra: _actions.requestFor(safety),
@@ -262,8 +266,8 @@ class _RestorePreviewScreenState extends ConsumerState<RestorePreviewScreen> {
             actionLabel: l10n.backupUiDoneView,
             primaryAction: true,
             onAction: () => context.go(AppRoutes.home),
-            secondaryLabel: _hasSafetyCopy ? l10n.backupUiDoneUndo : null,
-            onSecondary: _hasSafetyCopy ? _undo : null,
+            secondaryLabel: _safety != null ? l10n.backupUiDoneUndo : null,
+            onSecondary: _safety != null ? _undo : null,
           ),
         );
     }

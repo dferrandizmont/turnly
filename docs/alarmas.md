@@ -77,7 +77,8 @@ y, en Android, una tarea en segundo plano los vuelven a programar (ver «Renovac
   - Id determinista de 31 bits (FNV-1a de `fecha|tipo|índice del turno en el día`, más `|dayBefore` para el aviso
     de la tarde anterior): reprogramar no duplica, los dos avisos de un turno nunca comparten id y los ids de los
     avisos de antes del turno son los de siempre (una actualización no deja avisos huérfanos).
-  - `nextAlarm()` devuelve el primero del plan; es lo que enseña «Próximo aviso» en la pantalla de ajustes.
+  - `nextAlarm()` devuelve el primero del plan. «Próximo aviso» enseña ese mismo aviso, pero tomado del plan ya
+    entregado al sistema (`nextAlarmProvider`), no de uno calculado aparte.
   - Los textos vienen de `AlarmStrings` (rellenado desde el ARB): «Turno de Noche a las 22:00» y «Noche: de 22:00 a 06:00». Las horas ya vienen escritas (`AlarmStrings.clock`): con el reloj de 12 h de Ajustes › Formato de hora, «Turno de Noche a las 10:00 p. m.»; al cambiar el formato se reprograman (`docs/formatos.md`).
     Un turno que cruza la medianoche solo importa por su inicio.
 - **Programador** (`AlarmScheduler`): `LocalAlarmScheduler` (flutter_local_notifications) y `FakeAlarmScheduler`
@@ -106,7 +107,7 @@ y, en Android, una tarea en segundo plano los vuelven a programar (ver «Renovac
   - Alarmas exactas sin conceder (Android 12+, «Alarmas y recordatorios»): «Las alarmas pueden llegar con unos
     minutos de retraso», explica el permiso y «Abrir ajustes» lleva a la pantalla del sistema
     (`requestExactAlarmsPermission`). Las alarmas se programan igualmente, de forma inexacta.
-  - Todo concedido: tarjeta verde «Todo listo».
+  - Todo concedido: tarjeta verde «Todo listo» (no sale si la programación ha fallado).
 - **Por tipo de turno con horario** (los de trabajo primero; Libre, vacaciones, baja y demás ausencias no pueden sonar
   y **no se listan**, aunque tengan horario): interruptor;
   «Antes del turno» (30 min, 1 h, 1 h 30 min, 2 h o personalizado con un selector de horas y minutos, 0 a 24 h);
@@ -114,12 +115,16 @@ y, en Android, una tarea en segundo plano los vuelven a programar (ver «Renovac
 - **«Probar aviso»**: programa una notificación de prueba a los 10 s (pide el permiso si falta). No es una alarma
   planificada: su payload (`cuadrante.alarm.test:`) no empieza por el de las alarmas, así que una sincronización no
   la toca.
-- **Pie**: «Próximo aviso: mié 21 de octubre, 20:30 · Noche», calculado por el mismo planificador con el calendario
-  principal (si es el aviso de la tarde anterior lo dice). Debajo, con el interruptor encendido, **«Avisos programados
+- **Pie**: «Próximo aviso: mié 21 de octubre, 20:30 · Noche», del plan que la última sincronización entregó al sistema
+  (`nextAlarmProvider` sobre `AlarmSync.lastPlan`, calendario principal; si es el aviso de la tarde anterior lo dice).
+  Sin permiso de notificaciones no sale: no hay nada programado y la tarjeta de permisos ya lo explica. Debajo, con el interruptor encendido, **«Avisos programados
   hasta el jueves 12 de noviembre»** (A1, `alarmsScheduledUntilProvider`): el día del último aviso de turno (antes del
   turno o la tarde anterior) que la última sincronización entregó de verdad al sistema (`AlarmSync.lastPlan`), no un
   cálculo aparte. Sin permiso no se programa nada y la línea no sale; tampoco si no hay ningún aviso (la línea de
   encima ya dice «No hay ningún aviso previsto…» y la tarjeta de permisos, por qué).
+- **Programación fallida**: si la última sincronización falla (`AlarmSync.failed`, p. ej. el sistema rechaza un aviso),
+  la pantalla enseña arriba «Avisos sin actualizar» con **Reintentar** y no salen ni «Próximo aviso» ni «Avisos
+  programados hasta…», hasta que una pasada funcione. La renovación en segundo plano no alimenta este aviso.
 
 ## Aviso de pausa a mitad de turno
 

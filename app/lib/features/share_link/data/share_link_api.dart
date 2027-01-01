@@ -92,11 +92,9 @@ class HttpShareLinkApi implements ShareLinkApi {
   @override
   Future<void> revoke(ShareToken token) async {
     final status = await _send('DELETE', token, null);
-    // Already gone or already revoked: nothing left to delete.
-    if (status.code == 200 ||
-        status.code == 204 ||
-        status.code == 404 ||
-        status.code == 410) {
+    // Gone or already revoked. Not 404: the worker answers 204 even when it
+    // had nothing, so a 404 is a wrong address and proves nothing.
+    if (status.code == 200 || status.code == 204 || status.code == 410) {
       return;
     }
     throw _failureOf(status);

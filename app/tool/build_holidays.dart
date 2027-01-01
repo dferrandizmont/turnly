@@ -264,6 +264,18 @@ HolidayBundleBuild buildHolidayBundle({
         // Replaces whatever Mochila had for this municipality and year.
         target[code] = {for (final d in days) (d, null)};
       }
+      // Municipalities left out on purpose (code -> reason): their núcleos keep
+      // different days, so no single list is right for everyone in them.
+      final omit = (json['omit'] as Map?)?.cast<String, Object?>() ?? {};
+      for (final MapEntry(key: code, value: reason) in omit.entries) {
+        if (regionOfMunicipality(code)?.code != region) {
+          throw FormatException('$where: $code is not in $region');
+        }
+        if (reason is! String || reason.trim().isEmpty) {
+          throw FormatException('$where: $code is omitted without a reason');
+        }
+        target.remove(code);
+      }
       for (final id in sources.keys.where(used.contains)) {
         final s = (sources[id]! as Map).cast<String, Object?>();
         final on = s['retrieved'];

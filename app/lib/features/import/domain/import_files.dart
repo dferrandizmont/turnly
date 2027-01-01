@@ -84,8 +84,12 @@ String _utf16(Uint8List bytes, int offset, bool littleEndian) {
 /// Reads an `.ics` file. Runs in a background isolate for big files, so it
 /// only takes and returns plain data. Throws [ImportException] and nothing
 /// else.
-IcsDocument readIcsFile(Uint8List bytes) =>
-    _guard(() => parseIcs(decodeImportBytes(bytes)));
+IcsDocument readIcsFile(
+  Uint8List bytes, {
+  String targetZone = 'Europe/Madrid',
+}) => _guard(
+  () => parseIcs(decodeImportBytes(bytes), targetZone: targetZone),
+);
 
 /// Reads a CSV file (see [readIcsFile]).
 CsvTable readCsvFile(Uint8List bytes) =>

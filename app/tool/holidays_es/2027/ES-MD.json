@@ -177,5 +177,8 @@
 "28901":{"name":"Lozoyuela-Navas-Sieteiglesias","days":["2027-09-20","2027-12-07"],"source":"s1"},
 "28902":{"name":"Puentes Viejas","days":["2027-07-12","2027-08-17"],"source":"s1"},
 "28903":{"name":"Tres Cantos","days":["2027-03-22","2027-06-24"],"source":"s1"}
+},
+"omit":{
+"28162":"Valdeolmos-Alalpardo: BOCM-20261214-29 gives different days to Valdeolmos and to Alalpardo; the app has no núcleos, so the municipality gets none"
 }
 }

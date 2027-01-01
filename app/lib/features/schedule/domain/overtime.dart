@@ -330,8 +330,13 @@ int? lastWorkEndMinute(ResolvedDay day) {
 }
 
 /// Where [block] starts on the clock of its day, in minutes since 00:00 of
-/// [day] (past 1440 = the next day). After a shift that ends past midnight
-/// (22:00-06:00), a block that starts between that end (06:00) and the start
+/// [day] (past 1440 = the next day). A block that starts just when a shift
+/// that ends the next day does (00:00 after 16:00-00:00, 08:00 after a 24 h
+/// guard of 08:00) is right after it, on D+1; after a continuous 24 h shift
+/// so is any later one, which on D would fall inside the shift (a split shift
+/// has a gap, where extra hours stay on D). After a shift that ends
+/// past midnight (22:00-06:00), a block that starts between that end (06:00)
+/// and the start
 /// of the shift (22:00) is the morning after, and counts at D+1 (night
 /// hours, holidays) like the old overtime placed after the shift, only when
 /// it is closer to the end of the shift than to its start: `start - end of
@@ -341,10 +346,16 @@ int overtimeStartAbs(OvertimeBlock block, ResolvedDay day) {
   final shift = lastWorkShift(day);
   if (shift == null) return block.startMinute;
   final end = shift.startMinute! + shift.spanMinutes;
-  if (end <= 1440) return block.startMinute;
+  if (end < 1440) return block.startMinute;
   final shiftEnd = end - 1440;
   final shiftStart = shift.startMinute!;
   final start = block.startMinute;
+  // Also for the old overtime, however long it is.
+  if (start == shiftEnd) return start + 1440;
+  if (shiftEnd == shiftStart && !shift.hasSegment2) {
+    return start > shiftEnd ? start + 1440 : start;
+  }
+  if (end == 1440) return start;
   if (start < shiftEnd || start >= shiftStart) return start;
   final afterEnd = start - shiftEnd;
   final beforeStart = shiftStart - (start + block.durationMinutes);

@@ -2021,7 +2021,7 @@
   "importHowToBody": "LRHSoft edo Shifter: aplikazioan, Menua › Babeskopia › Kopia lokala. Gero, aukeratu hemen .Shifter fitxategi hori. Mugikorraren memorian dago: Documents › ShifterBackups.\nSupershift: esportatu zure txandak mugikorreko egutegira eta aukeratu «Mugikorreko egutegia».",
   "calExportPermissionTitle": "Egutegiaren baimena falta da",
   "calExportPermissionReadBody": "Inportatzeko, Turnly-k zure egutegietako gertaerak irakurri behar ditu. Orain bakarrik egiten du, inportatzen ari zaren bitartean, eta ez du ezer gordetzen mugikorretik kanpo.",
-  "calExportPermissionWriteBody": "Zure txandak gehitzeko, Turnly-k zure egutegietarako sarbidea behar du. Bere gertaerak bakarrik gehitzen edo aldatzen ditu, eta zuk esportatzen duzunean bakarrik. Aukeratzen duzun egutegia kontu batekin sinkronizatzen bada (Google, iCloud...), kontu horrek ere jasoko ditu txandak.",
+  "calExportPermissionWriteBody": "Zure txandak gehitzeko, Turnly-k zure egutegietarako sarbidea behar du. Bere gertaerak bakarrik gehitzen edo aldatzen ditu, eta esportatzen duzunean edo «Eguneratuta mantendu» aktibatuta duzun bitartean bakarrik. Aukeratzen duzun egutegia kontu batekin sinkronizatzen bada (Google, iCloud...), kontu horrek ere jasoko ditu txandak.",
   "calExportPermissionAgainBody": "Ez duzu baimenik eman. Baimenik gabe ezin ditugu zure egutegiak erabili, baina orain eman dezakezu. Berriro ukatzen baduzu, sistemaren ezarpenetan aktibatu beharko duzu.",
   "calExportPermissionAllow": "Eman sarbidea",
   "calExportPermissionDeniedTitle": "Egutegirako sarbidea desaktibatuta dago",
@@ -2116,7 +2116,7 @@
   "importColumnsScrollHint": "Irristatu alboetara zutabe guztiak ikusteko.",
   "importColumnsPreview": "Lehen errenkadak",
   "importMappingTitle": "Zein txanda dagokio izenburu bakoitzari?",
-  "importMappingHelp": "Gertaerak izenburuaren arabera taldekatzen ditugu. Aukeratu zure txandetako bat, sortu berri bat edo ez ikusi egin.",
+  "importMappingHelp": "Gertaerak izenburu eta ordutegiaren arabera taldekatzen ditugu. Aukeratu zure txandetako bat, sortu berri bat edo ez ikusi egin.",
   "importMappingSummary": "{days, plural, =1{Egun 1} other{{days} egun}} · {groups, plural, =1{izenburu 1} other{{groups} izenburu}}",
   "@importMappingSummary": {
     "placeholders": {
@@ -2157,6 +2157,10 @@
     }
   },
   "importGroupAllDay": "Egun osoa",
+  "importGroupOtherHours": "Izenburu bera, beste ordutegi batekin",
+  "importGroupTypeHours": "Zure «{name}» motaren ordutegia {hours} da: egun horiek ordutegi hori izango dute.",
+  "importGroupSomeDays": "Egun horietako batzuetan, zure «{name}» motak beste ordutegi bat du: motarena erabiliko da.",
+  "importGroupHoursDropped": "Zure «{name}» motak ez du ordutegirik: egun horiek ordurik gabe gordeko dira.",
   "importGroupExamples": "adib. {dates}",
   "@importGroupExamples": {
     "placeholders": {
@@ -2446,6 +2450,14 @@
     }
   },
   "calSyncLocked": "Beste egutegi bat aukeratzeko, itzali lehenago «Eguneratuta mantendu».",
+  "calSyncSource": "Eguneratuta mantentzen ari den egutegia: «{name}». Hemen aukeratzen duzunak ez du aldatzen.",
+  "@calSyncSource": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "calSyncRunning": "Egutegia eguneratzen…",
   "calSyncNoticePermission": "«Eguneratuta mantendu» itzali egin da: Turnly-k ez du jada zure egutegia erabiltzeko baimenik.",
   "calSyncNoticeCalendarGone": "«Eguneratuta mantendu» itzali egin da: mugikorreko egutegia ez dago jada edo izena aldatu du.",
@@ -3333,6 +3345,8 @@
   "alarmsNextNone": "Ez dago abisurik aurreikusita hurrengo egunetan.",
   "alarmsNextOff": "Alarmak desaktibatuta daude.",
   "alarmsScheduledUntil": "Abisuak programatuta data honetara arte: {date}",
+  "alarmsSyncFailedTitle": "Abisuak eguneratu gabe",
+  "alarmsSyncFailedBody": "Ezin izan ditugu abisu guztiak gailuan programatu. Baliteke baten bat falta izatea edo zahar batek jotzea.",
   "alarmsRenewalTitle": "Txanden abisuak",
   "alarmsRenewalBody": "Txanden abisuak data honetara arte daude programatuta: {date}. Ireki Turnly hurrengoak programatzeko.",
   "alarmsSkipDay": "Alarmarik ez egun honetan",

@@ -235,7 +235,8 @@ adjuntos** es un **ZIP** (`domain/backup_container.dart`), con la misma extensi�
 - **El almacén no recorre la carpeta en cada escritura**: mide una vez (archivos y bytes) y lleva la cuenta en cada
   escritura, borrado y barrido; tope de bytes (128 MiB) y de archivos (2 000). El barrido del arranque
   (`attachmentSweepProvider`) no borra archivos ni temporales de menos de un minuto (puede haber una escritura en curso:
-  el archivo entra antes que su fila); el barrido de después de restaurar borra todo lo que no use ninguna fila.
+  el archivo entra antes que su fila); el barrido de después de restaurar borra todo lo que no use ninguna fila. Si ese barrido falla, la restauración
+  cuenta como hecha (las tablas ya están sustituidas) y los restos los borra el barrido del siguiente arranque.
 - **Una app anterior** ve un ZIP y dice que no es un archivo de Turnly (`NotACuadranteFile`): no toca nada, pero no
   puede restaurarlo. Es el precio de llevar los archivos; por eso una copia sin adjuntos nunca es un contenedor, y quien
   necesite una app antigua puede sacar `backup.turnly` del ZIP (es un `.turnly` completo, sin los archivos).
@@ -772,7 +773,9 @@ la lista:
    app.» mientras corre `RestoreCoordinator.restoreAndReload`. Es la única vía de restauración; las pantallas nunca
    llaman a `BackupService.restore` solas.
 5. Resultado: *«Listo, tu cuadrante está restaurado»* con **Ver mi calendario** y **Volver a como estaba**
-   (abre la vista previa de la copia previa que acaba de escribir la restauración; hay que confirmar otra vez). Si falla
+   (abre la vista previa de la copia previa que acaba de escribir la restauración; hay que confirmar otra vez. Se busca
+   por su nombre, nunca «la más nueva»: con el reloj atrasado sería otra. Si ya no está, la vista previa dice que no se
+   puede leer y no la sustituye por ninguna). Si falla
    la restauración: «No se ha podido restaurar. Tus datos siguen como estaban.» (es todo o nada). Si los datos se
    reemplazaron pero las pantallas no se pudieron recargar (muy raro): «Hemos restaurado tus datos, pero la pantalla no
    se ha podido actualizar. Cierra Turnly y vuelve a abrirlo.»

@@ -88,7 +88,9 @@ void main() {
 
   group('the model', () {
     test('carries the place of the shift and the money of the day', () {
-      final model = _report();
+      final model = _report(
+        options: const ReportOptions(includeEarnings: true),
+      );
       expect(model.days.single.shifts.single.location, 'Hospital General');
       expect(model.days.single.extraAmountCents, 1250);
       expect(model.extraAmountCents, 1250);
@@ -139,7 +141,10 @@ void main() {
 
     test('writes the money of the day when it has a header', () {
       final withHeader = spanishStrings(colExtra: 'Importe');
-      final csv = reportCsvText(_report(), withHeader);
+      final csv = reportCsvText(
+        _report(options: const ReportOptions(includeEarnings: true)),
+        withHeader,
+      );
       expect(csv.split('\r\n').first, contains('Importe'));
       expect(csv, contains('12.5 EUR'));
     });

@@ -2527,7 +2527,7 @@
   "importHowToBody": "LRHSoft o Shifter: en la app, Menú › Copia de seguridad › Copia local. Después elige aquí ese archivo .Shifter: está en la memoria del móvil, en Documents › ShifterBackups.\nSupershift: exporta tus turnos al calendario del móvil y elige «Calendario del móvil».",
   "calExportPermissionTitle": "Falta el permiso del calendario",
   "calExportPermissionReadBody": "Para importar, Turnly necesita leer los eventos de tus calendarios. Solo lo hace ahora, mientras importas, y no guarda nada fuera del móvil.",
-  "calExportPermissionWriteBody": "Para añadir tus turnos, Turnly necesita acceso a tus calendarios. Solo añade o cambia sus propios eventos, y solo cuando tú exportas. Si el calendario que elijas se sincroniza con una cuenta (Google, iCloud...), esa cuenta también recibirá los turnos.",
+  "calExportPermissionWriteBody": "Para añadir tus turnos, Turnly necesita acceso a tus calendarios. Solo añade o cambia sus propios eventos, y solo cuando exportas o mientras tengas activado «Mantener al día». Si el calendario que elijas se sincroniza con una cuenta (Google, iCloud...), esa cuenta también recibirá los turnos.",
   "calExportPermissionAgainBody": "No has dado el permiso. Sin él no podemos usar tus calendarios, pero puedes permitirlo ahora. Si lo rechazas otra vez, tendrás que activarlo en los ajustes del sistema.",
   "calExportPermissionAllow": "Permitir acceso",
   "calExportPermissionDeniedTitle": "El acceso al calendario está desactivado",
@@ -2622,7 +2622,7 @@
   "importColumnsScrollHint": "Desliza hacia los lados para ver todas las columnas.",
   "importColumnsPreview": "Primeras filas",
   "importMappingTitle": "¿A qué turno corresponde cada título?",
-  "importMappingHelp": "Agrupamos los eventos por título. Elige uno de tus turnos, crea uno nuevo o ignóralos.",
+  "importMappingHelp": "Agrupamos los eventos por título y horario. Elige uno de tus turnos, crea uno nuevo o ignóralos.",
   "importMappingSummary": "{days, plural, =1{1 día} other{{days} días}} en {groups, plural, =1{1 título} other{{groups} títulos}}",
   "@importMappingSummary": {
     "placeholders": {
@@ -2663,6 +2663,34 @@
     }
   },
   "importGroupAllDay": "Todo el día",
+  "importGroupOtherHours": "Mismo título, con otro horario",
+  "importGroupTypeHours": "Tu tipo «{name}» es de {hours}: estos días tendrán ese horario.",
+  "@importGroupTypeHours": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "importGroupSomeDays": "En algunos de estos días, tu tipo «{name}» tiene otro horario: se usará el del tipo.",
+  "@importGroupSomeDays": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importGroupHoursDropped": "Tu tipo «{name}» no tiene horario: estos días se guardarán sin hora.",
+  "@importGroupHoursDropped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "importGroupExamples": "p. ej. {dates}",
   "@importGroupExamples": {
     "placeholders": {
@@ -3008,6 +3036,14 @@
     }
   },
   "calSyncLocked": "Para elegir otro calendario, apaga antes «Mantener al día».",
+  "calSyncSource": "Se mantiene al día el calendario «{name}». Lo que elijas aquí no lo cambia.",
+  "@calSyncSource": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "calSyncRunning": "Actualizando el calendario…",
   "calSyncNoticePermission": "«Mantener al día» se ha apagado: Turnly ya no tiene permiso para usar tu calendario.",
   "calSyncNoticeCalendarGone": "«Mantener al día» se ha apagado: el calendario del móvil ya no está o ha cambiado de nombre.",
@@ -3965,6 +4001,11 @@
       }
     }
   },
+  "alarmsSyncFailedTitle": "Avisos sin actualizar",
+  "@alarmsSyncFailedTitle": {
+    "description": "Ajustes › Alarmas: la última programación de avisos falló."
+  },
+  "alarmsSyncFailedBody": "No hemos podido programar todos los avisos en el dispositivo. Puede que falte alguno o que suene uno antiguo.",
   "alarmsRenewalTitle": "Avisos de turno",
   "@alarmsRenewalTitle": {
     "description": "Título de la notificación que avisa, la víspera del último aviso programado, de que hay que abrir la app para programar los siguientes."

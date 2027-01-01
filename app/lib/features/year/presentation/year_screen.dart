@@ -1,7 +1,4 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -35,7 +32,6 @@ class YearScreen extends ConsumerStatefulWidget {
 }
 
 class _YearScreenState extends ConsumerState<YearScreen> {
-  final _imageKey = GlobalKey();
   bool _sharing = false;
 
   void _openMonth(CivilDate month) {
@@ -54,17 +50,17 @@ class _YearScreenState extends ConsumerState<YearScreen> {
     final share = ref.read(yearImageSharerProvider);
     setState(() => _sharing = true);
     try {
-      final boundary =
-          _imageKey.currentContext!.findRenderObject()!
-              as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 3);
-      final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      image.dispose();
-      await share(
-        data!.buffer.asUint8List(),
-        'cuadrante-$year.png',
-        l10n.yearShareSubject(year),
+      // Drawn off screen, not captured: the screen shows the absences, the
+      // picture that leaves the phone does not.
+      final png = await renderYearImage(
+        year: year,
+        schedule: ref.read(scheduleControllerProvider).schedule,
+        holidays: ref.read(holidaysProvider),
+        today: CivilDate.fromDateTime(ref.read(minuteClockProvider)),
+        weekStart: ref.read(preferencesProvider).weekStart,
+        locale: Locale(l10n.localeName),
       );
+      await share(png, 'cuadrante-$year.png', l10n.yearShareSubject(year));
     } catch (_) {
       messenger
         ..hideCurrentSnackBar()
@@ -144,19 +140,16 @@ class _YearScreenState extends ConsumerState<YearScreen> {
                   ],
                 ),
               ),
-              // Everything inside is what "Compartir como imagen" draws.
-              RepaintBoundary(
-                key: _imageKey,
-                child: LayoutBuilder(
-                  builder: (context, box) => YearImageBody(
-                    width: box.maxWidth,
-                    year: year,
-                    schedule: schedule,
-                    holidays: holidays,
-                    today: today,
-                    weekStart: weekStart,
-                    onOpenMonth: _openMonth,
-                  ),
+              // "Compartir como imagen" draws this same body off screen.
+              LayoutBuilder(
+                builder: (context, box) => YearImageBody(
+                  width: box.maxWidth,
+                  year: year,
+                  schedule: schedule,
+                  holidays: holidays,
+                  today: today,
+                  weekStart: weekStart,
+                  onOpenMonth: _openMonth,
                 ),
               ),
               Padding(

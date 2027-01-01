@@ -35,8 +35,9 @@
     <!-- Import from / export to the phone calendar (docs/importar.md). Runtime
          permissions (one group): only requested when the user starts an import
          or an export, never at launch. READ to bring the shift history from
-         another app's calendar; WRITE to add and replace the "Cuadrante" events
-         of a one-off export. Nothing is read or written in the background. -->
+         another app's calendar and to show the phone's events; WRITE to add and
+         replace Turnly's own events (one-off export and "Keep up to date", which
+         runs while the app is open). No background task touches the calendar. -->
     <uses-permission android:name="android.permission.READ_CALENDAR"/>
     <uses-permission android:name="android.permission.WRITE_CALENDAR"/>
     <!-- Backup (docs/copia-de-seguridad.md, "Copia del sistema de Android";

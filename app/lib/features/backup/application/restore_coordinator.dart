@@ -57,12 +57,18 @@ class RestoreCoordinator {
     this.reloadOnboardingTip,
   });
 
-  /// Wires the app's providers: [service] does the restore.
-  factory RestoreCoordinator.fromRef(Ref ref, BackupService service) {
+  /// Wires the app's providers: [service] does the restore, unless [restore]
+  /// is given (a caller that keeps what the restore returns). Every caller
+  /// gets all the steps from here: none is wired by hand.
+  factory RestoreCoordinator.fromRef(
+    Ref ref,
+    BackupService service, {
+    Future<void> Function(PendingRestore pending)? restore,
+  }) {
     final schedule = ref.read(scheduleControllerProvider.notifier);
     return RestoreCoordinator(
       runExclusive: schedule.runExclusive,
-      restore: service.restore,
+      restore: restore ?? service.restore,
       reloadSchedule: schedule.reload,
       reloadHolidays: ref.read(holidayControllerProvider.notifier).reload,
       reloadCalendars: () async {
@@ -97,10 +103,13 @@ class RestoreCoordinator {
       reloadSwaps: () async => ref.invalidate(swapLedgerProvider),
       // The undo history of the tasks of a day and of the removed attachments
       // lives in memory: a restored file must not leave it pointing at tasks
-      // that no longer exist.
+      // that no longer exist. The lists of a day that is still open are read
+      // again too.
       reloadNotes: () async {
         ref.invalidate(dayTaskListProvider);
         ref.invalidate(dayAttachmentHistoryProvider);
+        ref.invalidate(dayTasksProvider);
+        ref.invalidate(dayAttachmentsProvider);
       },
       markOnboardingDone: () =>
           ref.read(onboardingRepositoryProvider).markDone(),

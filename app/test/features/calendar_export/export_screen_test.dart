@@ -256,7 +256,7 @@ void main() {
       final phone = FakeDeviceCalendar(access: CalendarAccess.notDetermined);
       await openExport(tester, phone);
       expect(byKey('calendar-permission-needed'), findsOneWidget);
-      expect(find.textContaining('solo cuando tú exportas'), findsOneWidget);
+      expect(find.textContaining('solo cuando exportas'), findsOneWidget);
       expect(phone.requests, 0);
       expect(byKey('export-calendar-new'), findsNothing);
       await tapKey(tester, 'calendar-permission-allow');

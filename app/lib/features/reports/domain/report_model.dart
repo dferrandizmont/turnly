@@ -214,8 +214,10 @@ class ReportModel {
 
   /// The extra money of the days of the period (P9, fila 26): diets,
   /// mileage, bonuses. It is already inside [earningsCents] (the estimate of
-  /// the summary adds it up), but the reports show it on its own line.
-  int get extraAmountCents => summary.extraAmountCents;
+  /// the summary adds it up), but the reports show it on its own line. Money
+  /// like the rest: `0` unless the options include it.
+  int get extraAmountCents =>
+      options.includeEarnings ? summary.extraAmountCents : 0;
 
   /// Days that carry a note (to list them under the grid).
   List<ReportDay> get notedDays => [
@@ -323,21 +325,18 @@ ReportModel buildReport({
         ],
         earlyLeaveMinutes: resolved.earlyLeaveMinutes,
         // The extra money of the day (P9): diets, mileage, a bonus.
-        extraAmountCents: schedule.entries[date]?.extraAmountCents ?? 0,
+        extraAmountCents: options.includeEarnings
+            ? schedule.entries[date]?.extraAmountCents ?? 0
+            : 0,
       ),
     );
   }
 
-  final legend = <ReportLegendEntry>[];
-  for (final entry in [
-    ...summary.workTypes,
-    ...summary.restTypes,
-    if (mode == ReportAbsenceMode.detailed) ...summary.absenceTypes,
-  ]) {
-    legend.add(
-      ReportLegendEntry(shift: ReportShift.of(entry.type), days: entry.days),
-    );
-  }
+  final legend = _legendOf(
+    schedule,
+    range,
+    detailedAbsences: mode == ReportAbsenceMode.detailed,
+  );
   if (mode == ReportAbsenceMode.generic && summary.absenceDays > 0) {
     legend.add(
       ReportLegendEntry(
@@ -363,6 +362,51 @@ ReportModel buildReport({
     hours: hours,
     shifts: shifts,
   );
+}
+
+/// The legend of [range], built from the shifts each day had, never from
+/// today's types: a type changed «only from today on» has one line per
+/// schedule, and one that was an absence on those days stays one (hidden or
+/// generic), whatever it is now. Work first, then rest, then absences (only
+/// with [detailedAbsences]), each in the order of the user's shift types.
+List<ReportLegendEntry> _legendOf(
+  Schedule schedule,
+  SummaryRange range, {
+  required bool detailedAbsences,
+}) {
+  final looks = <Object, ({ShiftType type, int days})>{};
+  for (final day in schedule.resolveRange(range.from, range.to)) {
+    final seen = <Object>{};
+    for (final type in day.shifts) {
+      if (type.category == ShiftCategory.absence && !detailedAbsences) {
+        continue;
+      }
+      final look = (
+        type.id,
+        type.category,
+        type.startMinute,
+        type.endMinute,
+        type.segment2StartMinute,
+        type.segment2EndMinute,
+      );
+      if (!seen.add(look)) continue;
+      looks[look] = (type: type, days: (looks[look]?.days ?? 0) + 1);
+    }
+  }
+  return [
+    for (final category in const [
+      ShiftCategory.work,
+      ShiftCategory.rest,
+      ShiftCategory.absence,
+    ])
+      for (final current in schedule.shiftTypes)
+        for (final look in looks.values)
+          if (look.type.id == current.id && look.type.category == category)
+            ReportLegendEntry(
+              shift: ReportShift.of(look.type),
+              days: look.days,
+            ),
+  ];
 }
 
 /// A note as one tidy text: control characters (but not line breaks) removed, tabs as spaces,

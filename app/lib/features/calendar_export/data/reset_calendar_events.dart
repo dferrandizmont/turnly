@@ -4,14 +4,19 @@ import '../domain/export_events.dart';
 
 /// The reset reads event rows rather than expanding recurring instances over
 /// years of personal calendars. Identification is exactly the export parser,
-/// including legacy markers. Android supplies id/description only; no titles,
+/// including legacy markers, and only of events this installation may own. Android supplies id/description only; no titles,
 /// accounts or dates cross the channel. The Mac channel may be absent for now.
 class ResetCalendarEvents {
   const ResetCalendarEvents({
     this.onError,
     this.channel = const MethodChannel('app.cuadrante/reset_calendar'),
     this.calendarWasUsed = true,
+    this.ownOrigins = const {},
   });
+
+  /// `ExportOrigins` of this phone's calendars (read before they are erased)
+  /// and the ones it wrote with before. Events signed by anybody else stay.
+  final Set<String> ownOrigins;
 
   final MethodChannel channel;
   final void Function(Object, StackTrace)? onError;
@@ -33,7 +38,8 @@ class ResetCalendarEvents {
         final id = candidate['id'];
         final description = candidate['description'];
         if (id is! String || description is! String) continue;
-        if (ExportTag.parse(description) == null) continue;
+        final tag = ExportTag.parse(description);
+        if (tag == null || !tag.isFrom(ownOrigins)) continue;
         try {
           await channel.invokeMethod<void>('delete', {
             'id': id,

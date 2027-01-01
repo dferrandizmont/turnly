@@ -12,13 +12,12 @@ import '../../holidays/domain/holiday.dart';
 import '../../schedule/domain/schedule_domain.dart';
 import '../../year/application/year_summary.dart';
 import '../../year/presentation/year_legend.dart';
-import '../domain/month_summary.dart';
 
 /// The picture that "Compartir el mes como imagen" sends: the title, the
 /// month in the grid of design B (the real [DayCell]s, without today's ring,
 /// notes or the days of the neighbouring months), the legend with the days of
 /// each shift and a small "Turnly" at the bottom. Nothing private goes
-/// in: no notes, no hours, no pay.
+/// in: no notes, no hours, no pay and no absences ([shareableDay]).
 ///
 /// It reads the theme and the texts from its context; the image is drawn
 /// with the light theme whatever the app is showing (see `renderMonthImage`).
@@ -67,11 +66,11 @@ class MonthShareCard extends StatelessWidget {
     final gridStart = monthGridStart(first, weekStart);
     final lead = first.differenceInDays(gridStart);
     final rows = ((lead + first.daysInMonth) / 7).ceil();
-    final days = schedule.resolveRange(first, first.lastDayOfMonth);
-    final summary = summarizeMonth(schedule, first);
-    final legend = YearSummary({
-      for (final t in summary.types) t.type.id: t.days,
-    });
+    final days = [
+      for (final d in schedule.resolveRange(first, first.lastDayOfMonth))
+        shareableDay(d),
+    ];
+    final legend = summarizeDays(schedule, days);
     final title = capitalize(
       format.monthYear(DateTime(first.year, first.month)),
     );
@@ -93,12 +92,7 @@ class MonthShareCard extends StatelessWidget {
         key: ValueKey('share-day-${day.date.toIso()}'),
         height: cellHeight,
         child: DayCell(
-          // The note is private: the picture only needs the shifts.
-          day: ResolvedDay(
-            date: day.date,
-            shifts: day.shifts,
-            source: day.source,
-          ),
+          day: day,
           holiday: holidays[day.date],
           inMonth: true,
           isToday: false,

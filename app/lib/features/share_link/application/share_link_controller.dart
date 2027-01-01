@@ -82,7 +82,10 @@ class ShareLinkState {
   /// There is a link but its calendar was archived or is gone (a restored
   /// backup): nothing is uploaded until another one is chosen.
   bool get calendarMissing =>
-      settings.hasToken && !loading && sharedCalendar == null;
+      settings.hasToken &&
+      !settings.revokePending &&
+      !loading &&
+      sharedCalendar == null;
 
   ShareLinkState copyWith({
     bool? loading,
@@ -183,7 +186,7 @@ class ShareLinkController extends Notifier<ShareLinkState> {
         );
       } else if (settings.calendarId != calendarId) {
         await _repo.saveCalendar(calendarId);
-        settings = settings.copyWith(calendarId: calendarId);
+        settings = _onCalendar(settings, calendarId);
       }
     } catch (error, stack) {
       _report(error, stack);
@@ -216,11 +219,16 @@ class ShareLinkController extends Notifier<ShareLinkState> {
       return;
     }
     if (!ref.mounted) return;
-    state = state.copyWith(
-      settings: state.settings.copyWith(calendarId: calendarId),
-    );
+    state = state.copyWith(settings: _onCalendar(state.settings, calendarId));
     await _request(manual: true, force: true);
   }
+
+  /// [settings] moved to another calendar, as `saveCalendar` stores it.
+  ShareLinkSettings _onCalendar(ShareLinkSettings settings, String calendarId) =>
+      settings.copyWith(
+        calendarId: calendarId,
+        options: ShareFeedOptions(includeRest: settings.options.includeRest),
+      );
 
   /// The two switches. Saved at once; a published link is updated.
   Future<void> setOptions(ShareFeedOptions options) async {
@@ -269,7 +277,7 @@ class ShareLinkController extends Notifier<ShareLinkState> {
       if (!ref.mounted) return;
       state = state.copyWith(
         busy: ShareLinkBusy.none,
-        settings: ShareLinkSettings(options: state.settings.options),
+        settings: const ShareLinkSettings(),
         clearUrl: true,
       );
     } on ShareLinkException catch (e) {
@@ -443,7 +451,7 @@ class ShareLinkController extends Notifier<ShareLinkState> {
     if (!ref.mounted) return;
     state = state.copyWith(
       busy: ShareLinkBusy.none,
-      settings: ShareLinkSettings(options: state.settings.options),
+      settings: const ShareLinkSettings(),
       problem: ShareLinkFailure.revoked,
       clearUrl: true,
       waiting: false,

@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cuadrante/core/icons/app_icons.dart';
 import 'package:cuadrante/core/l10n/l10n.dart';
 import 'package:cuadrante/core/theme/app_theme.dart';
+import 'package:cuadrante/features/calendar/application/schedule_controller.dart';
 import 'package:cuadrante/features/calendar/presentation/month_screen.dart';
 import 'package:cuadrante/features/reports/presentation/report_share_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -173,8 +175,11 @@ void main() {
     await _tap(tester, 'report-format-csv');
     await _tap(tester, 'report-previous');
     expect(tester.widget<Text>(_key('report-month')).data, 'Septiembre 2026');
-    // Earnings only make sense in the PDF.
-    expect(_key('report-earnings'), findsNothing);
+    // The CSV carries money too (extra amounts, overtime): it is asked here.
+    expect(
+      tester.widget<SwitchListTile>(_key('report-earnings')).value,
+      isFalse,
+    );
     await _tap(tester, 'report-create');
     final file = sent.single;
     expect(file.name, 'turnly-2026-09.csv');
@@ -191,6 +196,38 @@ void main() {
     await _tap(tester, 'report-create');
     final header = String.fromCharCodes(sent.single.bytes.skip(3).take(80));
     expect(header, contains('Nota'));
+  });
+
+  testWidgets('the money of a day leaves only after asking for it', (
+    tester,
+  ) async {
+    final sent = await _openSheet(tester);
+    ProviderScope.containerOf(tester.element(find.byType(ReportSheet)))
+        .read(scheduleControllerProvider.notifier)
+        .setDayExtraAmount(fixedToday, 1250);
+    await tester.pumpAndSettle();
+    await _tap(tester, 'report-format-csv');
+    await _tap(tester, 'report-create');
+    expect(utf8.decode(sent.single.bytes), isNot(contains('12,50')));
+    expect(utf8.decode(sent.single.bytes), isNot(contains('Importe extra')));
+
+    // Authorised in the PDF, then changed to CSV: the switch is still there
+    // to be seen.
+    unawaited(
+      showReportSheet(
+        tester.element(find.byType(MonthScreen)),
+        month: fixedToday,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _tap(tester, 'report-earnings');
+    await _tap(tester, 'report-format-csv');
+    expect(
+      tester.widget<SwitchListTile>(_key('report-earnings')).value,
+      isTrue,
+    );
+    await _tap(tester, 'report-create');
+    expect(utf8.decode(sent.last.bytes), contains('12,50'));
   });
 
   testWidgets('a range of dates is named after the dates', (tester) async {

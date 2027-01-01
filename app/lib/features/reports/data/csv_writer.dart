@@ -19,8 +19,9 @@ Uint8List writeReportCsv(ReportModel model, ReportStrings strings) =>
 ///
 /// Columns: date (ISO `2026-10-19`, which Excel and Sheets read in any
 /// regional setting), weekday, shifts (names joined by « + »), codes, start,
-/// end, hours, the extra money of the day (when the report has a header for
-/// it) and, only when the report includes notes, the note.
+/// end, hours, the extra money of the day (only when the report includes
+/// money and has a header for it) and, only when the report includes notes,
+/// the note.
 ///
 /// * **One row per day of the period**, also the empty ones (so the file has
 ///   every date and can be matched against a payslip).
@@ -42,7 +43,8 @@ String reportCsvText(ReportModel model, ReportStrings strings) {
   final d = strings.csvDelimiter;
   final withNotes = model.options.includeNotes;
   final withOvertime = model.days.any((d) => d.overtimeBlocks.isNotEmpty);
-  final withExtra = strings.colExtra != null;
+  final withExtra =
+      strings.colExtra != null && model.options.includeEarnings;
   final out = StringBuffer();
 
   void row(List<String> cells) {

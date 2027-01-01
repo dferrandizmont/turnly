@@ -220,6 +220,39 @@ void main() {
     expect(pareja.single.durationMinutes, 1440);
   });
 
+  test('the old hour after a 24 h guard is still on the next day', () async {
+    final (:schema, columns: _, before: _, overtime: _) = await seededV6();
+    schema.rawDatabase
+      ..execute(
+        'UPDATE shift_types SET start_minute = 480, end_minute = 480, '
+        'segment2_start_minute = NULL, segment2_duration_minutes = NULL, '
+        "holiday_plus_cents_per_hour = 1000 WHERE id = 'morning'",
+      )
+      ..execute(
+        'INSERT INTO day_entries (calendar_id, date, shift_type_ids, '
+        'updated_at, overtime_minutes) VALUES '
+        "('main', '2027-03-01', '[\"morning\"]', 1767254400000, 60)",
+      );
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, 7);
+    final schedule = (await ScheduleRepository(db).load('main')).schedule;
+    final day = CivilDate(2027, 3, 1);
+    expect(
+      schedule.resolve(day).overtimeBlocks.single.startMinute,
+      480,
+    );
+    final result = summarizeRange(
+      schedule,
+      day,
+      day,
+      holidays: {day.addDays(1)},
+    );
+    expect(result.workedMinutes, 25 * 60);
+    expect(result.holidayMinutes, 9 * 60);
+    expect(result.holidayPlusCents, 9000);
+  });
+
   test('with foreign keys on during the upgrade', () async {
     final (:schema, :columns, :before, :overtime) = await seededV6();
     schema.rawDatabase.execute('PRAGMA foreign_keys = ON');

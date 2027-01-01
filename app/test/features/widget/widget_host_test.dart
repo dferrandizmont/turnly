@@ -12,6 +12,8 @@ import 'package:cuadrante/features/calendar/application/visible_month.dart';
 import 'package:cuadrante/features/calendar/presentation/day_detail_sheet.dart';
 import 'package:cuadrante/features/calendars/application/calendars_controller.dart';
 import 'package:cuadrante/features/calendars/data/calendars_repository.dart';
+import 'package:cuadrante/features/calendars/domain/calendar.dart';
+import 'package:cuadrante/features/schedule/data/schedule_repository.dart';
 import 'package:cuadrante/features/schedule/domain/schedule_domain.dart';
 import 'package:cuadrante/features/settings/application/preferences_controller.dart';
 import 'package:cuadrante/features/widget/application/widget_providers.dart';
@@ -277,6 +279,167 @@ void main() {
       expect(publisher.published, hasLength(2));
       expect(before, isNot('V'));
       expect(_last(publisher).big, 'V');
+    });
+  });
+
+  group('a tap with another calendar on screen', () {
+    late String secondId;
+
+    Future<void> prepare(AppDatabase database) async {
+      secondId = await addSecondCalendar(database);
+      await CalendarsRepository(database).setActive(secondId);
+    }
+
+    Future<List<String>> shiftsOf(AppUnderTest app, String id) async => (await app
+            .real(
+              () => ScheduleRepository(app.database, now: () => harnessNow)
+                  .load(id),
+            ))
+        .schedule
+        .resolve(harnessToday)
+        .shiftIds;
+
+    Future<void> editsThePrimary(WidgetTester tester, AppUnderTest app) async {
+      expect(app.schedule.calendarId, mainCalendarId);
+      expect(find.byType(DayDetailSheet), findsOneWidget);
+      final notifier = app.container.read(scheduleControllerProvider.notifier);
+      notifier.setDayShifts(harnessToday, const ['rest']);
+      await tester.pumpAndSettle();
+      await app.real(() => notifier.pendingWrites);
+      expect(await shiftsOf(app, mainCalendarId), ['rest']);
+      expect(await shiftsOf(app, secondId), ['vacation']);
+    }
+
+    testWidgets('opens the day of the primary calendar, and edits it', (
+      tester,
+    ) async {
+      final app = await AppUnderTest.pump(
+        tester,
+        overrides: overrides(),
+        clock: () => now,
+        prepare: prepare,
+      );
+      expect(app.schedule.calendarId, secondId);
+      publisher.tapsController.add(widgetDayLink(harnessToday));
+      await tester.pumpAndSettle();
+      await editsThePrimary(tester, app);
+    });
+
+    testWidgets('also when the tap started the app', (tester) async {
+      publisher.launchUri = widgetDayLink(harnessToday);
+      final app = await AppUnderTest.pump(
+        tester,
+        overrides: overrides(),
+        clock: () => now,
+        prepare: prepare,
+      );
+      await tester.pumpAndSettle();
+      await editsThePrimary(tester, app);
+    });
+
+    testWidgets('a month link shows the primary calendar too', (tester) async {
+      final app = await AppUnderTest.pump(
+        tester,
+        overrides: overrides(),
+        clock: () => now,
+        prepare: prepare,
+      );
+      publisher.tapsController.add(
+        widgetMonthLink(const CivilDate(2026, 12, 1)),
+      );
+      await tester.pumpAndSettle();
+      expect(app.schedule.calendarId, mainCalendarId);
+      expect(find.byType(DayDetailSheet), findsNothing);
+    });
+  });
+
+  testWidgets('what is still being typed stays on its calendar (wide screen, '
+      '«Salí antes» not written yet)', (tester) async {
+    late String secondId;
+    final app = await AppUnderTest.pump(
+      tester,
+      size: const Size(1280, 1000),
+      overrides: overrides(),
+      clock: () => now,
+      prepare: (database) async {
+        secondId = await addSecondCalendar(database);
+        await CalendarsRepository(database).setActive(secondId);
+      },
+    );
+    Future<int?> earlyLeave(String id) async => (await app.real(
+      () => ScheduleRepository(app.database, now: () => harnessNow).load(id),
+    )).schedule.entries[harnessToday]?.earlyLeaveMinutes;
+    final before = await earlyLeave(mainCalendarId);
+
+    await tester.tap(dayCell(harnessToday));
+    await tester.pumpAndSettle();
+    for (final key in ['day-more', 'day-early-more']) {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    // Inside the 600 ms the field waits before writing.
+    publisher.tapsController.add(
+      widgetDayLink(harnessToday, calendarId: mainCalendarId),
+    );
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
+    await app.real(
+      () => app.container
+          .read(scheduleControllerProvider.notifier)
+          .pendingWrites,
+    );
+
+    expect(app.schedule.calendarId, mainCalendarId);
+    expect(await earlyLeave(secondId), 15);
+    expect(await earlyLeave(mainCalendarId), before);
+  });
+
+  group('the calendar named by the link', () {
+    late String secondId;
+
+    Future<AppUnderTest> open(WidgetTester tester) => AppUnderTest.pump(
+      tester,
+      overrides: overrides(),
+      clock: () => now,
+      prepare: (database) async {
+        secondId = await addSecondCalendar(database);
+      },
+    );
+
+    testWidgets('the published snapshot names its calendar', (tester) async {
+      await open(tester);
+      expect(
+        (jsonDecode(publisher.published.last) as Map)['calendarId'],
+        mainCalendarId,
+      );
+    });
+
+    testWidgets('a widget drawn before the primary changed opens what it '
+        'shows', (tester) async {
+      final app = await open(tester);
+      await tester.pump();
+      await app.container
+          .read(calendarsControllerProvider.notifier)
+          .setPrimary(secondId);
+      await tester.pump(const Duration(seconds: 3));
+      publisher.tapsController.add(
+        widgetDayLink(harnessToday, calendarId: mainCalendarId),
+      );
+      await tester.pumpAndSettle();
+      expect(app.schedule.calendarId, mainCalendarId);
+      expect(find.byType(DayDetailSheet), findsOneWidget);
+    });
+
+    testWidgets('a calendar that is gone opens no day', (tester) async {
+      final app = await open(tester);
+      publisher.tapsController.add(
+        widgetDayLink(harnessToday, calendarId: 'cal-gone'),
+      );
+      await tester.pumpAndSettle();
+      expect(app.schedule.calendarId, mainCalendarId);
+      expect(find.byType(DayDetailSheet), findsNothing);
     });
   });
 

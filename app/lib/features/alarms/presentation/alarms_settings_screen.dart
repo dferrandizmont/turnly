@@ -146,6 +146,10 @@ class _AlarmsSettingsScreenState extends ConsumerState<AlarmsSettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (ref.watch(alarmsSyncFailedProvider)) ...[
+                      const _SyncFailedCard(),
+                      const SizedBox(height: Sp.section),
+                    ],
                     SettingsSection(
                       children: [
                         SettingsSwitchRow(
@@ -279,6 +283,8 @@ class _PermissionCard extends ConsumerWidget {
         },
       );
     }
+    // Permissions alone are not «all set» when the scheduling failed.
+    if (ref.watch(alarmsSyncFailedProvider)) return const SizedBox.shrink();
     return AppCallout(
       key: const ValueKey('alarms-permission-ok'),
       icon: AppIcons.check,
@@ -288,6 +294,32 @@ class _PermissionCard extends ConsumerWidget {
       message: defaultTargetPlatform == TargetPlatform.iOS
           ? l10n.alarmsPermOkBodyIos
           : l10n.alarmsPermOkBody,
+    );
+  }
+}
+
+/// The last scheduling did not work: what the system holds may not be what
+/// the calendar says. It stays until a run works.
+class _SyncFailedCard extends ConsumerWidget {
+  const _SyncFailedCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    return AppCallout(
+      key: const ValueKey('alarms-sync-failed'),
+      icon: AppIcons.error,
+      tone: TonePair(colors.dangerContainer, colors.danger),
+      title: l10n.alarmsSyncFailedTitle,
+      message: l10n.alarmsSyncFailedBody,
+      primaryKey: const ValueKey('alarms-sync-retry'),
+      primaryLabel: l10n.retry,
+      onPrimary: () {
+        // The permission may be what changed since the run that failed.
+        ref.invalidate(alarmPermissionsProvider);
+        ref.read(alarmSyncProvider).resync();
+      },
     );
   }
 }
@@ -305,6 +337,11 @@ class _NextAlarmLine extends ConsumerWidget {
     final String text;
     if (!enabled) {
       text = l10n.alarmsNextOff;
+    } else if (ref.watch(alarmsSyncFailedProvider) ||
+        ref.watch(alarmPermissionsProvider).value?.notificationsGranted ==
+            false) {
+      // Nothing is sure to be on the device, and the card above says why.
+      return const SizedBox.shrink();
     } else {
       final next = ref.watch(nextAlarmProvider);
       if (next.isLoading && !next.hasValue) return const SizedBox.shrink();

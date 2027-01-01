@@ -80,7 +80,8 @@ class CalendarExporter {
 
   /// What exporting would do, without doing it (used for the counts shown
   /// before the button). [deviceCalendarId] `null` = a calendar that does not
-  /// exist yet: everything is new.
+  /// exist yet: everything is new. [origin] and [earlierOrigins]: see
+  /// [export].
   Future<ExportPlan> preview({
     required Schedule schedule,
     required String appCalendarId,
@@ -89,6 +90,8 @@ class CalendarExporter {
     required CivilDate to,
     required bool includeRest,
     bool includeAbsences = false,
+    String? origin,
+    Set<String> earlierOrigins = const {},
   }) async {
     final desired = buildExportEvents(
       schedule,
@@ -97,6 +100,7 @@ class CalendarExporter {
       to: to,
       includeRest: includeRest,
       includeAbsences: includeAbsences,
+      origin: origin,
     );
     final existing = deviceCalendarId == null
         ? const <DeviceEvent>[]
@@ -108,6 +112,7 @@ class CalendarExporter {
       calendarId: appCalendarId,
       from: from,
       to: to,
+      ownOrigins: {?origin, ...earlierOrigins},
     );
   }
 
@@ -134,7 +139,10 @@ class CalendarExporter {
   /// replacing the events a previous export left there for that range.
   /// Throws [CalendarApiException] when the permission is missing or the
   /// calendar cannot be read; failures on single events are counted in
-  /// [ExportResult.failed] and the rest goes on.
+  /// [ExportResult.failed] and the rest goes on. [proceed] is asked before
+  /// each write: once it says no, nothing else is written or removed.
+  /// [origin] signs the events; the ones signed by somebody else are left
+  /// alone ([earlierOrigins] are also ours, see `ExportOrigins`).
   Future<ExportResult> export({
     required Schedule schedule,
     required String appCalendarId,
@@ -144,6 +152,9 @@ class CalendarExporter {
     required bool includeRest,
     bool includeAbsences = false,
     void Function(int done, int total)? onProgress,
+    Future<bool> Function()? proceed,
+    String? origin,
+    Set<String> earlierOrigins = const {},
   }) async {
     if (await _api.access() != CalendarAccess.granted) {
       throw const CalendarApiException(CalendarApiError.permissionDenied);
@@ -168,6 +179,7 @@ class CalendarExporter {
       to: to,
       includeRest: includeRest,
       includeAbsences: includeAbsences,
+      origin: origin,
     );
     final existing = calendarCreated
         ? const <DeviceEvent>[]
@@ -179,6 +191,7 @@ class CalendarExporter {
       calendarId: appCalendarId,
       from: from,
       to: to,
+      ownOrigins: {?origin, ...earlierOrigins},
     );
 
     final total = plan.toDelete.length + plan.toCreate.length;
@@ -193,7 +206,11 @@ class CalendarExporter {
     // Tags whose old copy could not be deleted: their replacement is not
     // written (it would sit beside the old one). The next export retries both.
     final stuck = <String>{};
+    var stopped = false;
+    Future<bool> goOn() async =>
+        !stopped && !(stopped = proceed != null && !await proceed());
     for (final event in plan.toDelete) {
+      if (!await goOn()) break;
       try {
         await _api.deleteEvent(event.instanceId);
         removed++;
@@ -206,6 +223,7 @@ class CalendarExporter {
       onProgress?.call(++done, total);
     }
     for (final event in plan.toCreate) {
+      if (!await goOn()) break;
       if (stuck.contains(event.tag)) {
         failed++;
         onProgress?.call(++done, total);

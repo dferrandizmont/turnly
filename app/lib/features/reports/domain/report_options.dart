@@ -29,8 +29,9 @@ class ReportOptions {
 
   final ReportAbsenceMode absences;
 
-  /// The estimated pay in the totals of the PDF (needs hourly rates or
-  /// pluses on the shift types).
+  /// Money, in the PDF and the CSV: the estimated pay of the totals (needs
+  /// hourly rates or pluses on the shift types), what the overtime earns and
+  /// the extra amounts of the days. Without it no amount leaves the phone.
   final bool includeEarnings;
 
   /// First day of the weeks of the PDF grid: 1 (Monday) or 7 (Sunday), like

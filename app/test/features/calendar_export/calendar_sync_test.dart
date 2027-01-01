@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cuadrante/features/alarms/data/alarm_scheduler.dart'
     show AsyncMutex;
 import 'package:cuadrante/features/calendar_export/application/calendar_sync.dart';
@@ -33,6 +35,52 @@ Schedule scheduleOf(
   },
 );
 
+/// A phone calendar that answers when the test lets it.
+class SlowPhone extends FakeDeviceCalendar {
+  Completer<void>? hold;
+  Completer<void>? holdCalendars;
+
+  /// Holds the creation of events once [writesBeforeHold] are written.
+  Completer<void>? holdCreate;
+  int writesBeforeHold = 0;
+
+  @override
+  Future<String> createEvent({
+    required String calendarId,
+    required String title,
+    required DateTime start,
+    required DateTime end,
+    required bool allDay,
+    String? description,
+  }) async {
+    if (createdEvents >= writesBeforeHold) await holdCreate?.future;
+    return super.createEvent(
+      calendarId: calendarId,
+      title: title,
+      start: start,
+      end: end,
+      allDay: allDay,
+      description: description,
+    );
+  }
+
+  @override
+  Future<List<DeviceCalendarInfo>> calendars() async {
+    await holdCalendars?.future;
+    return super.calendars();
+  }
+
+  @override
+  Future<List<DeviceEvent>> events(
+    DateTime start,
+    DateTime end, {
+    List<String>? calendarIds,
+  }) async {
+    await hold?.future;
+    return super.events(start, end, calendarIds: calendarIds);
+  }
+}
+
 /// The service wired to a fake phone and an in-memory settings row.
 class Rig {
   Rig({
@@ -45,11 +93,16 @@ class Rig {
     sync = CalendarSync(
       api: phone,
       load: () async => stored,
-      save: (s) async {
-        saves++;
-        stored = s;
+      update: (change) async {
+        final next = change(stored);
+        if (next != stored) {
+          saves++;
+          stored = next;
+        }
+        return next;
       },
       readSchedule: (id) async => id == missingCalendar ? null : this.schedule,
+      readOrigin: (_) async => origin,
       now: () => _now,
       lock: AsyncMutex(),
       debounce: debounce,
@@ -64,6 +117,7 @@ class Rig {
   CalendarSyncSettings stored;
   late final CalendarSync sync;
   String? missingCalendar;
+  String origin = 'this-phone';
   int saves = 0;
   int changes = 0;
   final List<Object> errors = [];
@@ -92,6 +146,118 @@ List<String> tagsIn(FakeDeviceCalendar phone, String calendarId) => [
 ]..sort();
 
 void main() {
+  group('choices changed while a pass runs', () {
+    final sick = scheduleOf(
+      {
+        _today: ['sick'],
+        _today.addDays(1): ['sick'],
+      },
+      extra: [_sick],
+    );
+
+    for (final change in <String, CalendarSyncSettings Function(
+      CalendarSyncSettings,
+    )>{
+      'absences off': (s) => s.copyWith(includeAbsences: false),
+      'switched off': (s) => s.copyWith(enabled: false),
+    }.entries) {
+      test('${change.key}: nothing else is written or overwritten', () async {
+        final phone = SlowPhone();
+        final id = phone.addCalendar('Turnly');
+        final rig = Rig(
+          phone: phone,
+          settings: onFor(id, includeAbsences: true),
+          schedule: sick,
+        );
+        phone.hold = Completer<void>();
+        final pass = rig.sync.sync();
+        await pumpEventQueue();
+        final chosen = change.value(rig.stored);
+        rig.stored = chosen;
+        phone.hold!.complete();
+        await pass;
+
+        expect(phone.createdEvents, 0);
+        expect(rig.stored.enabled, chosen.enabled);
+        expect(rig.stored.includeAbsences, chosen.includeAbsences);
+        expect(rig.notices, isEmpty);
+      });
+    }
+
+    test('after restoring another copy the events are still replaced', () async {
+      final phone = FakeDeviceCalendar();
+      final id = phone.addCalendar('Turnly');
+      final rig = Rig(
+        phone: phone,
+        settings: onFor(id),
+        schedule: scheduleOf({
+          _today: ['morning'],
+        }),
+      );
+      await rig.sync.sync();
+      // The restored calendar was created elsewhere: another origin.
+      rig.origin = 'restored-copy';
+      rig.schedule = scheduleOf({
+        _today: ['night'],
+      });
+      await rig.sync.sync();
+      expect(phone.eventsOf(id).map((e) => e.title), ['Noche · N']);
+    });
+
+    test('absences off after the first was written: none is left', () async {
+      final phone = SlowPhone()..writesBeforeHold = 1;
+      final id = phone.addCalendar('Turnly');
+      final rig = Rig(
+        phone: phone,
+        settings: onFor(id, includeAbsences: true),
+        schedule: sick,
+      );
+      phone.holdCreate = Completer<void>();
+      final pass = rig.sync.sync();
+      await pumpEventQueue();
+      expect(phone.eventsOf(id), hasLength(1));
+      rig.stored = rig.stored.copyWith(includeAbsences: false);
+      phone.holdCreate!.complete();
+      await pass;
+      expect(phone.eventsOf(id), isEmpty);
+    });
+
+    test('the signature is stored before the first write', () async {
+      final phone = SlowPhone();
+      final id = phone.addCalendar('Turnly');
+      final rig = Rig(phone: phone, settings: onFor(id), schedule: sick);
+      rig.stored = onFor(id, includeAbsences: true);
+      phone.holdCreate = Completer<void>();
+      final pass = rig.sync.sync();
+      await pumpEventQueue();
+      expect(phone.createdEvents, 0);
+      expect(rig.stored.origins, {'this-phone'});
+      phone.holdCreate!.complete();
+      await pass;
+    });
+
+    test('a stale pass does not switch off the new choices', () async {
+      final phone = SlowPhone();
+      final id = phone.addCalendar('Turnly');
+      final other = phone.addCalendar('Otro');
+      final rig = Rig(phone: phone, settings: onFor(id), schedule: sick);
+      rig.missingCalendar = 'gone';
+      rig.stored = onFor(id, appCalendarId: 'gone');
+      phone.holdCalendars = Completer<void>();
+      final pass = rig.sync.sync();
+      await pumpEventQueue();
+      rig.stored = onFor(other, name: 'Otro');
+      phone.holdCalendars!.complete();
+      await pass;
+
+      expect(rig.stored.enabled, isTrue);
+      expect(rig.stored.deviceCalendarId, other);
+      expect(rig.stored.notice, isNull);
+      expect(rig.notices, isEmpty);
+      expect(rig.stored.lastSyncAt, _now, reason: 'the new choices ran');
+    });
+  });
+
   group('a pass', () {
     test('is a no-op while «Mantener al día» is off', () async {
       final phone = FakeDeviceCalendar();
@@ -591,16 +757,18 @@ void main() {
       final syncA = CalendarSync(
         api: phone,
         load: () async => a.stored,
-        save: (s) async => a.stored = s,
+        update: (change) async => a.stored = change(a.stored),
         readSchedule: (_) async => a.schedule,
+        readOrigin: (_) async => a.origin,
         now: () => _now,
         lock: lock,
       );
       final syncB = CalendarSync(
         api: phone,
         load: () async => b.stored,
-        save: (s) async => b.stored = s,
+        update: (change) async => b.stored = change(b.stored),
         readSchedule: (_) async => b.schedule,
+        readOrigin: (_) async => b.origin,
         now: () => _now,
         lock: lock,
       );

@@ -12,12 +12,17 @@ import '../../calendars/application/calendars_providers.dart';
 import '../../schedule/application/schedule_providers.dart';
 import '../../schedule/domain/schedule_domain.dart';
 import '../data/calendar_sync_repository.dart';
+import '../data/export_origin.dart';
 import '../domain/calendar_sync_settings.dart';
 import 'calendar_sync.dart';
 import 'device_calendar_providers.dart';
 
 final calendarSyncRepositoryProvider = Provider<CalendarSyncRepository>(
   (ref) => CalendarSyncRepository(ref.watch(appDatabaseProvider)),
+);
+
+final exportOriginsProvider = Provider<ExportOrigins>(
+  (ref) => ExportOrigins(ref.watch(appDatabaseProvider)),
 );
 
 /// One writer at a time to the phone's calendar: the manual export and the
@@ -43,8 +48,9 @@ final calendarSyncProvider = Provider<CalendarSync>((ref) {
   final sync = CalendarSync(
     api: ref.watch(deviceCalendarApiProvider),
     load: repository.load,
-    save: repository.save,
+    update: repository.update,
     readSchedule: (id) => readScheduleOf(ref, id),
+    readOrigin: ref.watch(exportOriginsProvider).of,
     now: ref.watch(clockProvider),
     lock: ref.watch(calendarWriteLockProvider),
     onChanged: () => ref.invalidate(calendarSyncSettingsProvider),
@@ -71,7 +77,7 @@ final calendarSyncProvider = Provider<CalendarSync>((ref) {
 /// itself off by itself).
 class CalendarSyncSettingsController
     extends AsyncNotifier<CalendarSyncSettings> {
-  // Edits are read-modify-write: one at a time.
+  // One at a time, so [state] follows the order of the edits.
   final AsyncMutex _edits = AsyncMutex();
 
   CalendarSyncRepository get _repository =>
@@ -81,13 +87,20 @@ class CalendarSyncSettingsController
   Future<CalendarSyncSettings> build() =>
       ref.watch(calendarSyncRepositoryProvider).load();
 
-  Future<void> _edit(
+  Future<CalendarSyncSettings> _edit(
     CalendarSyncSettings Function(CalendarSyncSettings current) change,
   ) => _edits.run(() async {
-    final next = change(await _repository.load());
-    await _repository.save(next);
+    final next = await _repository.update(change);
     if (ref.mounted) state = AsyncData(next);
+    return next;
   });
+
+  /// Keeps [origin] among those this phone has written events with. Called
+  /// **before** writing, so «Borrar todo» finds them whatever happens to
+  /// their calendar. Returns all of them.
+  Future<Set<String>> recordOrigin(String origin) async =>
+      (await _edit((s) => s.copyWith(origins: {...s.origins, origin})))
+          .origins;
 
   /// Turns «Mantener al día» on for [appCalendarId] -> [deviceCalendarId].
   Future<void> enable({
@@ -97,7 +110,8 @@ class CalendarSyncSettingsController
     required bool includeRest,
     required bool includeAbsences,
   }) => _edit(
-    (_) => CalendarSyncSettings(
+    (current) => CalendarSyncSettings(
+      origins: current.origins,
       enabled: true,
       deviceCalendarId: deviceCalendarId,
       deviceCalendarName: deviceCalendarName,

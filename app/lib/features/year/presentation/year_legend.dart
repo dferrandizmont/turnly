@@ -98,7 +98,9 @@ class YearLegend extends StatelessWidget {
           for (final entry in summary.counts.entries)
             Builder(
               builder: (context) {
-                final shift = schedule.shiftTypeById(entry.key)!;
+                final shift =
+                    summary.types[entry.key] ??
+                    schedule.shiftTypeById(entry.key)!;
                 final swatch = shift.swatch(colors.brightness);
                 return row(
                   key: ValueKey('year-legend-${shift.id}'),

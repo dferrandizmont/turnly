@@ -1,6 +1,6 @@
 # Turnly privacy policy
 
-Last updated: 1 December 2026 · version 2026-12-01
+Last updated: 1 January 2027 · version 2027-01-01
 
 Courtesy translation. The Spanish version ([politica-privacidad.md](politica-privacidad.md)) is the one that
 applies.
@@ -68,17 +68,28 @@ You manage those backups with your Google or Apple account and can turn them off
 sends nothing on its own and keeps no backup of its own in iCloud.
 
 ### Phone calendar
-Only if you ask, and only at that moment:
+Only if you ask. Import and export happen at the moment you ask; "Keep up to date" and "Phone events" keep using the
+calendar while they are on, and you can turn them off at any time:
 
 - **Import** reads the events of the calendar you choose (or of an `.ics` or CSV file, or a backup from another
-  shift app) to suggest shifts. They are read and grouped on your phone, and only what you accept is saved.
-- **Export** writes your shifts (name, code and hours; never notes or amounts) to the phone calendar you choose.
-  **If that calendar syncs with an account** (Google, iCloud, Exchange...), your shifts will also appear in that
-  account: the system uploads them, outside the app's control. The screen warns you. Absences and days off are not
-  exported unless you turn on their switches.
+  shift app) to suggest shifts or public holidays. They are read and grouped on your phone, and only what you accept
+  is saved.
+- **Export** writes your shifts (name, code and hours, plus a technical line Turnly uses to recognise its own events;
+  never notes or amounts) to the phone calendar you choose or to a new one called "Turnly". **If that calendar syncs
+  with an account** (Google, iCloud, Exchange...), your shifts will also appear in that account: the system uploads
+  them, outside the app's control. The screen warns you. Absences and days off are not exported unless you turn on
+  their switches for that calendar.
+- **Keep up to date** repeats that export on its own every time your shifts change and when you open the app or come
+  back to it, with the options you have chosen, in the phone calendar you chose: from a week ago to the next three
+  months. It only changes or deletes the events Turnly created. If you turn it off, it stops and the events already
+  there stay.
+- **Phone events** reads the events of the calendars you choose, each time you open the month, the day or the agenda,
+  to show them next to your shifts. It only reads them on your phone, does not store them and does not change them.
+  It stops when no calendar is chosen.
 
-The calendar permission is requested when you start importing or exporting, never at launch, and the app does not
-read or write the calendar in the background.
+The calendar permission is requested when you start using one of these features, never at launch. The app schedules
+no background tasks for the calendar: it only reads or writes it while the app is open, and never touches it while
+the app is closed.
 
 ### Permissions
 Besides the calendar, the app asks for **notifications** and **alarms and reminders** permission when you enable

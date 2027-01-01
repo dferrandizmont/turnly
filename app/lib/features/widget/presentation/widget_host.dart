@@ -3,18 +3,21 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/diagnostics/crash_reporting.dart';
 import '../../../core/format/app_date_format.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers.dart';
 import '../../../core/router.dart';
 import '../../backup/application/backup_providers.dart'
     show restoreInProgressProvider;
+import '../../calendar/application/open_day.dart';
 import '../../calendar/application/schedule_controller.dart';
 import '../../calendar/application/visible_month.dart';
 import '../../calendar/presentation/day_detail_sheet.dart';
 import '../../alarms/application/alarm_providers.dart' show alarmSystemProvider;
 import '../../alarms/data/alarm_system.dart' show ClockChange;
 import '../../calendars/application/calendars_controller.dart';
+import '../../calendars/application/calendars_providers.dart';
 import '../../holidays/application/holidays_provider.dart';
 import '../../schedule/domain/schedule_domain.dart';
 import '../../settings/application/preferences_controller.dart';
@@ -37,7 +40,8 @@ import '../domain/widget_sync_planner.dart';
 /// With the app closed it does nothing: the Android widgets pick the right
 /// day from the snapshot by themselves (`WidgetDayLogic.kt`).
 ///
-/// It also opens the day a widget tap names.
+/// It also opens the day a widget tap names, on the primary calendar (the one
+/// the widgets show).
 class WidgetHost extends ConsumerStatefulWidget {
   const WidgetHost({required this.child, super.key});
 
@@ -56,6 +60,9 @@ class _WidgetHostState extends ConsumerState<WidgetHost> {
   bool _started = false;
   String? _locale;
   bool? _hour12;
+
+  /// Counts the taps that open something: only the latest one goes on.
+  int _tap = 0;
 
   // What the minute watch compares the clock with.
   late CivilDate _seenDay;
@@ -223,15 +230,60 @@ class _WidgetHostState extends ConsumerState<WidgetHost> {
     // day replaces it, they never stack.
     rootNavigatorKey.currentState?.popUntil((route) => route is PageRoute);
     router.go(AppRoutes.home);
+    if (target.day == null && target.month == null) return;
+    unawaited(_openOnItsCalendar(target, ++_tap));
+  }
+
+  /// A widget shows one calendar (the primary one when it was drawn), so the
+  /// day or month of a tap is that one's, whichever calendar was left on
+  /// screen: switch to it first, so nothing is shown or edited on another one.
+  Future<void> _openOnItsCalendar(WidgetTarget target, int tap) async {
+    try {
+      final calendars = ref.read(calendarsRepositoryProvider);
+      // A link without a calendar comes from a widget drawn by an earlier
+      // version: the primary one.
+      var id = target.calendarId;
+      if (id == null) {
+        id = await calendars.primaryId();
+      } else {
+        final named = await calendars.get(id);
+        // Deleted since the widget was drawn: better no day than another's.
+        if (named == null || named.archived) return;
+      }
+      if (!mounted || tap != _tap) return;
+      if (ref.read(scheduleControllerProvider).calendarId != id) {
+        // What is being typed or adjusted in an open day belongs to the
+        // calendar being left: losing the focus saves a field, and closing
+        // the day of the side pane saves what still waits for its timer.
+        FocusManager.instance.primaryFocus?.unfocus();
+        ref.read(openDayProvider.notifier).close();
+        await WidgetsBinding.instance.endOfFrame;
+        if (!mounted || tap != _tap) return;
+        await ref.read(scheduleControllerProvider.notifier).switchCalendar(id);
+        if (!mounted || tap != _tap) return;
+        // Somebody else chose a calendar meanwhile.
+        if (ref.read(scheduleControllerProvider).calendarId != id) return;
+      }
+    } catch (error, stack) {
+      // Better no day than the day of another calendar.
+      if (mounted) {
+        unawaited(
+          ref
+              .read(crashReporterProvider)
+              .record(redactError(error), stack, fatal: false)
+              .catchError((Object _) {}),
+        );
+      }
+      return;
+    }
     final month = target.month;
     if (month != null) {
       ref.read(visibleMonthProvider.notifier).goTo(month);
       return;
     }
-    final day = target.day;
-    if (day == null) return;
+    final day = target.day!;
     ref.read(visibleMonthProvider.notifier).goTo(day);
-    unawaited(_showDayAfterNavigation(day));
+    await _showDayAfterNavigation(day);
   }
 
   /// `go` rebuilds the stack on the next frame(s): a sheet pushed before that

@@ -310,6 +310,29 @@ void main() {
     );
   });
 
+  test('a failed write leaves no new type and no day behind', () async {
+    container.dispose();
+    container = ProviderContainer(
+      overrides: [
+        ...storage.overrides,
+        scheduleRepositoryProvider.overrideWithValue(
+          _FailDays(storage.database),
+        ),
+        clockProvider.overrideWithValue(() => _now),
+      ],
+    );
+    final before = await dumpTables(storage.database);
+    final step = controller().applyPlanned(
+      (current) => planFor(current, events, mappings),
+    )!;
+    expect(await controller().stepSaved(step), isFalse);
+    // The types were saved first in the same transaction: gone with it.
+    final after = await dumpTables(storage.database);
+    expect(after['shift_types'], before['shift_types']);
+    expect(after['day_entries'], before['day_entries']);
+    expect(state().saveErrors, 1);
+  });
+
   group('in a background isolate', () {
     final ics = Uint8List.fromList(
       '''BEGIN:VCALENDAR\r
@@ -419,4 +442,12 @@ END:VCALENDAR\r
     expect(parseHexColor('rojo'), isNull);
     expect(parseHexColor('#12'), isNull);
   });
+}
+
+class _FailDays extends ScheduleRepository {
+  _FailDays(super.db);
+
+  @override
+  Future<void> apply(String calendarId, ScheduleChange change) async =>
+      throw StateError('disk full');
 }

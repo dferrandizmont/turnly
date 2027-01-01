@@ -19,6 +19,17 @@ import '../../support/app_harness.dart';
 
 Finder _key(String key) => find.byKey(ValueKey(key));
 
+/// A scheduler whose plugin can stop accepting alarms.
+class _FailingScheduler extends FakeAlarmScheduler {
+  bool fail = false;
+
+  @override
+  Future<void> replaceAll(List<PlannedAlarm> alarms) async {
+    if (fail) throw StateError('plugin');
+    return super.replaceAll(alarms);
+  }
+}
+
 void main() {
   setUpAll(initializeLocale);
 
@@ -410,6 +421,51 @@ void main() {
     expect(scheduler.scheduled.first.title, 'Turno de Noche a las 22:00');
   });
 
+  testWidgets('a scheduling failure is told instead of promising the alarm, '
+      'and «Reintentar» recovers', (tester) async {
+    final failing = _FailingScheduler();
+    scheduler = failing;
+    await openAlarms(tester);
+    await enableNight(tester);
+    expect(_key('alarms-next'), findsOneWidget);
+    expect(_key('alarms-scheduled-until'), findsOneWidget);
+    expect(_key('alarms-sync-failed'), findsNothing);
+
+    // The next change cannot be handed to the system.
+    failing.fail = true;
+    await tapAndSettle(tester, 'alarms-type-switch-morning');
+
+    expect(_key('alarms-sync-failed'), findsOneWidget);
+    expect(_key('alarms-next'), findsNothing);
+    expect(_key('alarms-scheduled-until'), findsNothing);
+    // Not next to a green «Todo listo».
+    expect(_key('alarms-permission-ok'), findsNothing);
+    // Nor does losing the permission bring the promise back.
+    failing
+      ..fail = false
+      ..permission = AlarmPermission.denied;
+    await tapAndSettle(tester, 'alarms-sync-retry');
+    expect(_key('alarms-next'), findsNothing);
+    failing
+      ..fail = true
+      ..permission = AlarmPermission.granted;
+    await tapAndSettle(tester, 'alarms-type-switch-afternoon');
+    expect(_key('alarms-sync-failed'), findsOneWidget);
+
+    failing.fail = false;
+    await tapAndSettle(tester, 'alarms-sync-retry');
+
+    expect(_key('alarms-sync-failed'), findsNothing);
+    expect(footer(tester), startsWith('Próximo aviso'));
+    expect(_key('alarms-scheduled-until'), findsOneWidget);
+    expect(_key('alarms-permission-ok'), findsOneWidget);
+    // What the system holds now is the plan with the three shifts on.
+    expect(
+      {for (final a in scheduler.scheduled) a.shiftTypeId}..remove(''),
+      {'night', 'morning', 'afternoon'},
+    );
+  });
+
   group('permissions', () {
     testWidgets('all granted: a green "Todo listo" card', (tester) async {
       await openAlarms(tester);
@@ -532,6 +588,21 @@ void main() {
       expect(scheduler.requestCalls, 1);
     });
 
+    testWidgets('allowing the notifications schedules at once, and only then '
+        'the next alarm is announced', (tester) async {
+      scheduler
+        ..permission = AlarmPermission.denied
+        ..permissionAfterRequest = AlarmPermission.denied;
+      await openAlarms(tester);
+      await enableNight(tester);
+      expect(_key('alarms-next'), findsNothing);
+
+      scheduler.permissionAfterRequest = AlarmPermission.granted;
+      await tapAndSettle(tester, 'alarms-permission-allow');
+      expect(scheduler.scheduled, isNotEmpty);
+      expect(footer(tester), 'Próximo aviso: lun 19 de octubre, 20:30 · Noche');
+    });
+
     testWidgets('without permission nothing is scheduled', (tester) async {
       scheduler
         ..permission = AlarmPermission.denied
@@ -539,8 +610,8 @@ void main() {
       await openAlarms(tester);
       await enableNight(tester);
       expect(scheduler.scheduled, isEmpty);
-      // The footer still tells what the plan would ring.
-      expect(footer(tester), startsWith('Próximo aviso:'));
+      // Nothing was handed to the system: nothing is announced.
+      expect(_key('alarms-next'), findsNothing);
     });
   });
 

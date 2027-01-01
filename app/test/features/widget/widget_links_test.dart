@@ -7,6 +7,32 @@ const _today = CivilDate(2026, 10, 20);
 WidgetTarget? _target(Uri? uri) => widgetLinkTarget(uri, today: _today);
 
 void main() {
+  test('a link can name the calendar the widget shows', () {
+    const day = CivilDate(2026, 11, 4);
+    expect(
+      widgetDayLink(day, calendarId: 'main').toString(),
+      'cuadrante://widget/day/2026-11-04?calendar=main',
+    );
+    // As the native sides write it, after `?homeWidget`.
+    final target = _target(
+      Uri.parse('cuadrante://widget/day/2026-11-04?homeWidget&calendar=cal-1'),
+    )!;
+    expect((target.day, target.calendarId), (day, 'cal-1'));
+    expect(
+      _target(
+        Uri.parse('cuadrante://widget/month/2026-11?calendar=cal-1'),
+      )!.calendarId,
+      'cal-1',
+    );
+    // Widgets placed before this change.
+    expect(_target(widgetDayLink(day))!.calendarId, isNull);
+    expect(
+      _target(Uri.parse('cuadrante://widget/day/2026-11-04?calendar='))!
+          .calendarId,
+      isNull,
+    );
+  });
+
   test('a day link round-trips', () {
     const day = CivilDate(2026, 10, 19);
     final link = widgetDayLink(day);

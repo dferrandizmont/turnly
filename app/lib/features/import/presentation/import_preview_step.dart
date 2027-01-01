@@ -146,7 +146,9 @@ class ImportPreviewStep extends ConsumerWidget {
               key: const ValueKey('import-conflict-replace'),
               label: l10n.importConflictReplace,
               selected: wizard.policy == ConflictPolicy.replace,
-              onTap: () => notifier.setPolicy(ConflictPolicy.replace),
+              onTap: wizard.applying
+                  ? null
+                  : () => notifier.setPolicy(ConflictPolicy.replace),
             ),
             ChoicePill(
               expand: true,
@@ -154,7 +156,9 @@ class ImportPreviewStep extends ConsumerWidget {
               key: const ValueKey('import-conflict-keep'),
               label: l10n.importConflictKeep,
               selected: wizard.policy == ConflictPolicy.keep,
-              onTap: () => notifier.setPolicy(ConflictPolicy.keep),
+              onTap: wizard.applying
+                  ? null
+                  : () => notifier.setPolicy(ConflictPolicy.keep),
             ),
           ],
         ),

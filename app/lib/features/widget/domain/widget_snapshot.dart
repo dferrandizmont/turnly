@@ -670,6 +670,7 @@ class WidgetSnapshot {
     Map<String, String>? notes,
     Map<String, List<String>>? dayExtras,
     Map<String, WidgetStripTotal>? stripTotals,
+    this.calendarId,
     String? contentHash,
     this.version = kWidgetSnapshotVersion,
   }) : nextOff = nextOff == null ? null : Map.unmodifiable(nextOff),
@@ -699,6 +700,7 @@ class WidgetSnapshot {
       contentHash: _str(j, 'contentHash'),
       timeZone: _str(j, 'timeZone'),
       locale: _str(j, 'locale'),
+      calendarId: j['calendarId'] as String?,
       firstDate: _str(j, 'firstDate'),
       lastDate: _str(j, 'lastDate'),
       staleTitle: _str(j, 'staleTitle'),
@@ -778,6 +780,10 @@ class WidgetSnapshot {
   final String timeZone;
   final String locale;
 
+  /// Optional extension: the calendar this snapshot shows, which the taps
+  /// name so they open that one. `null` (absent from the JSON) in previews.
+  final String? calendarId;
+
   /// First and last civil date (`yyyy-MM-dd`); the days in between are
   /// consecutive, [kWidgetDays] by default.
   final String firstDate;
@@ -846,6 +852,7 @@ class WidgetSnapshot {
     'v': version,
     'timeZone': timeZone,
     'locale': locale,
+    if (calendarId != null) 'calendarId': calendarId,
     'firstDate': firstDate,
     'lastDate': lastDate,
     'staleTitle': staleTitle,

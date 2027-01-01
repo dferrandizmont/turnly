@@ -39,6 +39,25 @@ class WidgetModelBuilderTest {
         WidgetModelBuilder.build(json, Kind.MEDIUM, now, zone)
 
     @Test
+    fun theLinksNameTheCalendarOfTheSnapshot() {
+        assertNull(WidgetModelBuilder.calendarId(json))
+        val named = json.replaceFirst("{", "{\"calendarId\":\"cal 2\",")
+        val id = WidgetModelBuilder.calendarId(named)
+        assertEquals("cal 2", id)
+        assertEquals(
+            "cuadrante://widget/day/2026-10-19?calendar=cal+2",
+            WidgetLinks.forCalendar(WidgetLinks.day("2026-10-19"), id),
+        )
+        assertEquals(
+            "cuadrante://widget/month/2026-10?homeWidget&calendar=main",
+            WidgetLinks.forCalendar(WidgetLinks.month("2026-10") + "?homeWidget", "main"),
+        )
+        // Nothing to add: no id, or a link that only opens the app.
+        assertEquals(WidgetLinks.day("2026-10-19"), WidgetLinks.forCalendar(WidgetLinks.day("2026-10-19"), null))
+        assertEquals(WidgetLinks.APP, WidgetLinks.forCalendar(WidgetLinks.APP, "main"))
+    }
+
+    @Test
     fun completeDescriptionsFollowTodayAtMidnightAndIncludeAllShifts() {
         val first = small(at(19)) as WidgetContent.Small
         val description = requireNotNull(first.description)

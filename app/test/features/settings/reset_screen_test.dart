@@ -1,9 +1,10 @@
-import 'dart:io';
 import 'dart:async';
+import 'dart:io';
 
 import 'package:cuadrante/core/bootstrap/bootstrap.dart';
 import 'package:cuadrante/core/theme/spacing.dart' show Sp;
 import 'package:cuadrante/core/widgets/app_card.dart';
+import 'package:cuadrante/core/database/database_provider.dart';
 import 'package:cuadrante/core/providers.dart';
 import 'package:cuadrante/core/diagnostics/crash_reporting.dart';
 import 'package:cuadrante/features/calendar/application/schedule_controller.dart';
@@ -33,6 +34,15 @@ import 'package:cuadrante/features/backup/presentation/backup_copy_list.dart';
 import 'package:cuadrante/features/calendar/application/calendar_background_providers.dart';
 import 'package:cuadrante/features/calendar/data/calendar_background_store.dart';
 import 'package:cuadrante/features/calendar_export/application/device_calendar_providers.dart';
+import 'package:cuadrante/features/calendar_export/application/calendar_sync_providers.dart';
+import 'package:cuadrante/features/calendar_export/application/export_controller.dart';
+import 'package:cuadrante/features/calendar_export/data/calendar_sync_repository.dart';
+import 'package:cuadrante/features/calendar_export/data/export_origin.dart';
+import 'package:cuadrante/features/calendar_export/domain/calendar_sync_settings.dart';
+import 'package:cuadrante/features/calendar_export/domain/export_events.dart';
+import 'package:cuadrante/features/calendars/application/calendars_providers.dart';
+import 'package:cuadrante/features/schedule/domain/civil_date.dart';
+import 'package:cuadrante/features/settings/application/reset_notice.dart';
 import 'package:cuadrante/features/dnd/application/dnd_providers.dart';
 import 'package:cuadrante/features/dnd/data/dnd_channel.dart';
 import 'package:cuadrante/features/notes/application/notes_providers.dart';
@@ -46,6 +56,7 @@ import 'package:cuadrante/features/widget/application/widget_providers.dart';
 import 'package:cuadrante/features/widget/data/widget_publisher.dart';
 import 'package:cuadrante/features/widget/domain/widget_sync_planner.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -67,6 +78,7 @@ void main() {
     Size size = const Size(390, 2200),
     Brightness brightness = Brightness.light,
     DateTime Function()? clock,
+    FakeDeviceCalendar? phone,
   }) async {
     final app = await AppUnderTest.pump(
       tester,
@@ -82,7 +94,9 @@ void main() {
         exportCacheProvider.overrideWith(
           (ref) async => ExportCache(Directory('${h.root.path}/cache')),
         ),
-        deviceCalendarApiProvider.overrideWithValue(FakeDeviceCalendar()),
+        deviceCalendarApiProvider.overrideWithValue(
+          phone ?? FakeDeviceCalendar(),
+        ),
         attachmentStoreProvider.overrideWith(
           (ref) async =>
               AttachmentStore(Directory('${h.root.path}/attachments')),
@@ -108,6 +122,161 @@ void main() {
       ),
     );
     return app;
+  }
+
+  /// The Android side of «Borrar todo», reading and deleting in [phone].
+  void mockResetChannel(FakeDeviceCalendar phone) {
+    const channel = MethodChannel('app.cuadrante/reset_calendar');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'list') {
+        return [
+          for (final e in phone.allEvents)
+            {'id': e.instanceId, 'description': e.description},
+        ];
+      }
+      await phone.deleteEvent((call.arguments as Map)['id'] as String);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+  }
+
+  /// Runs [action] in the test's zone and pumps until it ends: the app chains
+  /// its writes there, so awaiting them inside `runAsync` never returns.
+  Future<T> settle<T>(WidgetTester tester, Future<T> Function() action) async {
+    var done = false;
+    late T result;
+    unawaited(
+      action().then((value) {
+        result = value;
+        done = true;
+      }),
+    );
+    for (var i = 0; i < 50 && !done; i++) {
+      await pumpIo(tester);
+    }
+    expect(done, isTrue);
+    return result;
+  }
+
+  /// A one-off export of the calendar on screen, absences included.
+  Future<void> exportByHand(WidgetTester tester, AppUnderTest app) async {
+    final alive = app.container.listen(exportControllerProvider, (_, _) {});
+    await pumpIo(tester);
+    final export = app.container.read(exportControllerProvider.notifier);
+    export.setIncludeAbsences(true);
+    await pumpIo(tester);
+    await settle(tester, export.start);
+    expect(app.container.read(exportControllerProvider).result, isNotNull);
+    alive.close();
+    await pumpIo(tester);
+  }
+
+  Future<void> eraseEverything(WidgetTester tester) async {
+    await tapIo(tester, key('reset-delete'), until: find.byType(AlertDialog));
+    await tester.tap(key('confirm-ok'));
+    await pumpIo(tester, until: find.byType(OnboardingScreen));
+  }
+
+  testWidgets('erases what was exported by hand from a calendar since deleted', (
+    tester,
+  ) async {
+    final phone = FakeDeviceCalendar();
+    mockResetChannel(phone);
+    final h = BackupUiHarness(tester);
+    final app = await open(tester, h, phone: phone);
+    final calendars = app.container.read(calendarsRepositoryProvider);
+    final schedule = app.container.read(scheduleControllerProvider.notifier);
+    final second = await settle(
+      tester,
+      () => calendars.create(name: 'Otro', colorValue: 0xFF000000),
+    );
+    await settle(tester, () => schedule.switchCalendar(second.id));
+    schedule.setDayShifts(harnessToday.addDays(2), const ['vacation']);
+    await settle(tester, () => schedule.pendingWrites);
+    await exportByHand(tester, app);
+    expect(phone.allEvents.map((e) => e.title), ['Vacaciones · V']);
+
+    await settle(tester, () => schedule.switchCalendar('main'));
+    await settle(tester, () => calendars.archive(second.id));
+    await settle(tester, () => calendars.deleteArchived(second.id));
+    await pumpIo(tester);
+    await eraseEverything(tester);
+    expect(phone.allEvents, isEmpty);
+    expect(key('reset-cleanup-warning'), findsNothing);
+  });
+
+  testWidgets('after another copy is restored, exports replace and erase the '
+      'earlier events', (tester) async {
+    final phone = FakeDeviceCalendar();
+    mockResetChannel(phone);
+    final h = BackupUiHarness(tester);
+    final app = await open(tester, h, phone: phone);
+    final schedule = app.container.read(scheduleControllerProvider.notifier);
+    final day = harnessToday.addDays(2);
+    List<String> on(CivilDate date) => [
+      for (final e in phone.allEvents)
+        if (ExportTag.parse(e.description)?.date == date) e.title,
+    ];
+    schedule.setDayShifts(day, const ['vacation']);
+    await settle(tester, () => schedule.pendingWrites);
+    await exportByHand(tester, app);
+    expect(on(day), ['Vacaciones · V']);
+
+    // A restored copy brings its own calendar, created at another moment.
+    await app.real(
+      () => app.database.customStatement(
+        "UPDATE calendars SET created_at = 12345 WHERE id = 'main'",
+      ),
+    );
+    schedule.setDayShifts(day, const ['night']);
+    await settle(tester, () => schedule.pendingWrites);
+    await exportByHand(tester, app);
+    expect(on(day), ['Noche · N']);
+
+    await eraseEverything(tester);
+    expect(phone.allEvents, isEmpty);
+  });
+
+  for (final broken in const ['signatures', 'settings']) {
+    testWidgets('unreadable export $broken: the calendar step warns', (
+      tester,
+    ) async {
+      final phone = FakeDeviceCalendar();
+      final id = phone.addCalendar('Turnly');
+      phone.addSimpleEvent(
+        id,
+        'Mañana · M',
+        DateTime(2026, 10, 19, 6),
+        DateTime(2026, 10, 19, 14),
+        description:
+            '$exportMarkerLine\n'
+            '${exportTag('main', harnessToday, 'morning', 0)}',
+      );
+      mockResetChannel(phone);
+      final h = BackupUiHarness(tester);
+      final app = await open(
+        tester,
+        h,
+        phone: phone,
+        extra: [
+          if (broken == 'signatures')
+            exportOriginsProvider.overrideWithValue(_BrokenOrigins())
+          else
+            calendarSyncRepositoryProvider.overrideWith(
+              (ref) => _BrokenSyncRepository(ref.watch(appDatabaseProvider)),
+            ),
+        ],
+      );
+      await eraseEverything(tester);
+      expect(
+        app.container.read(resetCleanupNoticeProvider),
+        contains(ResetCleanupStep.calendar),
+      );
+      expect(key('reset-cleanup-warning'), findsOneWidget);
+      expect(phone.allEvents, hasLength(1), reason: 'nothing deleted blindly');
+    });
   }
 
   testWidgets('reset is the last row in its own danger section', (
@@ -741,6 +910,25 @@ void main() {
         errors.map((e) => e.toString()).join(),
         isNot(contains(token.value)),
       );
+
+      // The link can still be taken down: it is kept, marked for revocation,
+      // until the worker confirms.
+      final repository = app.container.read(shareLinkRepositoryProvider);
+      final pending = await app.real(repository.load);
+      expect(pending.token, token);
+      expect(pending.revokePending, isTrue);
+
+      // Back online, as on the next start or resume.
+      api.offline = false;
+      app.container.invalidate(shareLinkControllerProvider);
+      final controller = app.container.read(
+        shareLinkControllerProvider.notifier,
+      );
+      await app.real(() => controller.load(force: true));
+      await app.real(controller.autoSync);
+      expect(api.revoked, [token, token]);
+      expect(api.published, 0);
+      expect((await app.real(repository.load)).token, isNull);
     },
   );
 
@@ -819,14 +1007,28 @@ void main() {
   );
 }
 
+class _BrokenOrigins implements ExportOrigins {
+  @override
+  Future<Set<String>> all() async => throw StateError('unreadable');
+  @override
+  Future<String?> of(String calendarId) async => null;
+}
+
+class _BrokenSyncRepository extends CalendarSyncRepository {
+  _BrokenSyncRepository(super.db);
+  @override
+  Future<CalendarSyncSettings> load() async => throw StateError('unreadable');
+}
+
 class _ResetShareApi implements ShareLinkApi {
   final revoked = <ShareToken>[];
   Future<void> Function()? beforeRevoke;
   bool offline = false;
+  int published = 0;
   @override
   Uri feedUrl(ShareToken token) => Uri.parse('https://example.invalid/feed');
   @override
-  Future<void> publish(ShareToken token, String ics) async {}
+  Future<void> publish(ShareToken token, String ics) async => published++;
   @override
   Future<void> revoke(ShareToken token) async {
     await beforeRevoke?.call();

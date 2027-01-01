@@ -53,9 +53,15 @@ void main() {
     ];
     final groups = groupEvents(items);
 
-    test('one group per normalized title, biggest first', () {
-      expect(groups.map((g) => g.key), ['manana', 'noche', 'libre', 'm']);
-      expect(groups.map((g) => g.count), [7, 3, 2, 1]);
+    test('one group per normalized title and hours, biggest first', () {
+      expect(groups.map((g) => g.key), [
+        'manana',
+        'noche',
+        'libre',
+        'm',
+        'manana\n420-900',
+      ]);
+      expect(groups.map((g) => g.count), [6, 3, 2, 1, 1]);
     });
 
     test('shows the most common spelling', () {
@@ -66,7 +72,7 @@ void main() {
       final morning = groups.first;
       expect(morning.startMinute, 6 * 60);
       expect(morning.endMinute, 14 * 60);
-      expect(morning.timedCount, 7);
+      expect(morning.timedCount, 6);
       expect(morning.hasTimes, isTrue);
       final nightGroup = groups[1];
       expect(nightGroup.startMinute, 22 * 60);
@@ -81,7 +87,7 @@ void main() {
 
     test('sample dates: first, middle and last', () {
       expect(groups.first.sampleDates.first, _d);
-      expect(groups.first.sampleDates.last, _d.addDays(7));
+      expect(groups.first.sampleDates.last, _d.addDays(6));
       expect(groups.first.sampleDates, hasLength(3));
       expect(groupOf(items, 'm').sampleDates, [_d.addDays(30)]);
     });
@@ -100,12 +106,168 @@ void main() {
     test('a day with two shifts of the same title counts once', () {
       final group = groupOf([
         timed('Mañana', _d, 6, 14),
-        timed('Mañana', _d, 15, 23),
+        timed('Mañana', _d, 6, 14),
         timed('Mañana', _d.addDays(1), 6, 14),
       ], 'manana');
       expect(group.count, 2);
       expect(group.timedCount, 3);
     });
+  });
+
+  group('other hours under one title', () {
+    // «Mañana QA» on Mondays, Wednesdays and Fridays from 4 Jan 2027, with
+    // the 13th moved to 09:00-17:00.
+    final items = [
+      for (final day in [4, 6, 8, 11, 15, 18, 20, 22, 25])
+        timed('Mañana QA', CivilDate(2027, 1, day), 7, 15),
+      timed('Mañana QA', const CivilDate(2027, 1, 13), 9, 17),
+    ];
+
+    test('the other hours are their own group', () {
+      final groups = groupEvents(items);
+      expect(groups.map((g) => g.key), ['manana qa', 'manana qa\n540-1020']);
+      expect(groups.map((g) => g.titleKey).toSet(), {'manana qa'});
+      expect(groups.map((g) => g.isVariant), [false, true]);
+      expect(groups.map((g) => g.count), [9, 1]);
+      final moved = groups.last;
+      expect(moved.title, 'Mañana QA');
+      expect((moved.startMinute, moved.endMinute), (9 * 60, 17 * 60));
+      expect(moved.sampleDates, [const CivilDate(2027, 1, 13)]);
+    });
+
+    test('each pair of hours has its own key, whatever the order', () {
+      final many = [
+        ...items,
+        timed('MAÑANA QA ', _d, 10, 18),
+        EventOccurrence(
+          title: 'Mañana QA',
+          date: _d.addDays(1),
+          startMinute: 7 * 60,
+        ),
+      ];
+      final keys = groupEvents(many).map((g) => g.key).toList();
+      expect(keys, [
+        'manana qa',
+        'manana qa\n420-',
+        'manana qa\n540-1020',
+        'manana qa\n600-1080',
+      ]);
+      expect(groupEvents(many.reversed).map((g) => g.key), keys);
+    });
+
+    test('a tie keeps the earliest hours as the usual ones', () {
+      final tied = [
+        timed('Turno', _d, 14, 22),
+        timed('Turno', _d.addDays(1), 6, 14),
+      ];
+      for (final order in [tied, tied.reversed.toList()]) {
+        final groups = groupEvents(order);
+        expect(groupOf(order, 'turno').startMinute, 6 * 60);
+        expect(groups.map((g) => g.key), ['turno', 'turno\n840-1320']);
+      }
+    });
+
+    test('all-day events stay with the usual hours', () {
+      final mostlyTimed = groupEvents([
+        allDay('Turno', _d),
+        timed('Turno', _d.addDays(1), 6, 14),
+      ]).single;
+      expect((mostlyTimed.startMinute, mostlyTimed.allDayCount), (6 * 60, 1));
+
+      final groups = groupEvents([
+        for (final d in daysFrom(_d, 4)) allDay('Turno', d),
+        timed('Turno', _d.addDays(4), 6, 14),
+        timed('Turno', _d.addDays(5), 6, 14),
+        timed('Turno', _d.addDays(6), 9, 17),
+      ]);
+      expect(groups.first.key, 'turno');
+      // Most of it is all-day, but the timed days keep their hours.
+      expect(groups.first.mostlyAllDay, isTrue);
+      expect(groups.first.startMinute, 6 * 60);
+      expect(changesHours(groups.first, rest), isTrue);
+      expect(changesHours(groups.first, morning), isFalse);
+      expect(
+        draftFromGroup(groups.first, existing: baseTypes).hasTimes,
+        isFalse,
+      );
+      expect(groups.first.count, 6);
+      expect(groups.last.key, 'turno\n540-1020');
+      expect(groups.last.startMinute, 9 * 60);
+    });
+
+    test('is not mapped to a type with other hours', () {
+      final moved = groupEvents(items).last;
+      expect(suggestMapping(moved, baseTypes), isNull);
+      // The same hours alone are not enough either: the title must match.
+      final other = groupEvents([
+        for (final d in daysFrom(_d, 9)) timed('Turno', d, 7, 15),
+        for (final d in daysFrom(_d.addDays(9), 4)) timed('Turno', d, 6, 14),
+      ]).last;
+      expect(suggestMapping(other, baseTypes), isNull);
+    });
+
+    test('is mapped to the type of its title with its hours', () {
+      final groups = groupEvents([
+        for (final d in daysFrom(_d, 3)) timed('Mañana', d, 7, 15),
+        timed('Mañana', _d.addDays(3), 6, 14),
+      ]);
+      expect(suggestMapping(groups.last, baseTypes)!.type.id, 'morning');
+    });
+
+    test('its new type carries the hours in the name and a free code', () {
+      final groups = groupEvents(items);
+      final main = draftFromGroup(groups.first, existing: baseTypes);
+      final moved = draftFromGroup(
+        groups.last,
+        existing: baseTypes,
+        alsoTaken: [main],
+      );
+      expect(moved.name, 'Mañana QA 09:00–17:00');
+      expect((moved.startMinute, moved.endMinute), (9 * 60, 17 * 60));
+      expect(moved.name, isNot(main.name));
+      expect(moved.code, isNot(main.code));
+      expect(moved.code, isNot('M'));
+    });
+
+    test('a long title is cut to leave room for the hours', () {
+      final groups = groupEvents([
+        for (final d in daysFrom(_d, 2))
+          timed('Refuerzo de urgencias pediátricas', d, 7, 15),
+        timed('Refuerzo de urgencias pediátricas', _d.addDays(2), 9, 17),
+      ]);
+      final draft = draftFromGroup(groups.last, existing: const []);
+      expect(draft.name, 'Refuerzo de 09:00–17:00');
+      expect(draft.name.length, lessThanOrEqualTo(maxShiftNameLength));
+    });
+  });
+
+  test('changesHours: what a type would change in the days of a group', () {
+    EventGroup of(EventOccurrence o) => groupEvents([o]).single;
+    final early = of(timed('Turno', _d, 6, 14));
+    expect(changesHours(early, morning), isFalse);
+    expect(changesHours(early, afternoon), isTrue);
+    // A type without hours drops them.
+    expect(changesHours(early, rest), isTrue);
+    expect(changesHours(of(allDay('Turno', _d)), morning), isFalse);
+    const noEnd = EventOccurrence(
+      title: 'Turno',
+      date: _d,
+      startMinute: 6 * 60,
+    );
+    expect(changesHours(of(noEnd), morning), isFalse);
+    expect(changesHours(of(noEnd), afternoon), isTrue);
+    const split = ShiftType(
+      id: 'split',
+      code: 'P',
+      name: 'Partido',
+      colorValue: 0xFF123456,
+      category: ShiftCategory.work,
+      startMinute: 6 * 60,
+      endMinute: 14 * 60,
+      segment2StartMinute: 17 * 60,
+      segment2DurationMinutes: 4 * 60,
+    );
+    expect(changesHours(early, split), isTrue);
   });
 
   group('suggestMapping', () {
@@ -131,7 +293,13 @@ void main() {
         suggestMapping(group('Turno mañana'), baseTypes)!.type.id,
         'morning',
       );
-      expect(suggestMapping(group('Turno T'), baseTypes)!.type.id, 'afternoon');
+      expect(
+        suggestMapping(
+          group('Turno T', start: 14, end: 22),
+          baseTypes,
+        )!.type.id,
+        'afternoon',
+      );
     });
 
     test('a short title inside a longer name', () {

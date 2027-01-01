@@ -23,6 +23,9 @@ class BackupActions {
 
   final Ref _ref;
 
+  /// The safety copy the last [restore] made.
+  String? _restoreSafetyCopy;
+
   Future<BackupTools> get _tools => _ref.read(backupToolsProvider.future);
 
   /// "Hacer copia ahora". Throws if the copy could not be stored (the runner
@@ -108,24 +111,19 @@ class BackupActions {
   /// (`AttachmentsSkipped`), for the result screen.
   Future<List<BackupWarning>> restore(PendingRestore pending) async {
     final tools = await _tools;
-    final base = RestoreCoordinator.fromRef(_ref, tools.service);
     var replaced = false;
     var warnings = const <BackupWarning>[];
-    final coordinator = RestoreCoordinator(
-      runExclusive: base.runExclusive,
+    _restoreSafetyCopy = null;
+    final coordinator = RestoreCoordinator.fromRef(
+      _ref,
+      tools.service,
       restore: (pending) async {
-        warnings = await tools.service.restore(pending);
+        warnings = await tools.service.restore(
+          pending,
+          onSafetyCopy: (name) => _restoreSafetyCopy = name,
+        );
         replaced = true;
       },
-      reloadSchedule: base.reloadSchedule,
-      reloadHolidays: base.reloadHolidays,
-      reloadCalendars: base.reloadCalendars,
-      reloadPostNight: base.reloadPostNight,
-      resyncAlarms: base.resyncAlarms,
-      resyncWidget: base.resyncWidget,
-      resyncDnd: base.resyncDnd,
-      markOnboardingDone: base.markOnboardingDone,
-      reloadOnboardingTip: base.reloadOnboardingTip,
     );
     try {
       await coordinator.restoreAndReload(pending);
@@ -139,10 +137,16 @@ class BackupActions {
     }
   }
 
-  /// The newest copy made right before a restore, or `null`.
-  Future<BackupCopy?> latestSafetyCopy() async {
-    final entry = await (await _tools).safetyStore.latest();
-    return entry == null ? null : BackupCopy(BackupCopyKind.safety, entry);
+  /// The copy the last [restore] made of what it replaced, or `null`. Found
+  /// by its name, never by date: a clock set back would make an older copy
+  /// look like the newest one.
+  Future<BackupCopy?> restoreSafetyCopy() async {
+    final name = _restoreSafetyCopy;
+    if (name == null) return null;
+    for (final entry in await (await _tools).safetyStore.list()) {
+      if (entry.id == name) return BackupCopy(BackupCopyKind.safety, entry);
+    }
+    return null;
   }
 
   /// A request to preview a stored copy.

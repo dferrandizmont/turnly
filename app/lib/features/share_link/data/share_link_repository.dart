@@ -127,8 +127,12 @@ class ShareLinkRepository {
         await _write(ShareLinkKeys.calendarId, calendarId);
       });
 
-  Future<void> saveCalendar(String calendarId) =>
-      _write(ShareLinkKeys.calendarId, calendarId);
+  /// Another calendar behind the same link. Publishing absences was allowed
+  /// for the previous one only, so that switch goes off with it.
+  Future<void> saveCalendar(String calendarId) => _db.transaction(() async {
+    await _write(ShareLinkKeys.calendarId, calendarId);
+    await _write(ShareLinkKeys.includeAbsences, false);
+  });
 
   Future<void> saveOptions(ShareFeedOptions options) =>
       _db.transaction(() async {
@@ -148,15 +152,9 @@ class ShareLinkRepository {
   /// Marks the revocation as asked for and not yet confirmed.
   Future<void> saveRevokePending() => _write(ShareLinkKeys.revokePending, true);
 
-  /// Forgets the link (after the worker deleted it). The options stay, so a
-  /// new link starts with the same choices.
-  Future<void> forgetLink() => _delete([
-    ShareLinkKeys.token,
-    ShareLinkKeys.calendarId,
-    ShareLinkKeys.publishedAt,
-    ShareLinkKeys.fingerprint,
-    ShareLinkKeys.revokePending,
-  ]);
+  /// Forgets the link (after the worker deleted it), its options included: a
+  /// new link starts with everything off.
+  Future<void> forgetLink() => _delete(ShareLinkKeys.all);
 
   Object? _decode(String raw) {
     try {

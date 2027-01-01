@@ -3413,7 +3413,7 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get calExportPermissionWriteBody =>
-      'Para engadir as túas quendas, Turnly necesita acceso aos teus calendarios. Só engade ou cambia os seus propios eventos, e só cando ti exportas. Se o calendario que escollas se sincroniza cunha conta (Google, iCloud...), esa conta tamén recibirá as quendas.';
+      'Para engadir as túas quendas, Turnly necesita acceso aos teus calendarios. Só engade ou cambia os seus propios eventos, e só cando exportas ou mentres teñas activado «Manter ao día». Se o calendario que escollas se sincroniza cunha conta (Google, iCloud...), esa conta tamén recibirá as quendas.';
 
   @override
   String get calExportPermissionAgainBody =>
@@ -3578,7 +3578,7 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get importMappingHelp =>
-      'Agrupamos os eventos por título. Escolle unha das túas quendas, crea unha nova ou ignóraos.';
+      'Agrupamos os eventos por título e horario. Escolle unha das túas quendas, crea unha nova ou ignóraos.';
 
   @override
   String importMappingSummary(int days, int groups) {
@@ -3632,6 +3632,24 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get importGroupAllDay => 'Todo o día';
+
+  @override
+  String get importGroupOtherHours => 'Mesmo título, con outro horario';
+
+  @override
+  String importGroupTypeHours(String name, String hours) {
+    return 'O teu tipo «$name» é de $hours: estes días terán ese horario.';
+  }
+
+  @override
+  String importGroupSomeDays(String name) {
+    return 'Nalgúns destes días, o teu tipo «$name» ten outro horario: usarase o do tipo.';
+  }
+
+  @override
+  String importGroupHoursDropped(String name) {
+    return 'O teu tipo «$name» non ten horario: estes días gardaranse sen hora.';
+  }
 
   @override
   String importGroupExamples(String dates) {
@@ -4148,6 +4166,11 @@ class AppLocalizationsGl extends AppLocalizations {
   @override
   String get calSyncLocked =>
       'Para escoller outro calendario, apaga antes «Manter ao día».';
+
+  @override
+  String calSyncSource(String name) {
+    return 'Mantense ao día o calendario «$name». O que escollas aquí non o cambia.';
+  }
 
   @override
   String get calSyncRunning => 'Actualizando o calendario…';
@@ -5616,6 +5639,13 @@ class AppLocalizationsGl extends AppLocalizations {
   String alarmsScheduledUntil(String date) {
     return 'Avisos programados ata o $date';
   }
+
+  @override
+  String get alarmsSyncFailedTitle => 'Avisos sen actualizar';
+
+  @override
+  String get alarmsSyncFailedBody =>
+      'Non puidemos programar todos os avisos no dispositivo. Pode que falte algún ou que soe un antigo.';
 
   @override
   String get alarmsRenewalTitle => 'Avisos de quenda';

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/app_date_format.dart';
+import '../../../core/format/text_wrap.dart';
 import '../../../core/icons/app_icons.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme_context.dart';
@@ -16,6 +17,7 @@ import '../application/import_wizard.dart';
 import '../domain/event_grouping.dart';
 import '../domain/import_models.dart';
 import '../domain/import_plan.dart';
+import '../domain/mapping_suggestions.dart';
 import 'import_format.dart';
 import 'import_step_layout.dart';
 import 'new_type_sheet.dart';
@@ -52,7 +54,10 @@ class ImportMappingStep extends ConsumerWidget {
       Text(
         groups.isEmpty && wizard.hasImportableNotes
             ? l10n.importNoteCount(wizard.notes.length)
-            : l10n.importMappingSummary(wizard.coveredDays, groups.length),
+            : l10n.importMappingSummary(
+                wizard.coveredDays,
+                {for (final g in groups) g.titleKey}.length,
+              ),
         key: const ValueKey('import-mapping-summary'),
         style: type.meta.copyWith(color: colors.textMuted),
       ),
@@ -120,12 +125,41 @@ class _GroupCard extends ConsumerWidget {
 
   String _meta(BuildContext context) {
     final l10n = context.l10n;
-    final times = group.hasTimes
-        ? importTimesText(context, group.startMinute!, group.endMinute)
-        : l10n.importGroupAllDay;
+    final hours = keepTimeRangesTogether(
+      [
+        for (final (start, end) in group.hours)
+          importTimesText(context, start, end),
+      ].join(' + '),
+    );
+    final times = !group.hasTimes
+        ? l10n.importGroupAllDay
+        : group.mostlyAllDay
+        ? '${l10n.importGroupAllDay} / $hours'
+        : hours;
     final examples = importDateListText(context, group.sampleDates);
     return '${l10n.importGroupDays(group.count)} · $times · '
         '${l10n.importGroupExamples(examples)}';
+  }
+
+  /// What the card says when the days would not keep their hours as [shift].
+  String? _hoursWarning(
+    BuildContext context,
+    Schedule schedule,
+    ShiftType shift,
+  ) {
+    final l10n = context.l10n;
+    final onDays = typesOnDays(group, shift, schedule);
+    final differing = onDays.where((t) => changesHours(group, t)).length;
+    if (differing == 0) return null;
+    final format = AppDateFormat.of(context);
+    final ranges = {for (final t in onDays) t.timeRange(format)};
+    if (differing < onDays.length || ranges.length > 1) {
+      return l10n.importGroupSomeDays(shift.name);
+    }
+    final range = ranges.single;
+    return range == null
+        ? l10n.importGroupHoursDropped(shift.name)
+        : l10n.importGroupTypeHours(shift.name, keepTimeRangesTogether(range));
   }
 
   @override
@@ -154,6 +188,12 @@ class _GroupCard extends ConsumerWidget {
       MapToType() => shift?.name ?? l10n.importMapIgnore,
     };
     final suggested = wizard.suggested.contains(group.key);
+    final schedule = ref.watch(
+      scheduleControllerProvider.select((s) => s.schedule),
+    );
+    final warning = shift == null
+        ? null
+        : _hoursWarning(context, schedule, shift);
 
     return AppCard(
       key: ValueKey('import-group-${group.key}'),
@@ -172,6 +212,18 @@ class _GroupCard extends ConsumerWidget {
             _meta(context),
             style: type.meta.copyWith(color: colors.textMuted),
           ),
+          if (group.isVariant)
+            Text(
+              l10n.importGroupOtherHours,
+              key: ValueKey('import-variant-${group.key}'),
+              style: type.meta.copyWith(color: colors.textSecondary),
+            ),
+          if (warning != null)
+            Text(
+              warning,
+              key: ValueKey('import-hours-${group.key}'),
+              style: type.meta.copyWith(color: colors.danger),
+            ),
           const SizedBox(height: Sp.m),
           Semantics(
             button: true,

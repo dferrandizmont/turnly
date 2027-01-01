@@ -13,11 +13,12 @@ import 'year_month.dart';
 
 /// The picture of the year: the title, the twelve months as a heat map of
 /// shifts (3 x 4 on a phone) and the legend with the days of each shift.
-/// Nothing private goes in: no notes, no hours, no pay.
+/// No notes, no hours, no pay.
 ///
 /// It is what the annual view draws on screen and what "Compartir como
 /// imagen" sends, from there and from Resumen › Año ([renderYearImage]), so
-/// the two images are the same. No `LayoutBuilder` (it is also laid out
+/// the two images are the same. The picture that leaves the phone also drops
+/// the absences ([hideAbsences]). No `LayoutBuilder` (it is also laid out
 /// off-screen in one pass): the width comes from the parent as [width].
 class YearImageBody extends StatelessWidget {
   const YearImageBody({
@@ -29,6 +30,7 @@ class YearImageBody extends StatelessWidget {
     required this.today,
     required this.weekStart,
     this.onOpenMonth,
+    this.hideAbsences = false,
   });
 
   /// Width the picture is drawn at, margins included.
@@ -44,6 +46,9 @@ class YearImageBody extends StatelessWidget {
   /// Opens a month (the screen); null in the shared picture.
   final ValueChanged<CivilDate>? onOpenMonth;
 
+  /// True in the shared picture: no absence in the grid or the legend.
+  final bool hideAbsences;
+
   /// Content width from which the grid uses 4 columns instead of 3.
   static const double wideFrom = 600;
 
@@ -55,7 +60,11 @@ class YearImageBody extends StatelessWidget {
     final l10n = context.l10n;
     final colors = context.colors;
     final type = context.type;
-    final summary = summarizeYear(schedule, year);
+    final summary = summarizeYear(
+      schedule,
+      year,
+      hideAbsences: hideAbsences,
+    );
     final inner = width - 2 * Sp.page;
     final columns = inner >= wideFrom ? 4 : 3;
     const gap = Sp.l;
@@ -65,6 +74,10 @@ class YearImageBody extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(Sp.page, Sp.s, Sp.page, Sp.l),
         child: Column(
+          // As tall as its content: off screen the height limit is the
+          // renderer's 4000 dp, and a full-height column left the shared
+          // picture 12000 px tall and mostly empty.
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l10n.yearImageTitle(year), style: type.headline),
@@ -85,6 +98,7 @@ class YearImageBody extends StatelessWidget {
                       today: today,
                       weekStart: weekStart,
                       onTap: onOpenMonth,
+                      hideAbsences: hideAbsences,
                     ),
                   ),
               ],
@@ -138,6 +152,7 @@ Widget yearImageTree({
                 holidays: holidays,
                 today: today,
                 weekStart: weekStart,
+                hideAbsences: true,
               ),
             ),
           ),

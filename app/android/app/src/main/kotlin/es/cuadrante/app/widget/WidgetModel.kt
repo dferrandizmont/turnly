@@ -3,6 +3,7 @@ package es.cuadrante.app.widget
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
+import java.net.URLEncoder
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -160,6 +161,17 @@ object WidgetLinks {
 
     /** Opens the app without naming a day. */
     const val APP = "$SCHEME://$HOST"
+
+    /**
+     * [link] naming the calendar the widget was drawn from, so a tap on an
+     * old drawing never opens the day of another one. The link that names no
+     * day, and snapshots without an id, stay as they were.
+     */
+    fun forCalendar(link: String, calendarId: String?): String {
+        if (calendarId.isNullOrEmpty() || !link.startsWith("$APP/")) return link
+        val separator = if ('?' in link) '&' else '?'
+        return "$link${separator}calendar=${URLEncoder.encode(calendarId, "UTF-8")}"
+    }
 }
 
 /**
@@ -184,6 +196,9 @@ object WidgetModelBuilder {
     }
 
     enum class Kind { SMALL, MEDIUM, LARGE, AGENDA, TWO_WEEKS, FOUR_WEEKS }
+
+    /** The calendar [json] shows, when it says so. */
+    fun calendarId(json: String?): String? = parse(json)?.optStringOrNull("calendarId")
 
     /** The content of a [kind] widget at [nowMillis] in [zone] (the device's zone). */
     fun build(json: String?, kind: Kind, nowMillis: Long, zone: ZoneId): WidgetContent {

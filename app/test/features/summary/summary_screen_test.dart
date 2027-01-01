@@ -704,7 +704,7 @@ void main() {
     });
 
     testWidgets('H-T08-5: the picture of the year is the one of the annual '
-        'view (same size, no hours or pay)', (tester) async {
+        'view (same picture, no hours, pay or absences)', (tester) async {
       final fromSummary = <Uint8List>[];
       final fromYearView = <Uint8List>[];
       await pumpCalendar(
@@ -730,9 +730,10 @@ void main() {
       await tester.pumpAndSettle();
 
       int width(Uint8List png) => ByteData.sublistView(png).getUint32(16);
-      // The summary draws it at 400 dp x 3; the screen at its own width x 3.
+      // Both draw it off screen at 400 dp x 3: the screen is never captured,
+      // it shows the absences and the picture does not.
       expect(width(fromSummary.single), 1200);
-      expect(width(fromYearView.single), 390 * 3);
+      expect(fromYearView.single, fromSummary.single);
     });
 
     testWidgets('the share button is not in paint mode', (tester) async {

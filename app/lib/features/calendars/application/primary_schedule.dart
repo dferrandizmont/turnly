@@ -14,13 +14,21 @@ import 'calendars_providers.dart';
 ///
 /// Anything that plans from the schedule outside the calendar screen (alarms
 /// today, the widget when its sync gets wired) reads it through here.
-Future<Schedule> readPrimarySchedule(Ref ref) async {
+Future<Schedule> readPrimarySchedule(Ref ref) async =>
+    (await readPrimaryCalendar(ref)).schedule;
+
+/// [readPrimarySchedule] with the id of the calendar it belongs to.
+Future<({String calendarId, Schedule schedule})> readPrimaryCalendar(
+  Ref ref,
+) async {
   final primaryId = await ref.read(calendarsRepositoryProvider).primaryId();
   if (!ref.mounted) throw StateError('Primary schedule reader disposed');
   final current = ref.read(scheduleControllerProvider);
-  if (current.calendarId == primaryId) return current.schedule;
+  if (current.calendarId == primaryId) {
+    return (calendarId: primaryId, schedule: current.schedule);
+  }
   await ref.read(scheduleControllerProvider.notifier).pendingWrites;
   if (!ref.mounted) throw StateError('Primary schedule reader disposed');
   final stored = await ref.read(scheduleRepositoryProvider).load(primaryId);
-  return stored.schedule;
+  return (calendarId: primaryId, schedule: stored.schedule);
 }

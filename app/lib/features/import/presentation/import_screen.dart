@@ -71,7 +71,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     final fromLrhsoft =
         ref.read(importWizardProvider).source == ImportSourceKind.lrhsoftFile;
     final invalidRows = ref.read(importWizardProvider).skippedRows;
-    final outcome = ref.read(importWizardProvider.notifier).apply();
+    // The screen may be gone by the time the write ends.
+    final review = ref.read(reviewQuietProvider.notifier);
+    // Nothing is said until the import is stored.
+    final outcome = await ref.read(importWizardProvider.notifier).apply();
     if (outcome == null) {
       messenger
         ..hideCurrentSnackBar()
@@ -79,15 +82,16 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       return;
     }
     // Checking what was imported: no store review for the rest of the session.
-    ref.read(reviewQuietProvider.notifier).set(true);
+    review.set(true);
     month.goTo(outcome.firstDay);
     // The calendar, on the first month imported, with the notice and its
     // «Deshacer» over it: the way to check what the import did, instead of
     // going back to Ajustes (H-T14-7). The notice is shown first, from this
     // screen, and survives the navigation (it lives in the app's messenger).
-    showTrackedSnackBar(
-      ref,
-      context,
+    showTrackedSnackBarAfter(
+      cover,
+      messenger: messenger,
+      clearance: clearance,
       content: Text(
         [
           outcome.notesOnly
@@ -116,7 +120,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         ),
       ),
     );
-    router.go(AppRoutes.home);
+    // Someone who already left this screen stays where they went.
+    if (mounted) router.go(AppRoutes.home);
   }
 
   /// The «Deshacer» of the import: the days and the notes go back, and the

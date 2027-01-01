@@ -117,13 +117,18 @@ class BackupService {
   ///
   /// Returns what the safety copy made before the restore left out
   /// ([AttachmentsSkipped]: attachments whose file was already lost).
-  Future<List<BackupWarning>> restore(PendingRestore pending) =>
-      _repository.restore(
-        pending.file.data,
-        attachmentFiles: pending.file.attachmentFiles,
-        // The codec checked every file against its row in an isolate.
-        verified: true,
-      );
+  /// [onSafetyCopy] gets the file name of that safety copy (its
+  /// [BackupEntry.id]) once it is written and checked.
+  Future<List<BackupWarning>> restore(
+    PendingRestore pending, {
+    void Function(String name)? onSafetyCopy,
+  }) => _repository.restore(
+    pending.file.data,
+    attachmentFiles: pending.file.attachmentFiles,
+    // The codec checked every file against its row in an isolate.
+    verified: true,
+    onSafetyCopy: onSafetyCopy,
+  );
 
   /// "Probar restauración" on the newest stored backup, or `null` when the
   /// store has none.

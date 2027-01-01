@@ -1,4 +1,5 @@
 import '../../schedule/domain/schedule_domain.dart';
+import 'ics_expansion.dart' show IcsZones, startsAfterUntil;
 import 'import_models.dart';
 import 'recurrence.dart';
 
@@ -108,8 +109,9 @@ class IcsDocument {
     required this.events,
     this.skippedEvents = 0,
     this.unsupportedRules = 0,
-  }) : firstDate = _firstDateOf(events),
-       lastDate = _lastDateOf(events),
+    String targetZone = 'Europe/Madrid',
+  }) : firstDate = _firstDateOf(events, IcsZones(targetZone: targetZone)),
+       lastDate = _lastDateOf(events, IcsZones(targetZone: targetZone)),
        hasOpenEndedRules = events.any(
          (e) =>
              e.rule != null && e.rule!.until == null && e.rule!.count == null,
@@ -124,7 +126,9 @@ class IcsDocument {
   /// Events whose `RRULE` was not understood (they count once).
   final int unsupportedRules;
 
-  /// Earliest start of any event, `null` when there is none.
+  /// Earliest start of any event, `null` when there is none. Like
+  /// [lastDate], a day on the wall clock of the target zone: a UTC time late
+  /// in the evening belongs to the next day in Madrid.
   final CivilDate? firstDate;
 
   /// Latest day the file mentions: the last day of a one-off event, the last
@@ -136,25 +140,40 @@ class IcsDocument {
   /// the range the user chooses cuts it.
   final bool hasOpenEndedRules;
 
-  static CivilDate? _firstDateOf(List<IcsEvent> events) {
+  /// The day of the target zone on which [time]'s clock falls on [day] (a
+  /// date stays as it is).
+  static CivilDate _localDay(CivilDate day, IcsTime time, IcsZones zones) {
+    if (time.allDay) return day;
+    try {
+      return zones
+          .toLocal(IcsTime(day, minute: time.minute, zone: time.zone))
+          .date;
+    } catch (_) {
+      // A date no zone can hold: as the file writes it.
+      return day;
+    }
+  }
+
+  static CivilDate? _firstDateOf(List<IcsEvent> events, IcsZones zones) {
     CivilDate? first;
     for (final e in events) {
-      if (first == null || e.start.date.isBefore(first)) first = e.start.date;
+      final day = _localDay(e.start.date, e.start, zones);
+      if (first == null || day.isBefore(first)) first = day;
     }
     return first;
   }
 
-  static CivilDate? _lastDateOf(List<IcsEvent> events) {
+  static CivilDate? _lastDateOf(List<IcsEvent> events, IcsZones zones) {
     CivilDate? last;
     final budget = StepBudget(_spanBudgetSteps);
     for (final e in events) {
-      final day = _lastDayOf(e, budget);
+      final day = _lastDayOf(e, zones, budget);
       if (last == null || day.isAfter(last)) last = day;
     }
     return last;
   }
 
-  static CivilDate _lastDayOf(IcsEvent e, StepBudget budget) {
+  static CivilDate _lastDayOf(IcsEvent e, IcsZones zones, StepBudget budget) {
     final rule = e.rule;
     final start = e.start.date;
     // The days one occurrence covers after its first (an all-day end is
@@ -162,11 +181,17 @@ class IcsDocument {
     final tail = e.start.allDay ? e.allDaySpanDays - 1 : 0;
     if (rule == null) {
       if (e.start.allDay) return start.addDays(tail);
-      final end = e.end?.date;
-      return end == null || !end.isAfter(start) ? start : end;
+      final first = _localDay(start, e.start, zones);
+      final end = e.end;
+      if (end == null) return first;
+      final last = _localDay(end.date, end, zones);
+      return last.isAfter(first) ? last : first;
     }
-    if (rule.until != null) return rule.until!.addDays(tail);
-    if (rule.count == null) return start;
+    if (rule.until != null) {
+      final last = _lastBeforeUntil(e.start, rule, zones, budget);
+      return _localDay(last, e.start, zones).addDays(tail);
+    }
+    if (rule.count == null) return _localDay(start, e.start, zones);
     var last = start;
     for (final d in rule.datesBetween(
       start,
@@ -176,7 +201,39 @@ class IcsDocument {
     )) {
       last = d;
     }
-    return last.addDays(tail);
+    return _localDay(last, e.start, zones).addDays(tail);
+  }
+
+  /// The day (in the zone of the series) of the last occurrence `UNTIL`
+  /// lets in; its start when there is none.
+  static CivilDate _lastBeforeUntil(
+    IcsTime start,
+    RecurrenceRule rule,
+    IcsZones zones,
+    StepBudget budget,
+  ) {
+    final until = rule.until!;
+    try {
+      CivilDate? lastFrom(CivilDate from) {
+        CivilDate? last;
+        for (final d in rule.datesBetween(
+          start.date,
+          from,
+          until.addDays(1),
+          budget: budget,
+        )) {
+          if (!startsAfterUntil(rule, start, d, zones)) last = d;
+        }
+        return last;
+      }
+
+      // Near the limit first; a rule that repeats seldom is walked whole.
+      final last = lastFrom(until.addDays(-62)) ?? lastFrom(start.date);
+      // Cut short, the walk says less than the limit does.
+      return budget.exhausted ? until : last ?? start.date;
+    } catch (_) {
+      return until;
+    }
   }
 }
 
@@ -189,7 +246,7 @@ class IcsDocument {
 /// `TZID=`), `SUMMARY`, `UID`, `STATUS:CANCELLED`, `RRULE`, `EXDATE` and
 /// `RECURRENCE-ID`. `VTODO`, `VJOURNAL`, `VALARM`, `VTIMEZONE` and everything
 /// else are ignored.
-IcsDocument parseIcs(String text) {
+IcsDocument parseIcs(String text, {String targetZone = 'Europe/Madrid'}) {
   var source = text;
   if (source.startsWith('﻿')) source = source.substring(1);
   if (!RegExp(r'BEGIN:VCALENDAR', caseSensitive: false).hasMatch(source)) {
@@ -253,6 +310,7 @@ IcsDocument parseIcs(String text) {
     events: events,
     skippedEvents: skipped,
     unsupportedRules: unsupported,
+    targetZone: targetZone,
   );
 }
 

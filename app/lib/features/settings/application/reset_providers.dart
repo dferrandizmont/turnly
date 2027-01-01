@@ -92,6 +92,8 @@ final resetEverythingProvider = Provider<ResetEverything>((ref) {
   final automatic = ref.read(autoBackupRunnerProvider);
   ShareToken? shareToken;
   var calendarWasUsed = true;
+  var ownOrigins = <String>{};
+  var originsKnown = true;
   void report(Object error, StackTrace stack) {
     unawaited(
       ref
@@ -116,16 +118,29 @@ final resetEverythingProvider = Provider<ResetEverything>((ref) {
       shareToken =
           ref.read(shareLinkControllerProvider).settings.token ??
           (await ref.read(shareLinkRepositoryProvider).load()).token;
+      // Before the calendars disappear: which exported events are ours.
+      originsKnown = true;
+      ownOrigins = {};
+      try {
+        ownOrigins = await ref.read(exportOriginsProvider).all();
+      } catch (error, stack) {
+        originsKnown = false;
+        report(error, stack);
+      }
       // Also before settings disappear: whether «Mantener al día» was ever
       // set up decides if a refused calendar permission is worth a warning.
       try {
-        final sync = await ref.read(calendarSyncSettingsProvider.future);
+        // The stored row, not a cached state: it has every signature.
+        final sync = await ref.read(calendarSyncRepositoryProvider).load();
+        ownOrigins = {...ownOrigins, ...sync.origins};
         calendarWasUsed =
             sync.enabled ||
             sync.deviceCalendarId != null ||
             sync.lastSyncAt != null;
-      } catch (_) {
+      } catch (error, stack) {
         calendarWasUsed = true;
+        originsKnown = false;
+        report(error, stack);
       }
       ref.read(restoreInProgressProvider.notifier).set(true);
       await automatic.pause();
@@ -151,19 +166,27 @@ final resetEverythingProvider = Provider<ResetEverything>((ref) {
       }
       ref.read(restoreInProgressProvider.notifier).set(false);
     },
-    clearDatabase: ResetRepository(db, now: ref.read(clockProvider)).clear,
+    clearDatabase: () async {
+      await ResetRepository(db, now: ref.read(clockProvider)).clear();
+      // The link controller of before the erase could still publish (and has
+      // its timers); the next one reads the pending revocation.
+      ref.invalidate(shareLinkControllerProvider);
+    },
     cleanup: [
-      ResetCleanup(
-        ResetCleanupStep.calendar,
-        () => ref
+      ResetCleanup(ResetCleanupStep.calendar, () async {
+        // Not knowing what this phone signed, its events would stay behind
+        // without a word: say the step failed instead.
+        if (!originsKnown) throw StateError('export origins unreadable');
+        await ref
             .read(calendarWriteLockProvider)
             .run(
               () => ResetCalendarEvents(
                 onError: report,
                 calendarWasUsed: calendarWasUsed,
+                ownOrigins: ownOrigins,
               ).deleteAppEvents(),
-            ),
-      ),
+            );
+      }),
       ResetCleanup(
         ResetCleanupStep.alarms,
         () => _optionalNative(
@@ -213,6 +236,7 @@ final resetEverythingProvider = Provider<ResetEverything>((ref) {
         final api = ref.read(shareLinkApiProvider);
         if (api == null) throw StateError('share link unavailable');
         await api.revoke(token);
+        await ref.read(shareLinkRepositoryProvider).forgetLink();
       }),
       ResetCleanup(ResetCleanupStep.folderBackup, () async {
         if (ref.read(folderBackupSupportedProvider)) {

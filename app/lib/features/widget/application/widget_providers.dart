@@ -44,7 +44,7 @@ final widgetSyncProvider = Provider<WidgetSyncService>((ref) {
       return !await firstRun.isResetPending() || await firstRun.isDone();
     },
     buildSnapshot: (strings) async {
-      final schedule = await readPrimarySchedule(ref);
+      final primary = await readPrimaryCalendar(ref);
       if (!ref.mounted) throw StateError('Widget snapshot builder disposed');
       final now = clock();
       String zone;
@@ -55,7 +55,8 @@ final widgetSyncProvider = Provider<WidgetSyncService>((ref) {
       }
       if (!ref.mounted) throw StateError('Widget snapshot builder disposed');
       return buildWidgetSnapshot(
-        schedule: schedule,
+        schedule: primary.schedule,
+        calendarId: primary.calendarId,
         holidays: ref.read(holidaysProvider),
         today: CivilDate.fromDateTime(now),
         timeZone: zone,

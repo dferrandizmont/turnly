@@ -18,6 +18,10 @@ const String exportMarkerLine = 'Creado con Turnly';
 /// events would stop being recognised and a re-export would duplicate them.
 const List<String> legacyExportMarkerLines = ['Creado con Cuadrante'];
 
+/// Line after the tag that says who wrote the event (`exportOrigin`). Events
+/// of older versions have none. Older versions ignore it.
+const String exportOriginPrefix = 'turnly-origin:';
+
 /// How far from the exported dates a re-export looks for its own events: an
 /// event the user dragged to another day is still found by its tag.
 const int exportSearchMarginDays = 366;
@@ -45,6 +49,7 @@ class ExportEvent {
     required this.end,
     required this.allDay,
     this.segment = 0,
+    this.origin,
   });
 
   /// The Cuadrante calendar (not the phone's) the shift comes from.
@@ -57,6 +62,9 @@ class ExportEvent {
 
   /// 0, or 1 for the second segment of a split shift.
   final int segment;
+
+  /// Who writes it (see [exportOriginPrefix]).
+  final String? origin;
 
   /// «Mañana · M».
   final String title;
@@ -76,8 +84,11 @@ class ExportEvent {
     segment == 0 ? index : index + exportSecondSegmentIndexOffset,
   );
 
-  /// The description written to the phone: one human line and the tag.
-  String get description => '$exportMarkerLine\n$tag';
+  /// The description written to the phone: one human line, the tag and who
+  /// wrote it.
+  String get description => origin == null
+      ? '$exportMarkerLine\n$tag'
+      : '$exportMarkerLine\n$tag\n$exportOriginPrefix$origin';
 
   /// Same shift on the phone: the title and the moments agree (all-day events
   /// only by their day, as platforms disagree on the end).
@@ -105,6 +116,15 @@ final RegExp _tagLine = RegExp(
   r':([^:\s]+):(\d{4}-\d{2}-\d{2}):([^:\s]+):(\d+)$',
 );
 
+String? _originIn(List<String> lines) {
+  for (final line in lines) {
+    if (line.startsWith(exportOriginPrefix)) {
+      return line.substring(exportOriginPrefix.length).trim();
+    }
+  }
+  return null;
+}
+
 String _decodeId(String text) {
   try {
     return Uri.decodeComponent(text);
@@ -115,9 +135,23 @@ String _decodeId(String text) {
 
 /// What the tag in an event description says.
 class ExportTag {
-  const ExportTag(this.calendarId, this.date, this.typeId, this.index);
+  const ExportTag(
+    this.calendarId,
+    this.date,
+    this.typeId,
+    this.index, {
+    this.origin,
+  });
 
+  /// Who wrote the event; `null` for the events of older versions.
+  final String? origin;
   final String calendarId;
+
+  /// Whether the event may be replaced or removed by who owns [origins]: one
+  /// it wrote, or one from before events said who wrote them.
+  bool isFrom(Set<String> origins) =>
+      origin == null || origins.contains(origin);
+
   final CivilDate date;
   final String typeId;
   final int index;
@@ -146,6 +180,7 @@ class ExportTag {
           CivilDate.parse(match.group(2)!),
           _decodeId(match.group(3)!),
           int.parse(match.group(4)!),
+          origin: _originIn(lines),
         );
       } catch (_) {
         return null;
@@ -172,6 +207,7 @@ List<ExportEvent> buildExportEvents(
   required CivilDate to,
   bool includeRest = false,
   bool includeAbsences = false,
+  String? origin,
 }) {
   final out = <ExportEvent>[];
   if (to.isBefore(from)) return out;
@@ -195,6 +231,7 @@ List<ExportEvent> buildExportEvents(
           out.add(
             ExportEvent(
               calendarId: calendarId,
+              origin: origin,
               date: d,
               shiftTypeId: shift.id,
               index: index,
@@ -215,6 +252,7 @@ List<ExportEvent> buildExportEvents(
             out.add(
               ExportEvent(
                 calendarId: calendarId,
+                origin: origin,
                 date: d,
                 shiftTypeId: shift.id,
                 index: index,
@@ -231,6 +269,7 @@ List<ExportEvent> buildExportEvents(
         out.add(
           ExportEvent(
             calendarId: calendarId,
+            origin: origin,
             date: d,
             shiftTypeId: shift.id,
             index: index,
@@ -289,7 +328,9 @@ class ExportPlan {
 /// Only events of the phone calendar [deviceCalendarId] that carry our tag
 /// for [calendarId] and a tag day inside `[from, to]` are ever deleted: the
 /// user's own events, other calendars' exports, events of other phone
-/// calendars and exported days outside the range are never touched. The tag's
+/// calendars and exported days outside the range are never touched, nor the
+/// events another installation wrote (an origin that is not in [ownOrigins];
+/// events with no origin, from older versions, count as ours). The tag's
 /// day is the only criterion, not the day the event sits on now: an event the
 /// user dragged to another date is still replaced. An event
 /// that is already right stays (no churn), one that changed is deleted and
@@ -302,6 +343,7 @@ ExportPlan planExport({
   required String calendarId,
   required CivilDate from,
   required CivilDate to,
+  Set<String> ownOrigins = const {},
 }) {
   final byKey = <String, ExportEvent>{for (final e in desired) e.tag: e};
   final taken = <String>{};
@@ -312,12 +354,17 @@ ExportPlan planExport({
     final tag = ExportTag.parse(event.description);
     if (tag == null ||
         tag.calendarId != calendarId ||
+        !tag.isFrom(ownOrigins) ||
         tag.date.isBefore(from) ||
         tag.date.isAfter(to)) {
       continue;
     }
     final wanted = byKey[tag.key];
-    if (wanted != null && !taken.contains(tag.key) && wanted.matches(event)) {
+    // One of ours from before events were signed is written again, signed.
+    if (wanted != null &&
+        !taken.contains(tag.key) &&
+        wanted.matches(event) &&
+        (wanted.origin == null || tag.origin != null)) {
       taken.add(tag.key);
       unchanged++;
     } else {

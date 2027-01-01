@@ -7,6 +7,7 @@ import '../../calendar/application/week_layout.dart';
 import '../../calendar/presentation/shift_format.dart';
 import '../../holidays/domain/holiday.dart';
 import '../../schedule/domain/schedule_domain.dart';
+import '../application/year_summary.dart';
 
 /// One month of the annual view: its name (tap to open it) over a small grid
 /// with a coloured square per day, starting on the week start the user chose
@@ -25,6 +26,7 @@ class YearMonth extends StatelessWidget {
     required this.weekStart,
     required this.width,
     this.onTap,
+    this.hideAbsences = false,
   });
 
   /// First day of the month.
@@ -42,6 +44,9 @@ class YearMonth extends StatelessWidget {
   /// Opens the month; null in the picture that is shared (nothing to tap).
   final ValueChanged<CivilDate>? onTap;
 
+  /// The shared picture draws the days without their absences.
+  final bool hideAbsences;
+
   static const double _dot = Sp.xs;
 
   @override
@@ -53,10 +58,13 @@ class YearMonth extends StatelessWidget {
     final first = month.firstDayOfMonth;
     // Blank squares before the 1st: the same week start as the month grid.
     final lead = first.differenceInDays(monthGridStart(first, weekStart));
-    final days = schedule.resolveRange(
+    final resolved = schedule.resolveRange(
       first,
       first.addDays(first.daysInMonth - 1),
     );
+    final days = hideAbsences
+        ? [for (final d in resolved) shareableDay(d)]
+        : resolved;
     final rows = ((lead + days.length) / 7).ceil();
     final title = capitalize(
       format.monthName(DateTime(first.year, first.month)),

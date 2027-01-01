@@ -96,10 +96,7 @@ void main() {
 
     test('both boundaries of a multiline note must be whole lines', () {
       const imported = 'Llevar informe\nHablar con Ana';
-      for (final existing in [
-        'No $imported',
-        '$imported mañana',
-      ]) {
+      for (final existing in ['No $imported', '$imported mañana']) {
         expect(
           mergeImportedNote(existing, imported, ConflictPolicy.replace),
           '$existing\n$imported',
@@ -388,6 +385,40 @@ void main() {
         expect(p.isEmpty, isTrue);
         expect(p.newTypes, isEmpty);
       }
+    });
+  });
+
+  group('other hours under one title', () {
+    final events = [
+      for (final day in [4, 6, 8, 11, 15, 18, 20, 22, 25])
+        timed('Mañana QA', CivilDate(2027, 1, day), 7, 15),
+      timed('Mañana QA', const CivilDate(2027, 1, 13), 9, 17),
+    ];
+
+    test('the moved day takes the type of its own group', () {
+      final moved = groupEvents(events).last.key;
+      final p = plan(
+        emptySchedule(),
+        events,
+        mappings: {
+          'manana qa': const MapToType('morning'),
+          moved: const MapToType('afternoon'),
+        },
+      );
+      expect(p.written, 10);
+      expect(ids(p.result, const CivilDate(2027, 1, 13)), 'afternoon');
+      expect(ids(p.result, const CivilDate(2027, 1, 11)), 'morning');
+    });
+
+    test('ignoring the other hours leaves only their days out', () {
+      final p = plan(
+        emptySchedule(),
+        events,
+        mappings: {'manana qa': const MapToType('morning')},
+      );
+      expect(p.written, 9);
+      expect(p.ignoredEvents, 1);
+      expect(ids(p.result, const CivilDate(2027, 1, 13)), '');
     });
   });
 

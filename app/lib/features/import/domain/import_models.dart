@@ -287,12 +287,17 @@ Expansion expandEvents(
         );
       }
     } else {
+      // The same start and end (`DURATION:PT0S`, `DTEND` = `DTSTART`) is no
+      // length, not the 24 hours the calendar reads in two equal times.
+      final noLength =
+          e.endMinute == e.startMinute &&
+          (e.endDate == null || e.endDate == e.startDate);
       out.add(
         EventOccurrence(
           title: clipTitle(e.title),
           date: e.startDate,
           startMinute: e.startMinute,
-          endMinute: e.endMinute,
+          endMinute: noLength ? null : e.endMinute,
           colorValue: e.colorValue,
         ),
       );

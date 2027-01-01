@@ -185,10 +185,11 @@ ImportPlan buildImportPlan({
       return (a.startMinute ?? -1).compareTo(b.startMinute ?? -1);
     });
 
+  final keys = GroupKeys(sorted);
   final wanted = <CivilDate, List<String>>{};
   var ignored = 0;
   for (final o in sorted) {
-    final mapping = mappings[normalizeTitle(o.title)];
+    final mapping = mappings[keys.keyOf(o)];
     final id = switch (mapping) {
       MapToType(:final typeId) => typeId,
       CreateType(:final id) => id,

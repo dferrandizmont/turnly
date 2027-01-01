@@ -5,7 +5,7 @@ The format and how the files are built are in [docs/festivos.md](docs/festivos.m
 
 This file is generated, do not edit it by hand. Regenerate it with `dart run tool/holidays_coverage.dart` from `app/`.
 
-Bundle version: `2026-12-17.17b0fc6c`.
+Bundle version: `2026-12-30.17b0fc6c`.
 
 ## Spain
 
@@ -26,7 +26,7 @@ National: 8 days. Source: [BOE núm. 254, 13.10.2026 — Resolución de 8 de oct
 | Catalunya | 4 | 862 of 947 municipalities (91.0 %) | [DOGC núm. 9816, 16.12.2026 — ORDRE EMT/252/2026, de 14 de desembre, per la qual s'estableix el calendari de festes locals a Catalunya per a l'any 2027 (CVE-DOGC-A-26349020-2026)](https://dogc.gencat.cat/ca/document-del-dogc/?documentId=1061695) |
 | Ceuta | 4 | 1 of 1 municipalities (100.0 %) | [BOCCE núm. 6.666, 3.11.2026, anuncio 731 — Resolución de 28 de octubre de 2026, de la Delegación del Gobierno en Ceuta, por la que se publica la relación de fiestas locales de la Ciudad Autónoma de Ceuta para el año 2027 (acordadas por el Pleno el 29.9.2026)](https://www.ceuta.es/ceuta/component/jdownloads/finish/1983-noviembre/23314-bocce-6666-03-11-2026?Itemid=534) |
 | Comunidad Foral de Navarra | 4 | 241 of 272 municipalities (88.6 %) | [BON núm. 243, 4.12.2026 — Resolución 584/2026, de 19 de noviembre, del director general de Economía Social y Trabajo, por la que se determinan las fiestas locales para el año 2027, con carácter retribuido y no recuperable, en el ámbito de la Comunidad Foral de Navarra](https://bon.navarra.es/es/anuncio/-/texto/2026/243/20) |
-| Comunidad de Madrid | 4 | 171 of 179 municipalities (95.5 %) | [BOCM núm. 299, 14.12.2026 — Resolución de 2 de diciembre de 2026, de la Dirección General de Trabajo, por la que se declaran las Fiestas Laborales de Ámbito Local en la Comunidad de Madrid para el año 2027 (BOCM-20261214-29)](https://www.bocm.es/bocm-20261214-29) |
+| Comunidad de Madrid | 4 | 171 of 179 municipalities (95.5 %) | [BOCM, 14.12.2026 — Resolución de 2 de diciembre de 2026, de la Dirección General de Trabajo, por la que se declaran las Fiestas Laborales de Ámbito Local en la Comunidad de Madrid para el año 2027](https://www.bocm.es/bocm-20261214-29) |
 | Comunitat Valenciana | 4 | 541 of 542 municipalities (99.8 %) | [DOGV núm. 10508, 4.12.2026 — Resolución de 25 de noviembre de 2026, de la Dirección General de Trabajo, Cooperativismo y Seguridad Laboral, por la que se da publicidad a las fiestas laborales de carácter local para el año 2027 correspondientes a los municipios de las tres provincias de la Comunitat Valenciana](https://dogv.gva.es/datos/2026/12/04/pdf/2026_38161_es.pdf) |
 | Extremadura | 4 | 386 of 388 municipalities (99.5 %) | [DOE núm. 207, 27.10.2026 — Resolución de 15 de octubre de 2026, de la Dirección General de Trabajo, por la que se hace público el calendario laboral oficial de fiestas locales para la Comunidad Autónoma de Extremadura durante el año 2027](https://doe.juntaex.es/pdfs/doe/2026/2070o/26062650.pdf) |
 | Galicia | 4 | 313 of 313 municipalities (100.0 %) | [DOG núm. 204, 26.10.2026 — Resolución de 15 de octubre de 2026, de la Secretaría General de Empleo y Relaciones Laborales, por la que se da publicidad a las fiestas laborales de carácter local para el año 2027, correspondientes a los ayuntamientos de las cuatro provincias de la Comunidad Autónoma de Galicia](https://www.xunta.gal/dog/Publicados/2026/20261026/AnuncioG0767-161026-0001_es.html) |

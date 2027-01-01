@@ -2033,7 +2033,7 @@
   "importHowToBody": "LRHSoft or Shifter: in the app, Menu › Calendar backup › Local backup. Then choose that .Shifter file here: it is in your phone’s storage, under Documents › ShifterBackups.\nSupershift: export your shifts to your phone’s calendar and choose “Phone calendar”.",
   "calExportPermissionTitle": "Calendar permission needed",
   "calExportPermissionReadBody": "To import, Turnly needs to read the events in your calendars. It only does so now, while you import, and doesn’t keep anything outside your phone.",
-  "calExportPermissionWriteBody": "To add your shifts, Turnly needs access to your calendars. It only adds or changes its own events, and only when you export. If the calendar you choose syncs with an account (Google, iCloud...), that account will also get the shifts.",
+  "calExportPermissionWriteBody": "To add your shifts, Turnly needs access to your calendars. It only adds or changes its own events, and only when you export or while “Keep up to date” is on. If the calendar you choose syncs with an account (Google, iCloud...), that account will also get the shifts.",
   "calExportPermissionAgainBody": "You haven’t granted permission. Without it we can’t use your calendars, but you can allow it now. If you decline again, you’ll have to turn it on in the system settings.",
   "calExportPermissionAllow": "Allow access",
   "calExportPermissionDeniedTitle": "Calendar access is turned off",
@@ -2128,7 +2128,7 @@
   "importColumnsScrollHint": "Swipe sideways to see all the columns.",
   "importColumnsPreview": "First rows",
   "importMappingTitle": "Which shift does each title match?",
-  "importMappingHelp": "We group the events by title. Choose one of your shifts, create a new one or ignore them.",
+  "importMappingHelp": "We group the events by title and hours. Choose one of your shifts, create a new one or ignore them.",
   "importMappingSummary": "{days, plural, =1{1 day} other{{days} days}} in {groups, plural, =1{1 title} other{{groups} titles}}",
   "@importMappingSummary": {
     "placeholders": {
@@ -2169,6 +2169,10 @@
     }
   },
   "importGroupAllDay": "All day",
+  "importGroupOtherHours": "Same title, different hours",
+  "importGroupTypeHours": "These days will use the hours of your “{name}” shift ({hours}).",
+  "importGroupSomeDays": "On some of these days your “{name}” shift has other hours: the shift’s hours will be used.",
+  "importGroupHoursDropped": "Your “{name}” shift has no hours: these days will be saved without a time.",
   "importGroupExamples": "e.g. {dates}",
   "@importGroupExamples": {
     "placeholders": {
@@ -2458,6 +2462,14 @@
     }
   },
   "calSyncLocked": "To pick another calendar, turn off “Keep up to date” first.",
+  "calSyncSource": "The calendar being kept up to date is “{name}”. What you choose here does not change it.",
+  "@calSyncSource": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "calSyncRunning": "Updating the calendar…",
   "calSyncNoticePermission": "“Keep up to date” has been turned off: Turnly no longer has permission to use your calendar.",
   "calSyncNoticeCalendarGone": "“Keep up to date” has been turned off: the phone calendar is gone or has been renamed.",
@@ -3346,6 +3358,8 @@
   "alarmsNextNone": "No alerts coming up in the next few days.",
   "alarmsNextOff": "Alarms are off.",
   "alarmsScheduledUntil": "Alerts scheduled until {date}",
+  "alarmsSyncFailedTitle": "Alerts not up to date",
+  "alarmsSyncFailedBody": "We couldn’t schedule every alert on this device. One may be missing, or an old one may still ring.",
   "alarmsRenewalTitle": "Shift alerts",
   "alarmsRenewalBody": "Your shift alerts are scheduled until {date}. Open Turnly to schedule the next ones.",
   "alarmsSkipDay": "No alarm this day",

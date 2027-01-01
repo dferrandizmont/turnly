@@ -5643,7 +5643,7 @@ abstract class AppLocalizations {
   /// No description provided for @calExportPermissionWriteBody.
   ///
   /// In es, this message translates to:
-  /// **'Para añadir tus turnos, Turnly necesita acceso a tus calendarios. Solo añade o cambia sus propios eventos, y solo cuando tú exportas. Si el calendario que elijas se sincroniza con una cuenta (Google, iCloud...), esa cuenta también recibirá los turnos.'**
+  /// **'Para añadir tus turnos, Turnly necesita acceso a tus calendarios. Solo añade o cambia sus propios eventos, y solo cuando exportas o mientras tengas activado «Mantener al día». Si el calendario que elijas se sincroniza con una cuenta (Google, iCloud...), esa cuenta también recibirá los turnos.'**
   String get calExportPermissionWriteBody;
 
   /// No description provided for @calExportPermissionAgainBody.
@@ -5883,7 +5883,7 @@ abstract class AppLocalizations {
   /// No description provided for @importMappingHelp.
   ///
   /// In es, this message translates to:
-  /// **'Agrupamos los eventos por título. Elige uno de tus turnos, crea uno nuevo o ignóralos.'**
+  /// **'Agrupamos los eventos por título y horario. Elige uno de tus turnos, crea uno nuevo o ignóralos.'**
   String get importMappingHelp;
 
   /// No description provided for @importMappingSummary.
@@ -5921,6 +5921,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Todo el día'**
   String get importGroupAllDay;
+
+  /// No description provided for @importGroupOtherHours.
+  ///
+  /// In es, this message translates to:
+  /// **'Mismo título, con otro horario'**
+  String get importGroupOtherHours;
+
+  /// No description provided for @importGroupTypeHours.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu tipo «{name}» es de {hours}: estos días tendrán ese horario.'**
+  String importGroupTypeHours(String name, String hours);
+
+  /// No description provided for @importGroupSomeDays.
+  ///
+  /// In es, this message translates to:
+  /// **'En algunos de estos días, tu tipo «{name}» tiene otro horario: se usará el del tipo.'**
+  String importGroupSomeDays(String name);
+
+  /// No description provided for @importGroupHoursDropped.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu tipo «{name}» no tiene horario: estos días se guardarán sin hora.'**
+  String importGroupHoursDropped(String name);
 
   /// No description provided for @importGroupExamples.
   ///
@@ -6449,6 +6473,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Para elegir otro calendario, apaga antes «Mantener al día».'**
   String get calSyncLocked;
+
+  /// No description provided for @calSyncSource.
+  ///
+  /// In es, this message translates to:
+  /// **'Se mantiene al día el calendario «{name}». Lo que elijas aquí no lo cambia.'**
+  String calSyncSource(String name);
 
   /// No description provided for @calSyncRunning.
   ///
@@ -8792,6 +8822,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Avisos programados hasta el {date}'**
   String alarmsScheduledUntil(String date);
+
+  /// Ajustes › Alarmas: la última programación de avisos falló.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos sin actualizar'**
+  String get alarmsSyncFailedTitle;
+
+  /// No description provided for @alarmsSyncFailedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'No hemos podido programar todos los avisos en el dispositivo. Puede que falte alguno o que suene uno antiguo.'**
+  String get alarmsSyncFailedBody;
 
   /// Título de la notificación que avisa, la víspera del último aviso programado, de que hay que abrir la app para programar los siguientes.
   ///

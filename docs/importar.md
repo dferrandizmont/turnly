@@ -74,8 +74,13 @@ Un asistente de pasos (`/ajustes/importar`); según el origen son 4 o 5:
    series que no terminan llegan justo hasta ahí). Un archivo que empieza después de ese horizonte conserva sus
    fechas. Máximo 5 años (si el archivo abarca más, se queda lo más reciente).
 4. **Títulos a turnos**: los eventos se **agrupan por título normalizado** (mayúsculas, tildes, espacios y adornos no
-   cuentan: «Mañana», «MAÑANA », «mañana ☀» son un grupo). Cada grupo enseña cuántos días cubre, su horario más
-   habitual y unos días de ejemplo, y se asocia a:
+   cuentan: «Mañana», «MAÑANA », «mañana ☀» son un grupo). Turnly no guarda horas por día (las horas son las del
+   tipo de turno), así que de cada título se compara **el horario de cada día**: todos sus tramos (uno, o dos si es un
+   turno partido, que son dos eventos). Los días cuyo horario **no es el más habitual** van en **un grupo aparte por
+   cada horario distinto**, marcado «Mismo título, con otro horario» (`GroupKeys`, que comparten la agrupación y el
+   plan de importación). Los del horario más habitual y los eventos de todo el día siguen juntos. El resumen
+   del paso cuenta títulos, no grupos. Cada grupo enseña cuántos días cubre, su horario y unos días de ejemplo, y se
+   asocia a:
    - un tipo de turno que ya existe,
    - **«Crear tipo nuevo»**, con nombre, código libre, horario y color sacados de los eventos (editable),
    - o **«Ignorar»**.
@@ -97,14 +102,35 @@ bajo el otro y nunca se parte una palabra (H-T14-1).
 
 Cada grupo se asocia solo cuando hay una coincidencia clara, por este orden:
 
-1. el título es el nombre del tipo («Mañana») o su código («M»);
+1. el título es el nombre del tipo («Mañana») o su código («M»), o el título es el que escribe la exportación de
+   Turnly, «Nombre · Código», y su nombre es el del tipo (aunque el código haya cambiado);
 2. el título contiene el nombre o el código («Turno mañana», «Turno M»), o el nombre contiene el título («Guardia»
-   para «Guardia 24 h»);
+   para «Guardia 24 h»), **solo si el tipo da a esos días su mismo horario**: un título parecido no basta para
+   cambiarles las horas («Mañana QA» de 7:00 a 15:00 no va a «Mañana» de 6:00 a 14:00; QA 1.4.2, F6);
 3. el horario coincide (mismo inicio y fin, o a menos de 30 min) **y** el grupo cubre al menos 4 días (un «Dentista»
    suelto de 8:00 a 14:00 no es una Mañana).
 
 Un grupo sin coincidencia empieza en «Ignorar»: nunca se crean tipos sin que el usuario lo decida. Lo sugerido lleva la
 marca «Sugerido» hasta que se cambia.
+
+La tarjeta enseña todos los tramos del día. Si el tipo asociado (sugerido o elegido, también uno nuevo editado) no
+daría ese horario, lo avisa, comparando con el horario que el tipo tiene **en cada fecha** del grupo (`shiftTypeOn`: un
+cambio «solo a partir de hoy» deja el anterior en los días pasados): otro horario, otro solo en algunos días, o un tipo
+sin horario (las horas se pierden). Un grupo con mayoría de eventos de todo el día conserva el horario de los que lo
+tienen.
+
+Un tipo que ya se llama como el que se propondría para ese horario («M 09:00–17:00», de una importación anterior; el
+título recortado incluido) y lo sigue teniendo en todas sus fechas se asocia antes que cualquier otro, así que repetir
+la importación no crea otro igual.
+
+Un grupo **con otro horario** solo se asocia a un tipo existente si coincide por título **y** tiene exactamente ese
+horario en todas sus fechas (un día partido, un tipo partido con los dos tramos). Tampoco se propone por horas un tipo
+que no las tenga así en todas. Si no lo hay y el grupo del horario habitual se va a importar, se propone un tipo nuevo, con el horario en el
+nombre («Mañana 09:00–17:00»), que no se crea hasta pulsar «Importar» y se puede cambiar o ignorar. Si el grupo
+habitual está en «Ignorar», este también; y si sus eventos no tienen hora de fin, no se propone tipo (habría que
+inventarla). Los códigos propuestos no repiten ninguno («M2» cuando no queda otro). Al cambiar las fechas puede cambiar el
+horario de un grupo: solo se conserva lo elegido a mano en los grupos cuyo horario sigue siendo el mismo; todo lo
+automático (asociado, tipo propuesto o «Ignorar») se calcula de nuevo.
 
 ### Cómo se traducen los eventos a días
 
@@ -112,6 +138,9 @@ marca «Sugerido» hasta que se cambia.
   uno** (como mucho 366 por evento). El fin de un evento de todo el día es exclusivo (el 19 al 22 son tres días); si
   la plataforma da el fin dentro del último día (iOS) también se cubre.
 - Un evento que **cruza la medianoche** (22:00–06:00) pertenece al **día en que empieza**, como en el motor.
+- Un evento de calendario que acaba en el mismo momento en que empieza (`DURATION:PT0S`, o `DTEND` igual a `DTSTART`)
+  cuenta como **sin hora de fin**, no como 24 h; una guardia de 24 h acaba al día siguiente. Un CSV no trae fecha de
+  fin: ahí dos horas iguales son 24 h.
 - Un día con varios eventos recibe varios turnos, en orden de hora (los de todo el día primero), sin repetir.
 - Como al pintar, si el resultado coincide con lo que da la rotación no se guarda excepción, y la nota del día se
   conserva. Si los turnos del día ya eran esos, no cuenta como conflicto ni se escribe.
@@ -135,6 +164,8 @@ Entiende:
 - Fechas `VALUE=DATE` (todo el día), fecha y hora **flotantes** (hora del móvil), con **`Z`** (UTC) y con **`TZID`**
   (Europe/Madrid y cualquier zona de la base de datos de zonas, más los nombres de Windows habituales como
   «Romance Standard Time»). Las horas se pasan a la zona del móvil; una zona desconocida se lee como hora del móvil.
+  El rango de fechas que se propone se calcula con los días ya convertidos (un `...T230000Z` es el día siguiente en
+  Madrid).
 - Escapes `\n`, `\,`, `\;`, `\\`.
 - **`RRULE`** con `FREQ=DAILY|WEEKLY|MONTHLY`, `INTERVAL`, `COUNT`, `UNTIL`, `BYDAY` (con ordinales en mensual:
   `1MO`, `-1FR`), `BYMONTHDAY` (también negativos), `BYMONTH` y `WKST`; `EXDATE` (con hora o de todo el día) y
@@ -144,8 +175,11 @@ Entiende:
   demás.
 
 No entiende (el evento cuenta una sola vez, el primer día, y el asistente lo avisa): `FREQ=YEARLY` y las demás,
-`BYSETPOS`, `BYWEEKNO`, `BYYEARDAY`, intervalos fuera de 1 a 1000, y listas `BYDAY` / `BYMONTHDAY` / `BYMONTH` más
-largas de lo razonable (ver abajo). `RDATE` se ignora. `UNTIL` se compara por su fecha. En las listas `BY...` lo
+`BYSETPOS`, `BYWEEKNO`, `BYYEARDAY`, `BYDAY` con ordinal fuera de las mensuales, `BYMONTHDAY` en semanales, varias
+horas, minutos o segundos (`BYHOUR=8,20`), intervalos fuera de 1 a 1000, y listas `BYDAY` / `BYMONTHDAY` / `BYMONTH` más
+largas de lo razonable (ver abajo). `RDATE` se ignora. Un `UNTIL` con hora es un instante (en UTC si acaba en
+`Z`; si no, en el reloj de la serie) y no entra nada que empiece después; sin hora, o en una serie de todo el día, es
+el último día. En las listas `BY...` lo
 repetido cuenta una vez.
 
 ### Límites
@@ -230,6 +264,14 @@ puede representar) se salta; nunca aborta la importación.
   en un evento de otro calendario del móvil no se toca. No se exige que el tipo siga existiendo (los eventos de un
   tipo borrado se limpian igual). Los eventos del usuario, los de otra exportación y los de días fuera del rango no
   se tocan.
+- **Quién lo escribió**: debajo de la etiqueta va una línea `turnly-origin:<16 hex>` (`data/export_origin.dart`), un
+  resumen del id y la fecha de creación del calendario de Turnly. La etiqueta sola no distingue dos instalaciones
+  (todas tienen un calendario `main` y los mismos tipos de fábrica). Un evento firmado por otro **no se toca**, ni al
+  exportar ni al «Borrar todo»; uno sin firma (versiones anteriores, que ignoran esa línea) sigue contando como propio y
+  la siguiente exportación lo vuelve a escribir firmado (aunque fuera el evento idéntico de otra persona sin actualizar).
+  La fecha de creación viaja en la copia, así que restaurarla, también en otro móvil, conserva la firma;
+  `calendarSync.origins` guarda además, antes de la primera escritura, con qué firmas ha escrito este móvil: por si se
+  restaura otra copia o se borra el calendario. Límites de la firma: `docs/calendario-del-movil.md`.
 - **Eventos movidos**: la búsqueda mira ±366 días alrededor de las fechas, no solo dentro: un evento que el usuario
   arrastró a otra fecha sigue teniendo su etiqueta y se sustituye en vez de dejar una segunda copia. El único
   criterio para borrar es el día de la etiqueta.
@@ -386,8 +428,12 @@ aviso de después de importar («Se han importado N días… · Deshacer») repi
   `/ajustes/importar` acepta un `PickedImportFile` como `extra` y empieza a leerlo. Falta enchufar el aviso nativo de
   Android (filtro de intents) y el de iOS, que ya existen para `.turnly` y `.cuadrante` (`docs/copia-de-seguridad.md`) y se
   amplían en la fase del Mac.
-- Un grupo con el mismo título pero horarios distintos (un «Turno» de 6 a 14 y otro de 14 a 22) se asocia a **un**
-  solo tipo; se ve en el horario más habitual del grupo. Si importa, separarlos en el calendario de origen.
+- Un mismo título con horarios distintos (un «Turno» unos días de 6 a 14 y otros de 14 a 22, o un día movido de una
+  serie con `RECURRENCE-ID`) sale en un grupo por horario, para que cada día conserve sus horas. Los eventos de todo el día van
+  con el horario más habitual; si son mayoría, ese grupo sigue siendo de todo el día.
+- **Límite: un turno partido cuyo segundo tramo empieza pasada la medianoche** (de 20 a 23 y de 1 a 3) no vuelve como
+  uno: la exportación pone el segundo tramo en el día siguiente y al importarlo cuenta en ese día, así que los horarios
+  salen mal repartidos entre los días.
 - El formato de exportación (título, línea «Creado con Turnly» y etiqueta) es parte del contrato: la etiqueta
   `cuadrante:v1` no se cambia, y la primera línea antigua «Creado con Cuadrante» se sigue reconociendo siempre. Las exportaciones hechas antes de codificar los ids siguen
   reconociéndose (un id normal se escribe igual).

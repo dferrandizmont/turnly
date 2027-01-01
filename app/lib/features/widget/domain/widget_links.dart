@@ -6,24 +6,39 @@ import '../../schedule/domain/civil_date.dart';
 const String kWidgetLinkScheme = 'cuadrante';
 const String kWidgetLinkHost = 'widget';
 
+/// Query parameter that names the calendar the widget was drawn from.
+const String kWidgetLinkCalendar = 'calendar';
+
 /// The link a widget cell for [date] opens.
-Uri widgetDayLink(CivilDate date) => Uri(
-  scheme: kWidgetLinkScheme,
-  host: kWidgetLinkHost,
-  pathSegments: ['day', date.toIso()],
-);
+Uri widgetDayLink(CivilDate date, {String? calendarId}) =>
+    _link(['day', date.toIso()], calendarId);
 
 /// The link the header of the month widget opens
 /// (`cuadrante://widget/month/2026-10`): the month, with no day sheet.
-Uri widgetMonthLink(CivilDate month) => Uri(
+Uri widgetMonthLink(CivilDate month, {String? calendarId}) =>
+    _link(['month', month.toIso().substring(0, 7)], calendarId);
+
+Uri _link(List<String> path, String? calendarId) => Uri(
   scheme: kWidgetLinkScheme,
   host: kWidgetLinkHost,
-  pathSegments: ['month', month.toIso().substring(0, 7)],
+  pathSegments: path,
+  queryParameters: calendarId == null
+      ? null
+      : {kWidgetLinkCalendar: calendarId},
 );
+
+String? _calendarOf(Uri uri) {
+  try {
+    final id = uri.queryParameters[kWidgetLinkCalendar];
+    return id == null || id.isEmpty ? null : id;
+  } on FormatException {
+    return null;
+  }
+}
 
 /// What a tap on a widget asks the app to do.
 class WidgetTarget {
-  const WidgetTarget(this.day, {this.month});
+  const WidgetTarget(this.day, {this.month, this.calendarId});
 
   /// The day to open, or null to just open the app (the "open the app"
   /// message and the cells of the stale widget carry no day).
@@ -32,6 +47,10 @@ class WidgetTarget {
   /// The month to show (its 1st) when the link names a month and no day
   /// (the header of the month widget); null otherwise.
   final CivilDate? month;
+
+  /// The calendar the widget showed; null in the links of widgets drawn by an
+  /// earlier version.
+  final String? calendarId;
 }
 
 /// Reads a widget link; null when [uri] is not one of ours (links can come
@@ -49,7 +68,7 @@ WidgetTarget? widgetLinkTarget(Uri? uri, {required CivilDate today}) {
     try {
       final day = CivilDate.parse(segments[1]);
       return isLinkYearInRange(day.year, today)
-          ? WidgetTarget(day)
+          ? WidgetTarget(day, calendarId: _calendarOf(uri))
           : const WidgetTarget(null);
     } on FormatException {
       return const WidgetTarget(null);
@@ -64,7 +83,11 @@ WidgetTarget? widgetLinkTarget(Uri? uri, {required CivilDate today}) {
         month != null &&
         month >= 1 &&
         month <= 12) {
-      return WidgetTarget(null, month: CivilDate(year, month, 1));
+      return WidgetTarget(
+        null,
+        month: CivilDate(year, month, 1),
+        calendarId: _calendarOf(uri),
+      );
     }
   }
   return const WidgetTarget(null);

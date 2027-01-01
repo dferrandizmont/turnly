@@ -40,6 +40,7 @@ WidgetSnapshot buildWidgetSnapshot({
   int days = kWidgetDays,
   int weekStart = DateTime.monday,
   DateTime? generatedAt,
+  String? calendarId,
 }) {
   assert(days >= 1, 'a timeline needs at least one day');
   assert(
@@ -57,6 +58,7 @@ WidgetSnapshot buildWidgetSnapshot({
     timeZone: timeZone,
     days: days,
     generatedAt: (generatedAt ?? DateTime.now()).toUtc(),
+    calendarId: calendarId,
   );
 }
 
@@ -160,6 +162,7 @@ class _Builder {
     required String timeZone,
     required int days,
     required DateTime generatedAt,
+    String? calendarId,
   }) {
     final out = [for (var i = 0; i < days; i++) _buildDay(today.addDays(i))];
     final start = today.addDays(1 - today.weekday);
@@ -179,6 +182,7 @@ class _Builder {
       generatedAt: generatedAt,
       timeZone: timeZone,
       locale: strings.locale,
+      calendarId: calendarId,
       firstDate: today.toIso(),
       lastDate: today.addDays(days - 1).toIso(),
       staleTitle: strings.staleTitle,

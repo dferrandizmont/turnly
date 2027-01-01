@@ -135,6 +135,28 @@ void main() {
       expect(expandIcs(doc, _wide).occurrences, hasLength(1));
     });
 
+    test('a zero length is no end, not 24 hours', () {
+      final doc = parseIcs(
+        ics([
+          event(['DTSTART:20261019T080000', 'DURATION:PT0S', 'SUMMARY:A']),
+          event([
+            'DTSTART:20261020T080000',
+            'DTEND:20261020T080000',
+            'SUMMARY:B',
+          ]),
+          event([
+            'DTSTART:20261021T080000',
+            'DTEND:20261022T080000',
+            'SUMMARY:C',
+          ]),
+          event(['DTSTART:20261023T080000', 'DURATION:P1D', 'SUMMARY:D']),
+        ]),
+      );
+      final occurrences = expandIcs(doc, _wide).occurrences;
+      expect(occurrences.map((o) => o.startMinute), everyElement(8 * 60));
+      expect(occurrences.map((o) => o.endMinute), [null, null, 8 * 60, 8 * 60]);
+    });
+
     test('366 days is still accepted', () {
       final doc = parseIcs(
         ics([

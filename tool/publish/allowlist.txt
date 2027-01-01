@@ -405,6 +405,7 @@ app/lib/features/calendar/presentation/today_card.dart
 app/lib/features/calendar_export/application/device_calendar_providers.dart
 app/lib/features/calendar_export/application/export_controller.dart
 app/lib/features/calendar_export/data/calendar_exporter.dart
+app/lib/features/calendar_export/data/export_origin.dart
 app/lib/features/calendar_export/data/plugin_device_calendar_api.dart
 app/lib/features/calendar_export/domain/device_calendar_api.dart
 app/lib/features/calendar_export/domain/export_events.dart
@@ -733,8 +734,11 @@ app/test/features/calendar/upgrade_paint_persistence_test.dart
 app/test/features/calendar/week_layout_test.dart
 app/test/features/calendar/week_start_test.dart
 app/test/features/calendar_export/calendar_exporter_test.dart
+app/test/features/calendar_export/calendar_sync_race_test.dart
 app/test/features/calendar_export/export_hardening_test.dart
 app/test/features/calendar_export/export_motion_test.dart
+app/test/features/calendar_export/export_options_isolation_test.dart
+app/test/features/calendar_export/export_origin_test.dart
 app/test/features/calendar_export/export_report_test.dart
 app/test/features/calendar_export/export_screen_hardening_test.dart
 app/test/features/calendar_export/export_screen_test.dart
@@ -764,7 +768,9 @@ app/test/features/holidays/holidays_settings_test.dart
 app/test/features/import/csv_hardening_test.dart
 app/test/features/import/csv_parser_test.dart
 app/test/features/import/device_events_test.dart
+app/test/features/import/exported_titles_test.dart
 app/test/features/import/grouping_test.dart
+app/test/features/import/hours_review_test.dart
 app/test/features/import/ics_hardening_test.dart
 app/test/features/import/ics_parser_test.dart
 app/test/features/import/import_apply_test.dart
@@ -774,6 +780,7 @@ app/test/features/import/import_file_flow_test.dart
 app/test/features/import/import_hardening_flow_test.dart
 app/test/features/import/import_layout_test.dart
 app/test/features/import/import_plan_test.dart
+app/test/features/import/import_saved_flow_test.dart
 app/test/features/import/import_support.dart
 app/test/features/import/import_ui_support.dart
 app/test/features/import/lrhsoft_flow_test.dart
@@ -782,6 +789,7 @@ app/test/features/import/lrhsoft_reader_test.dart
 app/test/features/import/lrhsoft_support.dart
 app/test/features/import/new_type_split_test.dart
 app/test/features/import/notes_only_flow_test.dart
+app/test/features/import/split_shift_import_test.dart
 app/test/features/onboarding/onboarding_a11y_test.dart
 app/test/features/onboarding/onboarding_compact_test.dart
 app/test/features/onboarding/onboarding_data_test.dart
@@ -847,6 +855,7 @@ app/test/features/summary/domain/month_summary_test.dart
 app/test/features/summary/domain/summary_range_test.dart
 app/test/features/summary/month_image_test.dart
 app/test/features/summary/offscreen_image_test.dart
+app/test/features/summary/shared_image_absences_test.dart
 app/test/features/summary/summary_extras_test.dart
 app/test/features/summary/summary_format_test.dart
 app/test/features/summary/summary_layout_test.dart
@@ -863,6 +872,7 @@ app/test/features/widget/widget_sync_service_test.dart
 app/test/features/widget/widget_sync_test.dart
 app/test/features/widget/widget_upcoming_snapshot_test.dart
 app/test/features/year/shared_images_cleanup_test.dart
+app/test/features/year/year_image_test.dart
 app/test/features/year/year_month_layout_test.dart
 app/test/features/year/year_view_test.dart
 app/test/fixtures/golden_backup/golden_v1.cuadrante
@@ -1366,6 +1376,7 @@ app/test/features/reports/csv_writer_test.dart
 app/test/features/reports/pdf_renderer_test.dart
 app/test/features/reports/report_fixtures.dart
 app/test/features/reports/report_model_test.dart
+app/test/features/reports/report_money_history_test.dart
 app/test/features/reports/report_place_extra_test.dart
 app/test/features/reports/report_sheet_test.dart
 app/test/features/schedule/domain/day_kind_test.dart

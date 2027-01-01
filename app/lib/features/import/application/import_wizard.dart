@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/diagnostics/crash_reporting.dart';
@@ -58,8 +59,10 @@ class ImportWizardState {
     this.groups = const [],
     this.mappings = const {},
     this.suggested = const {},
+    this.chosen = const {},
     this.policy = ConflictPolicy.replace,
     this.applying = false,
+    this.applyingPlan,
   });
 
   final ImportSourceKind? source;
@@ -108,8 +111,16 @@ class ImportWizardState {
 
   /// Groups whose mapping is still the automatic suggestion.
   final Set<String> suggested;
+
+  /// Groups whose mapping the person chose. Only these outlive a new range;
+  /// every automatic one is worked out again.
+  final Set<String> chosen;
   final ConflictPolicy policy;
   final bool applying;
+
+  /// The plan being written while [applying]: the calendar in memory already
+  /// holds it, so the preview must not work it out again.
+  final ImportPlan? applyingPlan;
 
   List<ImportStep> get steps => switch (source) {
     null => const [ImportStep.source],
@@ -175,8 +186,10 @@ class ImportWizardState {
     List<EventGroup>? groups,
     Map<String, GroupMapping>? mappings,
     Set<String>? suggested,
+    Set<String>? chosen,
     ConflictPolicy? policy,
     bool? applying,
+    ImportPlan? applyingPlan,
   }) => ImportWizardState(
     source: source ?? this.source,
     step: step ?? this.step,
@@ -200,8 +213,12 @@ class ImportWizardState {
     groups: groups ?? this.groups,
     mappings: mappings ?? this.mappings,
     suggested: suggested ?? this.suggested,
+    chosen: chosen ?? this.chosen,
     policy: policy ?? this.policy,
     applying: applying ?? this.applying,
+    applyingPlan: (applying ?? this.applying)
+        ? applyingPlan ?? this.applyingPlan
+        : null,
   );
 }
 
@@ -256,8 +273,8 @@ ImportRange defaultFileRange(IcsDocument document, CivilDate today) {
 
 // The closures below hold only the data they work on, so they can cross to a
 // background isolate.
-Future<IcsDocument> _readIcs(ImportRunner run, Uint8List bytes) =>
-    run(() => readIcsFile(bytes));
+Future<IcsDocument> _readIcs(ImportRunner run, Uint8List bytes, String zone) =>
+    run(() => readIcsFile(bytes, targetZone: zone));
 
 /// The table of a CSV and the columns guessed for it, both worked out in the
 /// background.
@@ -503,7 +520,10 @@ class ImportWizard extends Notifier<ImportWizardState> {
           step: ImportStep.range,
         );
       } else if (kind == ImportFileKind.ics) {
-        final document = await _bounded(_readIcs(run, bytes));
+        // Before the default range: its days are those of the phone's zone.
+        final zone = await ref.read(importTimeZoneProvider)();
+        if (!ref.mounted) return;
+        final document = await _bounded(_readIcs(run, bytes, zone));
         if (!ref.mounted) return;
         if (document.events.isEmpty) {
           throw const ImportException(ImportProblem.noEvents);
@@ -683,6 +703,8 @@ class ImportWizard extends Notifier<ImportWizardState> {
 
   /// Groups [occurrences] and gives each group its first mapping: what the
   /// user chose before for the same title, else the suggestion, else ignore.
+  /// A group with other hours whose title is imported and has no type with
+  /// those hours starts as a new type.
   Future<void> _setOccurrences(
     List<EventOccurrence> occurrences, {
     required bool truncated,
@@ -700,22 +722,41 @@ class ImportWizard extends Notifier<ImportWizardState> {
     // match none of yours start as new types (editable, or «Ignorar») instead
     // of being left out. Calendar events are not shifts, so they never do.
     final createsByDefault = state.source == ImportSourceKind.lrhsoftFile;
-    final drafts = <ShiftTypeDraft>[];
-    for (final group in groups) {
-      final before = state.mappings[group.key];
+    final kept = _keptMappings(groups);
+    final drafts = <ShiftTypeDraft>[
+      for (final mapping in kept.values)
+        if (mapping is CreateType) mapping.draft,
+    ];
+    // Usual hours first: a group with other hours looks at theirs.
+    for (final group in [
+      ...groups.where((g) => !g.isVariant),
+      ...groups.where((g) => g.isVariant),
+    ]) {
+      final before = kept[group.key];
       if (before != null) {
         mappings[group.key] = before;
-        if (state.suggested.contains(group.key)) suggested.add(group.key);
         continue;
       }
-      final suggestion = suggestMapping(group, palette);
-      if (suggestion == null && createsByDefault) {
+      final suggestion = suggestMapping(
+        group,
+        palette,
+        schedule: ref.read(scheduleControllerProvider).schedule,
+      );
+      final usual = mappings[group.titleKey];
+      if (suggestion != null) {
+        mappings[group.key] = MapToType(suggestion.type.id);
+        suggested.add(group.key);
+      } else if (createsByDefault ||
+          (group.isVariant &&
+              // With no end there are no hours to create a type from.
+              group.hasEnds &&
+              (usual is MapToType || usual is CreateType))) {
         final draft = draftFromGroup(
           group,
           existing: palette,
           alsoTaken: drafts,
           palette: _editorColors,
-          keepSourceColor: true,
+          keepSourceColor: createsByDefault,
         );
         drafts.add(draft);
         mappings[group.key] = CreateType(
@@ -723,11 +764,8 @@ class ImportWizard extends Notifier<ImportWizardState> {
           draft,
         );
         suggested.add(group.key);
-      } else if (suggestion == null) {
-        mappings[group.key] = const IgnoreGroup();
       } else {
-        mappings[group.key] = MapToType(suggestion.type.id);
-        suggested.add(group.key);
+        mappings[group.key] = const IgnoreGroup();
       }
     }
     state = state.copyWith(
@@ -738,8 +776,23 @@ class ImportWizard extends Notifier<ImportWizardState> {
       groups: groups,
       mappings: mappings,
       suggested: suggested,
+      chosen: kept.keys.toSet(),
       step: target,
     );
+  }
+
+  /// The choices of the person that still hold for [groups]: those of the
+  /// groups whose hours are the same (a new range can make others the usual
+  /// ones).
+  Map<String, GroupMapping> _keptMappings(List<EventGroup> groups) {
+    const sameHours = ListEquality<(int, int?)>();
+    final old = {for (final g in state.groups) g.key: g};
+    return {
+      for (final g in groups)
+        if (state.chosen.contains(g.key))
+          if (sameHours.equals(old[g.key]!.hours, g.hours))
+            g.key: state.mappings[g.key]!,
+    };
   }
 
   // ---- mapping --------------------------------------------------------------
@@ -748,6 +801,7 @@ class ImportWizard extends Notifier<ImportWizardState> {
     state = state.copyWith(
       mappings: {...state.mappings, key: mapping},
       suggested: {...state.suggested}..remove(key),
+      chosen: {...state.chosen, key},
     );
   }
 
@@ -794,8 +848,11 @@ class ImportWizard extends Notifier<ImportWizardState> {
     ];
   }
 
-  void setPolicy(ConflictPolicy policy) =>
-      state = state.copyWith(policy: policy);
+  void setPolicy(ConflictPolicy policy) {
+    // What is being written was planned with the choice of that moment.
+    if (state.applying) return;
+    state = state.copyWith(policy: policy);
+  }
 
   // ---- the end ----------------------------------------------------------------
 
@@ -809,20 +866,23 @@ class ImportWizard extends Notifier<ImportWizardState> {
   );
 
   /// Applies the import as ONE undoable step on the calendar being shown.
-  /// `null` when there was nothing to write.
-  ImportOutcome? apply() {
+  /// The result comes once it is stored: `null` when there was nothing to
+  /// write or the write failed (nothing of it is kept).
+  Future<ImportOutcome?> apply() async {
     if (state.applying) return null;
     state = state.copyWith(applying: true);
     try {
       ImportPlan? planned;
-      final step = ref.read(scheduleControllerProvider.notifier).applyPlanned((
-        current,
-      ) {
+      final schedule = ref.read(scheduleControllerProvider.notifier);
+      final step = schedule.applyPlanned((current) {
         planned = plan(current);
         return (change: planned!.change, newTypes: planned!.newTypes);
       });
       final done = planned;
       if (step == null || done == null) return null;
+      final notesOnly = state.mappedDays == 0;
+      state = state.copyWith(applyingPlan: done);
+      if (!await schedule.stepSaved(step)) return null;
       return ImportOutcome(
         step: step,
         days: done.written,
@@ -830,7 +890,7 @@ class ImportWizard extends Notifier<ImportWizardState> {
         newTypeIds: [for (final t in done.newTypes) t.id],
         firstDay: done.changedDates.first,
         notes: done.notesWritten,
-        notesOnly: state.mappedDays == 0,
+        notesOnly: notesOnly,
       );
     } catch (error, stack) {
       _fail(error, stack);
@@ -855,6 +915,7 @@ final importWizardProvider =
 /// groups or importable notes.
 final importPlanProvider = Provider.autoDispose<ImportPlan?>((ref) {
   final wizard = ref.watch(importWizardProvider);
+  if (wizard.applyingPlan case final plan?) return plan;
   if (wizard.groups.isEmpty && !wizard.hasImportableNotes) return null;
   final schedule = ref.watch(
     scheduleControllerProvider.select((s) => s.schedule),

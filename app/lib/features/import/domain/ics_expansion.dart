@@ -75,6 +75,28 @@ class IcsZones {
     return _locations[zone] = found;
   }
 
+  /// The moment [time] (which must have a time of day) names. A floating
+  /// time, or one of an unknown zone, is the clock of the target zone.
+  DateTime instant(IcsTime time) {
+    final date = time.date;
+    final hour = time.minute! ~/ 60;
+    final minute = time.minute! % 60;
+    final utc = DateTime.utc(date.year, date.month, date.day, hour, minute);
+    final zone = time.zone;
+    if (zone == 'UTC') return utc;
+    final named = zone == null || zone == targetZone ? null : _location(zone);
+    final location = named ?? _targetLocation;
+    if (location == null) return utc;
+    return tz.TZDateTime(
+      location,
+      date.year,
+      date.month,
+      date.day,
+      hour,
+      minute,
+    );
+  }
+
   /// [time] (which must have a time of day) on the wall clock of the target
   /// zone.
   ({CivilDate date, int minute}) toLocal(IcsTime time) {
@@ -132,6 +154,30 @@ const Map<String, String> _windowsZones = {
   'GMT': 'UTC',
   'Z': 'UTC',
 };
+
+/// Whether the occurrence of a series that falls on [day] (in the zone of its
+/// [start]) begins after the `UNTIL` of [rule]. A limit with a time is an
+/// instant; without one, or for an all-day series, it is a day.
+bool startsAfterUntil(
+  RecurrenceRule rule,
+  IcsTime start,
+  CivilDate day,
+  IcsZones zones,
+) {
+  final until = rule.until;
+  if (until == null) return false;
+  final minute = rule.untilMinute;
+  if (minute == null || start.allDay) return day.isAfter(until);
+  final limit = IcsTime(
+    until,
+    minute: minute,
+    // A limit without `Z` is on the clock of the series.
+    zone: rule.untilUtc ? 'UTC' : start.zone,
+  );
+  return zones
+      .instant(IcsTime(day, minute: start.minute, zone: start.zone))
+      .isAfter(zones.instant(limit));
+}
 
 int _wallMinutes(CivilDate date, int minute) => date.epochDay * 1440 + minute;
 
@@ -229,7 +275,11 @@ bool _expandEvent(
       exTimes.add(_instanceKey(local.date, local.minute));
     }
   }
-  final skipped = replaced[event.uid] ?? const <String>{};
+  // Only the series loses the replaced occurrence: the event that replaces it
+  // may keep its very start (a new end or a new name).
+  final skipped = event.recurrenceId == null
+      ? replaced[event.uid] ?? const <String>{}
+      : const <String>{};
 
   // The days of the event in its own zone.
   final int span;
@@ -267,6 +317,8 @@ bool _expandEvent(
 
   for (final day in starts) {
     if (day.isBefore(windowFrom) || day.isAfter(windowTo)) continue;
+    final rule = event.rule;
+    if (rule != null && startsAfterUntil(rule, start, day, zones)) continue;
     if (raws.length >= generationBudget) return true;
     if (start.allDay) {
       if (exDays.contains(day.toIso()) || skipped.contains(day.toIso())) {

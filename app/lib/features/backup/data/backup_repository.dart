@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:path/path.dart' as p;
 
 import '../../../core/database/app_database.dart';
 import '../../calendar_export/data/calendar_sync_repository.dart'
@@ -193,6 +194,7 @@ class BackupRepository {
     BackupData data, {
     Map<String, Uint8List> attachmentFiles = const {},
     bool verified = false,
+    void Function(String name)? onSafetyCopy,
   }) async {
     data.validate();
     final files = await _checkedAttachmentFiles(
@@ -205,6 +207,7 @@ class BackupRepository {
       data,
     ).upgradedOvertime().upgradedSwapApplications()..validate();
     final safety = await _writeSafetyCopy();
+    onSafetyCopy?.call(safety.name);
     final written = await _writeAttachmentFiles(safe, files);
     try {
       await _replaceAll(_db, safe);
@@ -214,9 +217,17 @@ class BackupRepository {
       await _deleteFiles(written);
       rethrow;
     }
-    // The files the safety copy had to leave out are not swept: the copy is
-    // the way back, and it does not hold them.
-    await _sweepAttachmentFiles(keep: safety.skippedPaths);
+    // The tables are replaced: from here nothing may make the restore look
+    // like it did not happen (the caller would skip its refreshes and keep
+    // the undo histories of the replaced data).
+    try {
+      // The files the safety copy had to leave out are not swept: the copy is
+      // the way back, and it does not hold them.
+      await _sweepAttachmentFiles(keep: safety.skippedPaths);
+    } catch (error) {
+      // The leftovers go with the sweep of the next start.
+      debugPrint('Backup: attachments not swept (${error.runtimeType})');
+    }
     return [
       ...safety.warnings,
       if (safe.hasSwapApplicationRecovery) const SwapApplicationsSkipped(),
@@ -490,7 +501,9 @@ class BackupRepository {
   /// going on would lose it for good. That restore is refused before anything
   /// is written or changed ([BrokenAttachments]); trying again once the file
   /// reads works.
-  Future<({List<BackupWarning> warnings, Set<String> skippedPaths})>
+  Future<
+    ({String name, List<BackupWarning> warnings, Set<String> skippedPaths})
+  >
   _writeSafetyCopy() async {
     final now = _now();
     final current = await readAll();
@@ -533,7 +546,11 @@ class BackupRepository {
       keepSafetyCopies,
       protect: file,
     );
-    return (warnings: encoding.warnings, skippedPaths: skippedPaths);
+    return (
+      name: p.basename(file.path),
+      warnings: encoding.warnings,
+      skippedPaths: skippedPaths,
+    );
   }
 
   static AppDatabase _openMemoryDatabase() {

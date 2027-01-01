@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:cuadrante/core/bootstrap/bootstrap.dart';
 import 'package:cuadrante/core/router.dart';
@@ -12,12 +13,17 @@ import 'package:cuadrante/features/backup/data/icloud_backup_store.dart';
 import 'package:cuadrante/features/backup/data/platform_backup_channel.dart';
 import 'package:cuadrante/features/backup/domain/backup_codec.dart';
 import 'package:cuadrante/features/backup/domain/backup_data.dart';
+import 'package:cuadrante/features/notes/application/notes_providers.dart';
+import 'package:cuadrante/features/notes/data/attachment_store.dart';
+import 'package:cuadrante/features/notes/domain/day_task.dart';
 import 'package:cuadrante/features/notes/domain/note_attachment.dart';
+import 'package:cuadrante/features/notes/presentation/attachment_history.dart';
 import 'package:cuadrante/features/backup/domain/schedule_fingerprint.dart';
 import 'package:cuadrante/features/calendar/application/schedule_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 import '../../support/app_harness.dart';
 import 'backup_test_support.dart';
@@ -467,6 +473,33 @@ void main() {
       expect(h.channel.protection, [true]);
     });
 
+    testWidgets('"Volver a como estaba" goes back to the copy of that '
+        'restore even if the clock went back', (tester) async {
+      var now = harnessNow;
+      final h = BackupUiHarness(tester);
+      final app = await h.open(clock: () => now);
+      final first = await app.real(
+        () => makeRepository(app.database, h.backups).readAll(),
+      );
+
+      await importFile(tester, h, golden);
+      await confirm(tester);
+
+      // An hour back: the next safety copy is dated before the first one.
+      now = harnessNow.subtract(const Duration(hours: 1));
+      app.container.read(routerProvider).go(AppRoutes.settingsBackup);
+      await pumpIo(tester, until: key('backup-import'));
+      await importFile(tester, h, BackupUiHarness.fileOf(first));
+      await confirm(tester);
+      expect(await digest(app, h), isNot(digestOf(golden)));
+
+      await tester.tap(find.text('Volver a como estaba'));
+      await pumpIo(tester, until: key('restore-preview'));
+      await confirm(tester);
+
+      expect(await digest(app, h), digestOf(golden));
+    });
+
     testWidgets('a copy of the phone is restorable with "Restaurar esta"', (
       tester,
     ) async {
@@ -499,6 +532,110 @@ void main() {
       expect(await digest(app, h), originalDigest);
     });
   });
+
+  Future<void> undoCannotErase(
+    WidgetTester tester, {
+    required bool cleanupFails,
+  }) async {
+    final h = BackupUiHarness(tester);
+    final app = await h.open(
+      extraOverrides: [
+        if (cleanupFails)
+          attachmentStoreProvider.overrideWith(
+            (ref) async => _UnlistableStore(
+              Directory(p.join(h.root.path, 'attachments')),
+            ),
+          ),
+      ],
+    );
+    const day = DayKey('main', harnessToday);
+    final tasks = app.container.read(dayTasksRepositoryProvider);
+    final history = app.container.read(dayTaskListProvider);
+    Future<List<String>> titles() async => [
+      for (final t in await app.real(
+        () => tasks.forDay(day.calendarId, day.date),
+      ))
+        t.title,
+    ];
+
+    // The file: a task B on a day that is empty on this phone.
+    await app.real(() async {
+      await tasks.save(
+        DayTask(
+          id: 'task-b',
+          calendarId: day.calendarId,
+          date: day.date,
+          title: 'B',
+          sortOrder: 0,
+          createdAt: 1,
+          updatedAt: 1,
+        ),
+      );
+    });
+    final file = BackupUiHarness.fileOf(
+      await app.real(
+        () => makeRepository(app.database, h.backups).readAll(),
+      ),
+    );
+    await app.real(() => tasks.delete('task-b'));
+    // Task A is added and an attachment removed here: both can be undone.
+    await app.real(() => history.add(day.calendarId, day.date, 'A'));
+    app.container
+        .read(dayAttachmentHistoryProvider.notifier)
+        .remember(
+          day,
+          RemovedAttachment(
+            attachment: NoteAttachment(
+              id: 'att-1',
+              calendarId: day.calendarId,
+              date: day.date,
+              kind: AttachmentKind.photo,
+              relativePath: 'attachments/att-1.jpg',
+              mimeType: 'image/jpeg',
+              sizeBytes: 1,
+              sha256: 'a' * 64,
+              createdAt: 1,
+            ),
+            bytes: Uint8List(1),
+          ),
+        );
+    // A day sheet left open under the preview keeps its list alive.
+    final open = app.container.listen(dayTasksProvider(day), (_, _) {});
+    addTearDown(open.close);
+    await pumpIo(tester);
+
+    await importFile(tester, h, file);
+    await confirm(tester);
+    expect(await titles(), ['B']);
+
+    final after = app.container.read(dayTaskListProvider);
+    expect(after.canUndo(day.calendarId, day.date), isFalse);
+    expect(
+      await app.real(() => after.undo(day.calendarId, day.date)),
+      isFalse,
+    );
+    expect(await titles(), ['B']);
+    expect(
+      app.container.read(dayAttachmentHistoryProvider.notifier).lastOf(day),
+      isNull,
+    );
+    await pumpIo(tester);
+    expect(
+      [for (final t in app.container.read(dayTasksProvider(day)).value!) t.title],
+      ['B'],
+    );
+  }
+
+  testWidgets(
+    'the undo of a day cannot erase what a restore brought back',
+    (tester) => undoCannotErase(tester, cleanupFails: false),
+  );
+
+  // The tables are already replaced when the attachment files are swept.
+  testWidgets(
+    'nor when the clean-up after the replacement fails',
+    (tester) => undoCannotErase(tester, cleanupFails: true),
+  );
 
   group('a copy from iCloud is an external file (M3)', () {
     testWidgets('goes through the normal preview, the safety copy and the '
@@ -727,6 +864,18 @@ void main() {
       );
     });
   });
+}
+
+/// An attachment folder that cannot be listed.
+class _UnlistableStore extends AttachmentStore {
+  _UnlistableStore(super.root);
+
+  @override
+  Future<int> sweep(
+    Set<String> used, {
+    Duration minAge = Duration.zero,
+    DateTime? now,
+  }) async => throw const FileSystemException('cannot list');
 }
 
 /// A restore that waits for [gate] before it starts.

@@ -1,6 +1,6 @@
 # Política de privacidad de Turnly
 
-Última actualización: 1 de diciembre de 2026 · versión 2026-12-01
+Última actualización: 1 de enero de 2027 · versión 2027-01-01
 
 Turnly es una app de calendario de turnos para quien trabaja a turnos en España. Es una app independiente: no
 está creada, revisada ni respaldada por ninguna empresa, administración ni sindicato.
@@ -68,17 +68,26 @@ de Apple y puedes desactivarlas en los ajustes del sistema; la app no envía nad
 copia propia en iCloud.
 
 ### Calendario del móvil
-Solo si tú lo pides, y solo en ese momento:
+Solo si tú lo pides. Importar y exportar ocurren en el momento en que lo pides; «Mantener al día» y «Citas del móvil»
+siguen usando el calendario mientras los tengas activados, y los puedes apagar cuando quieras:
 
 - **Importar** lee los eventos del calendario que elijas (o de un archivo `.ics`, CSV o una copia de otra app de
-  turnos) para proponerte turnos. Se leen y se agrupan en tu móvil, y solo se guarda lo que aceptes.
-- **Exportar** escribe tus turnos (nombre, código y horario; nunca notas ni cantidades) en el calendario del móvil
-  que elijas. **Si ese calendario se sincroniza con una cuenta** (Google, iCloud, Exchange...), tus turnos se verán
-  también en esa cuenta: lo sube el propio sistema, fuera del control de la app. La pantalla te lo avisa. Las
-  ausencias y los días libres no se exportan salvo que actives sus interruptores.
+  turnos) para proponerte turnos o festivos. Se leen y se agrupan en tu móvil, y solo se guarda lo que aceptes.
+- **Exportar** escribe tus turnos (nombre, código y horario, más una línea técnica con la que Turnly reconoce sus
+  propios eventos; nunca notas ni cantidades) en el calendario del móvil que elijas o en uno nuevo llamado «Turnly».
+  **Si ese calendario se sincroniza con una cuenta** (Google, iCloud, Exchange...), tus turnos se verán también en
+  esa cuenta: lo sube el propio sistema, fuera del control de la app. La pantalla te lo avisa. Las ausencias y los
+  días libres no se exportan salvo que actives sus interruptores para ese calendario.
+- **Mantener al día** repite esa exportación sola cada vez que cambias tus turnos y al abrir la app o volver a ella,
+  con las opciones que tengas elegidas, en el calendario del móvil que elegiste: desde hace una semana hasta los
+  próximos tres meses. Solo cambia o borra los eventos que creó Turnly. Si lo apagas, deja de hacerlo y los eventos
+  que ya están se quedan.
+- **Citas del móvil** lee los eventos de los calendarios que elijas, cada vez que abres el mes, el día o la agenda,
+  para enseñarlos junto a tus turnos. Solo los lee en tu móvil, no los guarda y no los cambia. Deja de leerlos cuando
+  no tengas ningún calendario elegido.
 
-El permiso de calendario se pide cuando empiezas a importar o a exportar, nunca al arrancar, y la app no lee ni
-escribe el calendario en segundo plano.
+El permiso de calendario se pide cuando empiezas a usar una de estas funciones, nunca al arrancar. La app no programa
+tareas en segundo plano para el calendario: solo lo lee o escribe con la app abierta, y con ella cerrada no lo toca.
 
 ### Permisos
 Además del calendario, la app pide permiso de **notificaciones** y de **alarmas y recordatorios** cuando activas las

@@ -21,6 +21,8 @@ import 'alarm_renewal.dart';
 ///   (`planAlarmSchedule`, A1); [lastPlan] and [plans] tell what was handed
 ///   to the scheduler (the «Avisos programados hasta…» line), and [renewal]
 ///   keeps the background renewal registered while the shift alarms are on.
+/// - A run that fails leaves no [lastPlan] and sets [failed]: the device may
+///   not hold what the schedule says, and the screens must not promise it.
 class AlarmSync {
   AlarmSync({
     required this.scheduler,
@@ -53,6 +55,15 @@ class AlarmSync {
   /// Emits [lastPlan] every time a run hands a plan to the scheduler.
   Stream<AlarmPlan> get plans => _plans.stream;
   final StreamController<AlarmPlan> _plans = StreamController.broadcast();
+
+  /// Whether the last run failed, for instance because the system refused an
+  /// alarm. The next run that works clears it.
+  bool get failed => _failed;
+  bool _failed = false;
+
+  /// Emits [failed] every time a run ends, well or not.
+  Stream<bool> get results => _results.stream;
+  final StreamController<bool> _results = StreamController.broadcast();
 
   /// Texts of the current locale. Until they are set (the host sets them as
   /// soon as it has a context) runs wait; setting them triggers a resync.
@@ -101,6 +112,7 @@ class AlarmSync {
     _timer?.cancel();
     _timer = null;
     unawaited(_plans.close());
+    unawaited(_results.close());
   }
 
   Future<void> _run() async {
@@ -113,12 +125,21 @@ class AlarmSync {
         } catch (error, stack) {
           // A failed run must not stop later ones; the next change retries.
           // Once disposed nobody is left to report to.
-          if (!_disposed) onError?.call(error, stack);
+          if (!_disposed) {
+            _lastPlan = null;
+            _finished(failed: true);
+            onError?.call(error, stack);
+          }
         }
       }
     } finally {
       _loop = null;
     }
+  }
+
+  void _finished({required bool failed}) {
+    _failed = failed;
+    if (!_results.isClosed) _results.add(failed);
   }
 
   Future<void> _once() async {
@@ -148,6 +169,7 @@ class AlarmSync {
     await scheduler.replaceAll(plan.toSchedule);
     _lastPlan = plan;
     if (!_plans.isClosed) _plans.add(plan);
+    _finished(failed: false);
     // A snoozed alarm survives a resync (it is not part of the plan), but
     // not turning the alarms off or losing the permission.
     if (!granted || !settings.anyActive) await scheduler.cancelSnoozes();

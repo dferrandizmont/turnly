@@ -146,6 +146,10 @@ class ExportController extends Notifier<ExportState> {
     final today = CivilDate.fromDateTime(ref.read(clockProvider)());
     _token = 0;
     _chosen = false;
+    ref.listen(
+      scheduleControllerProvider.select((s) => s.calendarId),
+      (_, _) => _sourceChanged(),
+    );
     Future.microtask(refresh);
     // Next three months, from today.
     return ExportState(from: today, to: addMonths(today, 3).addDays(-1));
@@ -172,6 +176,19 @@ class ExportController extends Notifier<ExportState> {
     return ExportProblem.failed;
   }
 
+  /// Another calendar is on screen: what was switched on for the previous one
+  /// (the absences above all) does not carry over.
+  void _sourceChanged() {
+    _chosen = false;
+    state = state.copyWith(
+      includeRest: false,
+      includeAbsences: false,
+      clearPlan: true,
+      clearResult: true,
+    );
+    unawaited(refresh());
+  }
+
   /// Reads the permission (never asks) and, when it is granted, the
   /// calendars.
   Future<void> refresh() async {
@@ -190,10 +207,17 @@ class ExportController extends Notifier<ExportState> {
       // «Mantener al día» on: the screen shows what it keeps up to date.
       final sync = await _syncSettings();
       if (!ref.mounted) return;
-      final syncTarget = sync.active
+      // Only when the calendar it keeps up to date is the one on screen: the
+      // export of another one neither takes its options nor writes where it
+      // does, unless the person picks it.
+      final keeping = sync.active && _isOnScreen(sync);
+      final syncTarget = keeping
           ? writable.where((c) => c.id == sync.deviceCalendarId).firstOrNull
           : null;
       if (syncTarget != null) _chosen = true;
+      final others = writable.where(
+        (c) => keeping || !sync.active || c.id != sync.deviceCalendarId,
+      );
       final kept =
           _chosen &&
           (state.targetId == null ||
@@ -202,10 +226,10 @@ class ExportController extends Notifier<ExportState> {
       // «Cuadrante» one made before the app was renamed); else a new one is
       // created.
       final existing =
-          writable
+          others
               .where((c) => c.name.trim().toLowerCase() == 'turnly')
               .firstOrNull ??
-          writable
+          others
               .where((c) => c.name.trim().toLowerCase() == 'cuadrante')
               .firstOrNull;
       state = state.copyWith(
@@ -270,14 +294,21 @@ class ExportController extends Notifier<ExportState> {
     }
   }
 
-  /// «Mantener al día» is on: the calendar and the options chosen are what
-  /// it keeps current.
-  bool get _keepingUpdated =>
-      ref.read(calendarSyncSettingsProvider).asData?.value.active ?? false;
+  bool _isOnScreen(CalendarSyncSettings sync) =>
+      sync.appCalendarId == ref.read(scheduleControllerProvider).calendarId;
+
+  /// «Mantener al día» is keeping the calendar on screen up to date: the
+  /// calendar and the options chosen are what it keeps current. Those of
+  /// another calendar must never change it (consent to export absences
+  /// belongs to one calendar).
+  bool get _keepingThisCalendar {
+    final sync = ref.read(calendarSyncSettingsProvider).asData?.value;
+    return sync != null && sync.active && _isOnScreen(sync);
+  }
 
   void selectCalendar(String? id) {
     // Locked while it is on (the screen disables the rows too).
-    if (_keepingUpdated) return;
+    if (_keepingThisCalendar) return;
     _chosen = true;
     state = state.copyWith(
       targetId: id,
@@ -303,13 +334,15 @@ class ExportController extends Notifier<ExportState> {
   void setIncludeRest(bool value) {
     state = state.copyWith(includeRest: value, clearResult: true);
     unawaited(_updatePlan());
-    if (_keepingUpdated) unawaited(_updateSyncOptions(includeRest: value));
+    if (_keepingThisCalendar || state.syncing) {
+      unawaited(_updateSyncOptions(includeRest: value));
+    }
   }
 
   void setIncludeAbsences(bool value) {
     state = state.copyWith(includeAbsences: value, clearResult: true);
     unawaited(_updatePlan());
-    if (_keepingUpdated) {
+    if (_keepingThisCalendar || state.syncing) {
       unawaited(_updateSyncOptions(includeAbsences: value));
     }
   }
@@ -319,10 +352,12 @@ class ExportController extends Notifier<ExportState> {
     bool? includeRest,
     bool? includeAbsences,
   }) async {
+    // Read before waiting: the screen may be left meanwhile.
+    final sync = ref.read(calendarSyncProvider);
     await ref
         .read(calendarSyncSettingsProvider.notifier)
         .setOptions(includeRest: includeRest, includeAbsences: includeAbsences);
-    ref.read(calendarSyncProvider).requestSync();
+    sync.requestSync();
   }
 
   /// The switch «Mantener al día». Turning it on (with the calendar and the
@@ -381,6 +416,10 @@ class ExportController extends Notifier<ExportState> {
     final token = ++_token;
     final scheduleState = ref.read(scheduleControllerProvider);
     try {
+      final origins = ref.read(exportOriginsProvider);
+      final origin = await origins.of(scheduleState.calendarId);
+      final earlier = (await _syncSettings()).origins;
+      if (!ref.mounted || token != _token) return;
       final plan = await _exporter.preview(
         schedule: scheduleState.schedule,
         appCalendarId: scheduleState.calendarId,
@@ -389,6 +428,8 @@ class ExportController extends Notifier<ExportState> {
         to: state.to,
         includeRest: state.includeRest,
         includeAbsences: state.includeAbsences,
+        origin: origin,
+        earlierOrigins: earlier,
       );
       if (!ref.mounted || token != _token) return;
       state = state.copyWith(plan: plan);
@@ -413,6 +454,14 @@ class ExportController extends Notifier<ExportState> {
     );
     try {
       final id = state.targetId;
+      final origins = ref.read(exportOriginsProvider);
+      final settings = ref.read(calendarSyncSettingsProvider.notifier);
+      final origin = await origins.of(scheduleState.calendarId);
+      // Stored before the first write (see `recordOrigin`).
+      final earlier = origin == null
+          ? const <String>{}
+          : await settings.recordOrigin(origin);
+      if (!ref.mounted) return;
       // One writer at a time: a pass of «Mantener al día» waits for this
       // export (and the other way round), so the two never interleave.
       final result = await ref
@@ -428,6 +477,8 @@ class ExportController extends Notifier<ExportState> {
               to: state.to,
               includeRest: state.includeRest,
               includeAbsences: state.includeAbsences,
+              origin: origin,
+              earlierOrigins: earlier,
               onProgress: (done, total) {
                 if (ref.mounted) {
                   state = state.copyWith(done: done, total: total);

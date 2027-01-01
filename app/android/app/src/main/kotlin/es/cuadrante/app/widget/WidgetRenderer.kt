@@ -103,7 +103,7 @@ object WidgetRenderer {
             WidgetModelBuilder.Kind.FOUR_WEEKS -> R.layout.widget_four_weeks
         }
         val views = RemoteViews(context.packageName, layout)
-        val painter = Painter(context, views)
+        val painter = Painter(context, views, WidgetModelBuilder.calendarId(json))
         // Always both, whatever the state: the launcher re-applies the actions
         // on the views it already has, so a hidden/visible left by the
         // previous draw survives unless this one sets it again (H-T12-2).
@@ -125,7 +125,12 @@ object WidgetRenderer {
         return views
     }
 
-    private class Painter(val context: Context, val views: RemoteViews) {
+    private class Painter(
+        val context: Context,
+        val views: RemoteViews,
+        /** Goes in every link that names a day or a month. */
+        private val calendarId: String?,
+    ) {
         private val night: Boolean =
             context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
                 Configuration.UI_MODE_NIGHT_YES
@@ -245,7 +250,7 @@ object WidgetRenderer {
 
         private fun cell(c: StripCell, size: WidgetRenderPlan.Size): RemoteViews {
             val v = RemoteViews(context.packageName, R.layout.widget_strip_cell)
-            val p = Painter(context, v)
+            val p = Painter(context, v, calendarId)
             return p.fillCell(c, size)
         }
 
@@ -317,7 +322,7 @@ object WidgetRenderer {
             for (row in rows) views.removeAllViews(row)
             c.cells.forEachIndexed { i, cell ->
                 val v = RemoteViews(context.packageName, R.layout.widget_month_cell)
-                views.addView(rows[WidgetDayLogic.rowOf(i)], Painter(context, v).fillMonthCell(cell, size))
+                views.addView(rows[WidgetDayLogic.rowOf(i)], Painter(context, v, calendarId).fillMonthCell(cell, size))
             }
             // A tap in the gaps between cells opens the app on today.
             open(R.id.widget_root, WidgetLinks.day(c.date))
@@ -379,7 +384,7 @@ object WidgetRenderer {
             val noShift = c.noShift ?: context.getString(R.string.widget_no_shift)
             for (day in c.days.take(WidgetRenderPlan.agendaRows(size, c.days))) {
                 val row = RemoteViews(context.packageName, R.layout.widget_agenda_row)
-                val p = Painter(context, row)
+                val p = Painter(context, row, calendarId)
                 row.setTextViewText(R.id.agenda_date, day.dateLabel)
                 row.setTextViewTextSize(R.id.agenda_date, TypedValue.COMPLEX_UNIT_SP,
                     fittedSize(day.dateLabel, 12f, 72f, size.fontScale))
@@ -395,7 +400,7 @@ object WidgetRenderer {
                 for (slot in WidgetRenderPlan.agendaSlots(day, size)) {
                     val s = slot.shift
                     val shift = RemoteViews(context.packageName, R.layout.widget_agenda_shift)
-                    val sp = Painter(context, shift)
+                    val sp = Painter(context, shift, calendarId)
                     shift.setTextViewText(R.id.agenda_shift_code, slot.code)
                     val detail = s.timeLabel ?: s.name.takeIf { it != s.code }.orEmpty()
                     shift.setTextViewText(R.id.agenda_shift_text, detail)
@@ -423,7 +428,7 @@ object WidgetRenderer {
             rows.forEach { views.removeAllViews(it) }
             c.days.forEachIndexed { i, day ->
                 val cell = RemoteViews(context.packageName, R.layout.widget_two_weeks_cell)
-                val p = Painter(context, cell)
+                val p = Painter(context, cell, calendarId)
                 val cellWidth = (size.width - 16) / 7f - 4
                 val dateLabel = "${day.weekdayShort} ${day.dayOfMonth}"
                 cell.setTextViewText(R.id.tw_date, dateLabel)
@@ -450,7 +455,7 @@ object WidgetRenderer {
                 for ((index, slot) in slots.withIndex()) {
                     val s = slot.shift
                     val shift = RemoteViews(context.packageName, R.layout.widget_two_weeks_shift)
-                    val sp = Painter(context, shift)
+                    val sp = Painter(context, shift, calendarId)
                     shift.setTextViewText(R.id.tw_code, slot.code)
                     shift.setTextViewTextSize(R.id.tw_code, TypedValue.COMPLEX_UNIT_SP, codeSizes[index])
                     sp.paint(R.id.tw_code, "setTextColor", s.colors.ink)
@@ -487,7 +492,7 @@ object WidgetRenderer {
             val noShift = c.noShift ?: context.getString(R.string.widget_no_shift)
             c.days.forEachIndexed { i, day ->
                 val cell = RemoteViews(context.packageName, R.layout.widget_four_weeks_cell)
-                val p = Painter(context, cell)
+                val p = Painter(context, cell, calendarId)
                 val cellWidth = (size.width - 16) / 7f - 4
                 cell.setTextViewText(R.id.fw_date, day.dayOfMonth.toString())
                 p.color(R.id.fw_date, "setTextColor",
@@ -503,7 +508,7 @@ object WidgetRenderer {
                 for (slot in WidgetRenderPlan.twoWeeksSlots(day.shifts, size)) {
                     val s = slot.shift
                     val shift = RemoteViews(context.packageName, R.layout.widget_four_weeks_shift)
-                    val sp = Painter(context, shift)
+                    val sp = Painter(context, shift, calendarId)
                     shift.setTextViewText(R.id.fw_code, slot.code)
                     shift.setTextViewTextSize(R.id.fw_code, TypedValue.COMPLEX_UNIT_SP,
                         fittedSize(slot.code, 13f, (cellWidth - 6).coerceAtLeast(1f), size.fontScale))
@@ -600,7 +605,7 @@ object WidgetRenderer {
             val intent: PendingIntent = HomeWidgetLaunchIntent.getActivity(
                 context,
                 MainActivity::class.java,
-                Uri.parse(link),
+                Uri.parse(WidgetLinks.forCalendar(link, calendarId)),
             )
             views.setOnClickPendingIntent(id, intent)
         }

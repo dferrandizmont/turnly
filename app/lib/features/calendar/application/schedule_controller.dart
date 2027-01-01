@@ -110,6 +110,9 @@ class ScheduleController extends Notifier<ScheduleState> {
   final _cutOperations = Expando<ClipboardCut>();
   final _pasteOperations = Expando<ClipboardCut>();
 
+  // The write of each step, for a caller that must know how it ended.
+  final _stepWrites = Expando<Future<bool>>();
+
   // Open stroke: schedule before it, the brush and the days touched so far.
   Schedule? _strokeBase;
   PaintTool? _strokeTool;
@@ -171,6 +174,13 @@ class ScheduleController extends Notifier<ScheduleState> {
   /// Completes when every write queued so far has finished (or failed and
   /// been recovered). For tests and orderly shutdown.
   Future<void> get pendingWrites => _queue;
+
+  /// How the latest write queued for [step] ended: `true` once it is in the
+  /// database, `false` when it failed or was dropped without running (an
+  /// earlier write failed, or the data was rewritten meanwhile). For what
+  /// must not be called done before it is stored.
+  Future<bool> stepSaved(ScheduleChange step) =>
+      _stepWrites[step] ?? Future.value(false);
 
   /// Starts a stroke with [tool]. An unfinished previous stroke is closed
   /// first, so a lost gesture can never leave state behind.
@@ -417,7 +427,7 @@ class ScheduleController extends Notifier<ScheduleState> {
     }
 
     if (newTypes.isEmpty && newPattern == null) {
-      _enqueueTask(
+      _stepWrites[change] = _enqueueTask(
         (repository) => repository.apply(calendarId, change),
         settled: settled,
       );
@@ -425,7 +435,7 @@ class ScheduleController extends Notifier<ScheduleState> {
     }
     // What the change refers to goes first (a run needs its pattern, a day
     // its shift type), all in one transaction: nothing half-written.
-    _enqueueTask(
+    _stepWrites[change] = _enqueueTask(
       (repository) => repository.transaction(() async {
         for (final type in newTypes) {
           await repository.saveShiftType(type);
@@ -443,21 +453,25 @@ class ScheduleController extends Notifier<ScheduleState> {
   static String _swapKey(String swapId) => 'swap $swapId';
 
   /// Queues [task] behind every write already queued. [settled] runs when
-  /// the job is over, also when it is skipped.
-  void _enqueueTask(
+  /// the job is over, also when it is skipped. The result says whether
+  /// [task] ran and succeeded.
+  Future<bool> _enqueueTask(
     Future<void> Function(ScheduleRepository repository) task, {
     void Function()? settled,
   }) {
     final epoch = _epoch;
+    final result = Completer<bool>();
     // The tail of the queue must never be a rejected future (that would skip
     // every later write for good), so a job swallows whatever escapes it.
     _queue = _queue
         .then((_) async {
+          var saved = false;
           try {
             if (epoch != _epoch || !ref.mounted) return;
             try {
               try {
                 await task(ref.read(scheduleRepositoryProvider));
+                saved = true;
               } catch (error, stack) {
                 await _recover(error, stack);
               }
@@ -465,6 +479,7 @@ class ScheduleController extends Notifier<ScheduleState> {
               // Recovery itself failed: nothing left to do, the queue goes on.
             }
           } finally {
+            result.complete(saved);
             settled?.call();
             // The job is over: whatever it wrote is in the database now, so
             // what is read from it (the marks of the swaps) can be read
@@ -473,6 +488,7 @@ class ScheduleController extends Notifier<ScheduleState> {
           }
         })
         .catchError((Object _) {});
+    return result.future;
   }
 
   void _report(Object error, StackTrace stack) {

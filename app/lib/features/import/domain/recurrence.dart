@@ -66,6 +66,8 @@ class RecurrenceRule {
     this.interval = 1,
     this.count,
     this.until,
+    this.untilMinute,
+    this.untilUtc = false,
     this.byDay = const [],
     this.byMonthDay = const [],
     this.byMonth = const [],
@@ -76,8 +78,17 @@ class RecurrenceRule {
   final int interval;
   final int? count;
 
-  /// Last day (included), taken from the date part of `UNTIL`.
+  /// The date part of `UNTIL`: the last day (included) when it has no time.
   final CivilDate? until;
+
+  /// The time of `UNTIL` in minutes since 00:00, `null` for a date. With one
+  /// the limit is an instant: [datesBetween] then gives one day past
+  /// [until] (the clock of the series may be ahead of that of the limit) and
+  /// whoever knows the zones leaves out what starts after it.
+  final int? untilMinute;
+
+  /// `UNTIL` ends in `Z`.
+  final bool untilUtc;
   final List<WeekdayRule> byDay;
   final List<int> byMonthDay;
   final List<int> byMonth;
@@ -106,6 +117,11 @@ class RecurrenceRule {
     // Parts that change which days the rule gives and that are not supported.
     const unsupported = ['BYSETPOS', 'BYWEEKNO', 'BYYEARDAY'];
     if (unsupported.any(parts.containsKey)) return null;
+    // Several hours, minutes or seconds give more than one occurrence a day,
+    // which would spend `COUNT` on the same days. One only repeats the time
+    // of the start.
+    const ofDay = ['BYHOUR', 'BYMINUTE', 'BYSECOND'];
+    if (ofDay.any((part) => parts[part]?.contains(',') ?? false)) return null;
 
     var interval = 1;
     if (parts.containsKey('INTERVAL')) {
@@ -120,7 +136,7 @@ class RecurrenceRule {
       count = int.tryParse(parts['COUNT']!);
       if (count == null || count < 1) return null;
     }
-    CivilDate? until;
+    ({CivilDate date, int? minute, bool utc})? until;
     if (parts.containsKey('UNTIL')) {
       until = _parseUntil(parts['UNTIL']!);
       if (until == null) return null;
@@ -162,6 +178,15 @@ class RecurrenceRule {
       }
       if (byMonth.length > maxByMonthEntries) return null;
     }
+    // Only a month has a «first Monday»; a week has no days of the month.
+    // Ignoring either one would give days the file does not have.
+    if (frequency != RecurrenceFrequency.monthly &&
+        byDay.any((rule) => rule.ordinal != null)) {
+      return null;
+    }
+    if (frequency == RecurrenceFrequency.weekly && byMonthDay.isNotEmpty) {
+      return null;
+    }
     var weekStart = DateTime.monday;
     if (parts.containsKey('WKST')) {
       final w = _weekdays[parts['WKST']!.toUpperCase()];
@@ -172,7 +197,9 @@ class RecurrenceRule {
       frequency: frequency,
       interval: interval,
       count: count,
-      until: until,
+      until: until?.date,
+      untilMinute: until?.minute,
+      untilUtc: until?.utc ?? false,
       byDay: byDay.toList(),
       byMonthDay: byMonthDay.toList(),
       byMonth: byMonth.toList(),
@@ -198,8 +225,12 @@ class RecurrenceRule {
     RecurrenceFrequency.monthly => _monthly(start, from, to, budget),
   };
 
-  bool _past(CivilDate d, CivilDate to) =>
-      d.isAfter(to) || (until != null && d.isAfter(until!));
+  bool _past(CivilDate d, CivilDate to) {
+    if (d.isAfter(to)) return true;
+    final last = until;
+    if (last == null) return false;
+    return d.isAfter(untilMinute == null ? last : last.addDays(1));
+  }
 
   Iterable<CivilDate> _daily(
     CivilDate start,
@@ -219,6 +250,13 @@ class RecurrenceRule {
       if (_past(d, to)) return;
       if (byMonth.isNotEmpty && !byMonth.contains(d.month)) continue;
       if (byDay.isNotEmpty && !byDay.any((b) => b.weekday == d.weekday)) {
+        continue;
+      }
+      // Negative days count from the end of the month (-1 = the last one).
+      if (byMonthDay.isNotEmpty &&
+          !byMonthDay.any(
+            (n) => d.day == (n > 0 ? n : d.daysInMonth + n + 1),
+          )) {
         continue;
       }
       if (count != null && emitted >= count!) return;
@@ -355,15 +393,24 @@ WeekdayRule? _parseWeekday(String text) {
   return WeekdayRule(weekday, ordinal);
 }
 
-/// `20261231`, `20261231T225959Z` or `20261231T235959` -> its date part.
-CivilDate? _parseUntil(String text) {
-  final match = RegExp(r'^(\d{4})(\d{2})(\d{2})(?:T\d{6}Z?)?$')
-      .firstMatch(text.toUpperCase());
+/// `20261231`, `20261231T225959Z` or `20261231T235959`. A time that is not
+/// one is ignored, leaving the date.
+({CivilDate date, int? minute, bool utc})? _parseUntil(String text) {
+  final match = RegExp(
+    r'^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})\d{2}(Z)?)?$',
+  ).firstMatch(text.toUpperCase());
   if (match == null) return null;
   final y = int.parse(match.group(1)!);
   final m = int.parse(match.group(2)!);
   final d = int.parse(match.group(3)!);
   if (m < 1 || m > 12 || d < 1) return null;
   if (d > CivilDate(y, m, 1).daysInMonth) return null;
-  return CivilDate(y, m, d);
+  final hour = int.tryParse(match.group(4) ?? '');
+  final minute = int.tryParse(match.group(5) ?? '');
+  final timed = hour != null && minute != null && hour < 24 && minute < 60;
+  return (
+    date: CivilDate(y, m, d),
+    minute: timed ? hour * 60 + minute : null,
+    utc: match.group(6) != null,
+  );
 }

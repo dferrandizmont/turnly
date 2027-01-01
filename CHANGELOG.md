@@ -10,6 +10,33 @@ at once, so they can skip numbers.
 
 ## Unreleased
 
+## 1.4.2 · 2027-01-01
+
+### Privacy
+- Shared month and year pictures no longer include any absence (sick leave, holidays, personal days).
+- Turning off "Keep up to date" or "Include absences" while the phone calendar was being updated could be silently undone. Now your choice always sticks.
+- Export options of one calendar no longer change the calendar being kept up to date, and a one-off export of another calendar no longer goes into its phone calendar unless you pick it.
+- The privacy policy now describes "Keep up to date" and "Phone events", which keep using the phone calendar while they are on.
+- PDF and CSV reports only include money (including extra amounts) when you turn on estimated earnings.
+- Report legends show the hours each day actually had and keep former absences private.
+
+### Fixed
+- An imported day whose hours differ from the rest of its series (a moved repeat, or the same title at another time) now comes as its own group, so it keeps its own hours.
+- Importing shifts only suggests one of your shift types by a similar title when it has the same hours, and a file exported by Turnly goes back to the shift type with its name.
+- Importing a calendar event that ends the moment it starts no longer reads it as a 24-hour shift.
+- After restoring a backup, "Undo" on a day could delete the tasks the backup had just brought back.
+- "Back to how it was" after a restore now always opens the copy made by that restore, even if the device clock was set back.
+- A clean-up error after restoring a backup no longer reports the restore as failed.
+- If the system refuses to schedule an alert, Settings > Alarms now says so and offers to retry, instead of announcing an alarm that may not ring. Alerts are scheduled as soon as you allow notifications.
+- Tapping a widget opens the calendar that widget shows, and no longer moves an unsaved "left early" adjustment to another calendar.
+- Two phones exporting to the same shared calendar no longer replace or delete each other's shifts.
+- "Erase everything" also removes events exported by hand from calendars that were later deleted or replaced, and warns when it cannot tell which are yours.
+- Importing an .ics file no longer adds work days that its repeat rule does not include, and repeating events end exactly when the file says.
+- The date range suggested for an .ics file now uses your time zone, so the last shift is no longer left out.
+- Importing an .ics file no longer drops a day whose repeating shift was edited without changing its start time.
+- An import is only reported as done once it has been saved, and its options cannot change while it saves.
+- Extra hours added right after a 24-hour shift, or after a shift ending at midnight, now count on the next day, including its holiday pay.
+
 ## 1.4.1 · 2026-12-17
 
 - Holidays: 2027 local holidays for every municipality listed in its region's or province's official bulletin, not just the provincial capitals: about 5,650 towns across Andalusia, Aragon, Asturias, the Balearic Islands, Basque Country, Cantabria, Castile and León, Castilla-La Mancha, Extremadura, Galicia, La Rioja, Navarre and Valencia.

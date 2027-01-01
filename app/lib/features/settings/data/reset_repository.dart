@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/migration_v6_to_v7.dart';
@@ -9,6 +8,7 @@ import '../../onboarding/data/onboarding_repository.dart';
 import '../../schedule/data/schedule_repository.dart';
 import '../../schedule/data/schedule_seeding.dart';
 import '../../schedule/domain/civil_date.dart';
+import '../../share_link/data/share_link_repository.dart';
 import '../domain/preferences.dart';
 
 /// Deletes user rows in foreign-key order, then installs the factory catalog.
@@ -33,9 +33,17 @@ class ResetRepository {
     await db.delete(db.shiftTypes).go();
     await db.delete(db.calendars).go();
     await db.delete(db.holidays).go();
-    await (db.delete(
+    // A shared link outlives the erase until the worker confirms it is gone:
+    // without its token nobody could take it down. Marked for revocation in
+    // this same transaction, so it is retried even after a restart.
+    final link = await (db.select(
       db.settings,
-    )..where((s) => s.key.equals(PreferenceKeys.language).not())).go();
+    )..where((s) => s.key.equals(ShareLinkKeys.token))).getSingleOrNull();
+    await (db.delete(db.settings)..where(
+          (s) => s.key.isNotIn([PreferenceKeys.language, ShareLinkKeys.token]),
+        ))
+        .go();
+    if (link != null) await ShareLinkRepository(db).saveRevokePending();
     await CalendarsRepository(db, now: now).ensureMain();
     // The two built-in overtime types, as in a new database (schema v7).
     await insertDefaultOvertimeTypes(db);

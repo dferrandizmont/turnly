@@ -33,6 +33,7 @@ class CalendarSyncSettings {
     this.notice,
     this.lastSyncAt,
     this.lastFailed = 0,
+    this.origins = const {},
   });
 
   static const CalendarSyncSettings off = CalendarSyncSettings();
@@ -67,6 +68,11 @@ class CalendarSyncSettings {
   /// Events the last pass could not write; the next pass repeats them.
   final int lastFailed;
 
+  /// Origins this phone has written events with (`ExportOrigins`): restoring
+  /// another copy changes the calendar's, and the events written before must
+  /// still be replaced, not doubled.
+  final Set<String> origins;
+
   /// On and with everything it needs.
   bool get active =>
       enabled &&
@@ -74,6 +80,16 @@ class CalendarSyncSettings {
       deviceCalendarId!.isNotEmpty &&
       appCalendarId != null &&
       appCalendarId!.isNotEmpty;
+
+  /// Same choices of the person (whether, where and what to keep), whatever
+  /// the passes recorded since.
+  bool sameChoices(CalendarSyncSettings other) =>
+      other.enabled == enabled &&
+      other.deviceCalendarId == deviceCalendarId &&
+      other.deviceCalendarName == deviceCalendarName &&
+      other.appCalendarId == appCalendarId &&
+      other.includeRest == includeRest &&
+      other.includeAbsences == includeAbsences;
 
   CalendarSyncSettings copyWith({
     bool? enabled,
@@ -86,6 +102,7 @@ class CalendarSyncSettings {
     bool clearNotice = false,
     DateTime? lastSyncAt,
     int? lastFailed,
+    Set<String>? origins,
   }) => CalendarSyncSettings(
     enabled: enabled ?? this.enabled,
     deviceCalendarId: deviceCalendarId ?? this.deviceCalendarId,
@@ -96,6 +113,7 @@ class CalendarSyncSettings {
     notice: clearNotice ? null : notice ?? this.notice,
     lastSyncAt: lastSyncAt ?? this.lastSyncAt,
     lastFailed: lastFailed ?? this.lastFailed,
+    origins: origins ?? this.origins,
   );
 
   Map<String, Object?> toJson() => {
@@ -108,6 +126,7 @@ class CalendarSyncSettings {
     'notice': notice?.name,
     'lastSyncAt': lastSyncAt?.toIso8601String(),
     'lastFailed': lastFailed,
+    'origins': origins.toList(),
   };
 
   /// Reads what [toJson] wrote. Anything unreadable falls back to the
@@ -130,6 +149,9 @@ class CalendarSyncSettings {
           .firstOrNull,
       lastSyncAt: DateTime.tryParse(text('lastSyncAt') ?? ''),
       lastFailed: json['lastFailed'] is int ? json['lastFailed']! as int : 0,
+      origins: json['origins'] is List
+          ? (json['origins']! as List).whereType<String>().toSet()
+          : const {},
     );
   }
 
@@ -144,7 +166,9 @@ class CalendarSyncSettings {
       other.includeAbsences == includeAbsences &&
       other.notice == notice &&
       other.lastSyncAt == lastSyncAt &&
-      other.lastFailed == lastFailed;
+      other.lastFailed == lastFailed &&
+      other.origins.length == origins.length &&
+      other.origins.containsAll(origins);
 
   @override
   int get hashCode => Object.hash(
@@ -157,5 +181,6 @@ class CalendarSyncSettings {
     notice,
     lastSyncAt,
     lastFailed,
+    Object.hashAllUnordered(origins),
   );
 }

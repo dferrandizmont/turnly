@@ -170,7 +170,20 @@ class _Options extends ConsumerWidget {
     final plan = state.plan;
     final sync = ref.watch(calendarSyncSettingsProvider).asData?.value;
     final keepOn = sync?.active ?? false;
-    final calendarsEnabled = !state.running && !state.syncing && !keepOn;
+    // The calendar «Mantener al día» follows, when it is not the one on
+    // screen: the choices of this screen are not its own.
+    final activeId = ref.watch(
+      scheduleControllerProvider.select((s) => s.calendarId),
+    );
+    final all = ref.watch(calendarsControllerProvider).value;
+    final keepsThis = keepOn && sync?.appCalendarId == activeId;
+    final otherSource = !keepOn || keepsThis
+        ? null
+        : [...?all?.calendars, ...?all?.archived]
+              .where((c) => c.id == sync?.appCalendarId)
+              .map((c) => c.name)
+              .firstOrNull;
+    final calendarsEnabled = !state.running && !state.syncing && !keepsThis;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -295,7 +308,11 @@ class _Options extends ConsumerWidget {
         if (keepOn)
           Padding(
             padding: const EdgeInsets.only(top: Sp.s),
-            child: _SyncStatus(settings: sync!),
+            child: _SyncStatus(
+              settings: sync!,
+              locked: keepsThis,
+              otherSource: otherSource,
+            ),
           ),
         const SizedBox(height: Sp.l),
         if (plan != null)
@@ -368,9 +385,19 @@ class _SyncNotice extends ConsumerWidget {
 
 /// When «Mantener al día» last ran, and what it could not write.
 class _SyncStatus extends StatelessWidget {
-  const _SyncStatus({required this.settings});
+  const _SyncStatus({
+    required this.settings,
+    required this.locked,
+    this.otherSource,
+  });
 
   final CalendarSyncSettings settings;
+
+  /// Name of the calendar kept up to date when it is not the one on screen.
+  final String? otherSource;
+
+  /// The calendar of the phone cannot be changed while it is on.
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -384,11 +411,18 @@ class _SyncStatus extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.calSyncLocked,
-            key: const ValueKey('export-sync-locked'),
-            style: type.meta.copyWith(color: colors.textMuted),
-          ),
+          if (otherSource != null)
+            Text(
+              l10n.calSyncSource(otherSource!),
+              key: const ValueKey('export-sync-source'),
+              style: type.meta.copyWith(color: colors.textPrimary),
+            ),
+          if (locked)
+            Text(
+              l10n.calSyncLocked,
+              key: const ValueKey('export-sync-locked'),
+              style: type.meta.copyWith(color: colors.textMuted),
+            ),
           if (last != null)
             Text(
               l10n.calSyncLast(

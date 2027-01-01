@@ -467,6 +467,84 @@ void main() {
       ]);
     });
 
+    test('DAILY with BYMONTHDAY only gives those days (COUNT included)', () {
+      final e = expand(
+        ics([
+          event([
+            'DTSTART:20261201T080000',
+            'DTEND:20261201T160000',
+            'RRULE:FREQ=DAILY;BYMONTHDAY=1,15;COUNT=3',
+            'SUMMARY:M',
+          ]),
+        ]),
+      );
+      expect(days(e), [
+        '2026-12-01 M 08:00-16:00',
+        '2026-12-15 M 08:00-16:00',
+        '2027-01-01 M 08:00-16:00',
+      ]);
+      expect(
+        parseIcs(
+          ics([
+            event([
+              'DTSTART:20261201T080000',
+              'RRULE:FREQ=DAILY;BYMONTHDAY=1,15;COUNT=3',
+              'SUMMARY:M',
+            ]),
+          ]),
+        ).lastDate,
+        const CivilDate(2027, 1, 1),
+      );
+    });
+
+    test('DAILY with a negative BYMONTHDAY counts from the end', () {
+      final e = expand(
+        ics([
+          event([
+            'DTSTART;VALUE=DATE:20261231',
+            'RRULE:FREQ=DAILY;BYMONTHDAY=-1;COUNT=3',
+            'SUMMARY:Fin',
+          ]),
+        ]),
+      );
+      expect(e.occurrences.map((o) => o.date.toIso()), [
+        '2026-12-31',
+        '2027-01-31',
+        '2027-02-28',
+      ]);
+    });
+
+    test('a filter the expander cannot apply never invents days', () {
+      // One occurrence (the first day) and a warning, instead of every week,
+      // every Monday or one day per time of the day.
+      final doc = parseIcs(
+        ics([
+          for (final rule in const [
+            'FREQ=WEEKLY;BYMONTHDAY=1;COUNT=4',
+            'FREQ=WEEKLY;BYDAY=1MO;COUNT=4',
+            'FREQ=DAILY;BYDAY=1MO;COUNT=4',
+            'FREQ=DAILY;BYHOUR=8,20;COUNT=4',
+            'FREQ=DAILY;BYMINUTE=0,30;COUNT=4',
+          ])
+            event(['DTSTART:20261201T080000', 'RRULE:$rule', 'SUMMARY:X']),
+        ]),
+      );
+      expect(doc.unsupportedRules, 5);
+      expect(expandIcs(doc, _wide).occurrences, hasLength(5));
+      // A single hour or minute only repeats the one of DTSTART.
+      final plain = parseIcs(
+        ics([
+          event([
+            'DTSTART:20261201T080000',
+            'RRULE:FREQ=DAILY;BYHOUR=8;BYMINUTE=0;BYSECOND=0;COUNT=3',
+            'SUMMARY:X',
+          ]),
+        ]),
+      );
+      expect(plain.unsupportedRules, 0);
+      expect(expandIcs(plain, _wide).occurrences, hasLength(3));
+    });
+
     test('RECURRENCE-ID replaces one occurrence of the series', () {
       final e = expand(
         ics([
@@ -490,6 +568,58 @@ void main() {
         '2026-10-19 M 06:00-14:00',
         '2026-10-26 T 14:00-22:00',
         '2026-11-02 M 06:00-14:00',
+      ]);
+    });
+
+    test('RECURRENCE-ID at the same start replaces it, not drops it', () {
+      for (final (end, title) in const [('150000', 'M'), ('140000', 'Mx')]) {
+        final e = expand(
+          ics([
+            event([
+              'UID:serie',
+              'DTSTART;TZID=Europe/Madrid:20261019T060000',
+              'DTEND;TZID=Europe/Madrid:20261019T140000',
+              'RRULE:FREQ=WEEKLY;COUNT=3',
+              'SUMMARY:M',
+            ]),
+            event([
+              'UID:serie',
+              'RECURRENCE-ID;TZID=Europe/Madrid:20261026T060000',
+              'DTSTART;TZID=Europe/Madrid:20261026T060000',
+              'DTEND;TZID=Europe/Madrid:20261026T$end',
+              'SUMMARY:$title',
+            ]),
+          ]),
+        );
+        expect(days(e), [
+          '2026-10-19 M 06:00-14:00',
+          '2026-10-26 $title 06:00-${end.substring(0, 2)}:00',
+          '2026-11-02 M 06:00-14:00',
+        ]);
+      }
+    });
+
+    test('RECURRENCE-ID of an all-day series replaces its day', () {
+      final e = expand(
+        ics([
+          event([
+            'UID:serie',
+            'DTSTART;VALUE=DATE:20261019',
+            'RRULE:FREQ=WEEKLY;COUNT=3',
+            'SUMMARY:L',
+          ]),
+          event([
+            'UID:serie',
+            'RECURRENCE-ID;VALUE=DATE:20261026',
+            'DTSTART;VALUE=DATE:20261026',
+            'SUMMARY:V',
+          ]),
+        ]),
+      );
+      expect(days(e), [
+        '2026-10-19 L todo el día',
+        '2026-10-26 V todo el día',
+        '2026-11-02 L todo el día',
       ]);
     });
 
@@ -630,6 +760,109 @@ void main() {
         defaultFileRange(parseIcs(ics([])), today),
         ImportRange.around(today),
       );
+    });
+  });
+
+  group('the default range in the zone of the phone', () {
+    // Madrid: 00:00 of the 30th, 31st and 1st.
+    final series = ics([
+      event([
+        'DTSTART:20261229T230000Z',
+        'DTEND:20261230T070000Z',
+        'RRULE:FREQ=DAILY;COUNT=3',
+        'SUMMARY:M',
+      ]),
+    ]);
+    const today = CivilDate(2026, 12, 29);
+
+    test('keeps the last shift of a UTC series', () {
+      final doc = parseIcs(series);
+      final range = defaultFileRange(doc, today);
+      expect(
+        range,
+        const ImportRange(CivilDate(2026, 12, 30), CivilDate(2027, 1, 1)),
+      );
+      final e = expandIcs(doc, range, targetZone: 'Europe/Madrid');
+      expect(days(e), [
+        '2026-12-30 M 00:00-08:00',
+        '2026-12-31 M 00:00-08:00',
+        '2027-01-01 M 00:00-08:00',
+      ]);
+    });
+
+    test('starts a day earlier west of the file', () {
+      // 01:00Z of the 30th is the evening of the 29th in New York.
+      final doc = parseIcs(
+        ics([
+          event([
+            'DTSTART:20261230T010000Z',
+            'RRULE:FREQ=DAILY;UNTIL=20261231T010000Z',
+            'SUMMARY:N',
+          ]),
+        ]),
+        targetZone: 'America/New_York',
+      );
+      final range = defaultFileRange(doc, today);
+      expect(
+        range,
+        const ImportRange(CivilDate(2026, 12, 29), CivilDate(2026, 12, 30)),
+      );
+      final e = expandIcs(doc, range, targetZone: 'America/New_York');
+      expect(days(e), [
+        '2026-12-29 N 20:00-??',
+        '2026-12-30 N 20:00-??',
+      ]);
+    });
+  });
+
+  group('UNTIL with a time is an instant', () {
+    const today = CivilDate(2026, 12, 29);
+
+    /// The days of the series [start] until [until], and its default range.
+    (ImportRange, List<String>) series(String start, String until) {
+      final doc = parseIcs(
+        ics([
+          event([start, 'RRULE:FREQ=DAILY;UNTIL=$until', 'SUMMARY:M']),
+        ]),
+      );
+      final range = defaultFileRange(doc, today);
+      return (range, days(expandIcs(doc, range, targetZone: 'Europe/Madrid')));
+    }
+
+    test('a UTC series stops before an occurrence after it', () {
+      // The third would start at 23:00Z of the 31st, after 07:00Z.
+      final (range, found) = series(
+        'DTSTART:20261229T230000Z',
+        '20261231T070000Z',
+      );
+      expect(
+        range,
+        const ImportRange(CivilDate(2026, 12, 30), CivilDate(2026, 12, 31)),
+      );
+      expect(found, ['2026-12-30 M 00:00-??', '2026-12-31 M 00:00-??']);
+    });
+
+    test('a UTC limit of a zoned series keeps its last day', () {
+      // 23:00Z of the 30th is 00:00 of the 31st in Madrid.
+      final (range, found) = series(
+        'DTSTART;TZID=Europe/Madrid:20261229T000000',
+        '20261230T230000Z',
+      );
+      expect(range.to, const CivilDate(2026, 12, 31));
+      expect(found, [
+        '2026-12-29 M 00:00-??',
+        '2026-12-30 M 00:00-??',
+        '2026-12-31 M 00:00-??',
+      ]);
+    });
+
+    test('a floating limit on the clock of the series', () {
+      final (range, found) = series(
+        'DTSTART:20261229T080000',
+        '20261231T070000',
+      );
+      expect(range.to, const CivilDate(2026, 12, 30));
+      expect(found, ['2026-12-29 M 08:00-??', '2026-12-30 M 08:00-??']);
     });
   });
 

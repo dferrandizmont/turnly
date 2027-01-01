@@ -180,7 +180,8 @@ void main() {
       }
       expect(key('share-day-2026-09-30'), findsNothing);
       expect(key('share-day-2026-11-01'), findsNothing);
-      // Legend: Noche 5 days (1, 2, 19, 20, 23), Vacaciones 2.
+      // Legend: Noche 5 days (1, 2, 19, 20, 23). The two vacation days are
+      // an absence: they never go into the picture.
       expect(
         find.descendant(
           of: key('year-legend-night'),
@@ -188,13 +189,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(
-        find.descendant(
-          of: key('year-legend-vacation'),
-          matching: find.text('2 días'),
-        ),
-        findsOneWidget,
-      );
+      expect(key('year-legend-vacation'), findsNothing);
       expect(key('year-legend-personalDay'), findsNothing);
       // The month has a holiday: its dot and its legend row.
       expect(key('holiday-dot-2026-10-12'), findsOneWidget);

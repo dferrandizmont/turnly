@@ -444,6 +444,125 @@ void main() {
     });
   });
 
+  group('right after a shift that ends at the hour of the next day', () {
+    ShiftType shift(int start, int end) => ShiftType(
+      id: 'g',
+      code: 'G',
+      name: 'Guardia',
+      colorValue: 0xFFE5484D,
+      category: ShiftCategory.work,
+      startMinute: start,
+      endMinute: end,
+      holidayPlusCentsPerHour: 1000,
+    );
+
+    ResolvedDay dayOf(ShiftType type) => Schedule(
+      shiftTypes: [type],
+      entries: {
+        date: const DayEntry(date: date, shiftTypeIds: ['g']),
+      },
+    ).resolve(date);
+
+    /// The old minutes and the block they become, with the next day a
+    /// holiday: the same summary, which is returned.
+    MonthSummary converted(ShiftType type, int minutes) {
+      final old = Schedule(
+        shiftTypes: [type],
+        entries: {
+          date: DayEntry(
+            date: date,
+            shiftTypeIds: const ['g'],
+            overtimeMinutes: minutes,
+          ),
+        },
+      );
+      final now = old.copyWith(
+        entries: {
+          date: DayEntry(
+            date: date,
+            shiftTypeIds: const ['g'],
+            overtimeBlocks: [legacyOvertimeBlock(old.resolve(date), minutes)],
+          ),
+        },
+      );
+      final holidays = {date.addDays(1)};
+      final a = summarizeRange(old, date, date, holidays: holidays);
+      final b = summarizeRange(now, date, date, holidays: holidays);
+      expect(
+        (b.workedMinutes, b.nightMinutes, b.holidayMinutes, b.holidayPlusCents),
+        (a.workedMinutes, a.nightMinutes, a.holidayMinutes, a.holidayPlusCents),
+      );
+      return b;
+    }
+
+    test('a 24 h guard: the hour after it is on the holiday too', () {
+      final guard = shift(8 * 60, 8 * 60);
+      final result = converted(guard, 60);
+      expect(result.workedMinutes, 25 * 60);
+      expect(result.holidayMinutes, 9 * 60);
+      expect(result.holidayPlusCents, 9000);
+      // Any hour from the start of the guard on is after it; one before it
+      // stays on the day.
+      final later = block(start: 10 * 60, end: 11 * 60, type: overtimeTypeId);
+      expect(overtimeStartAbs(later, dayOf(guard)), 34 * 60);
+      final before = block(start: 7 * 60, end: 8 * 60, type: overtimeTypeId);
+      expect(overtimeStartAbs(before, dayOf(guard)), 7 * 60);
+    });
+
+    test('a split shift that spans 24 h is not a guard', () {
+      // 08:00-12:00 and 16:00-08:00: an hour in the gap stays on the day.
+      const split = ShiftType(
+        id: 'g',
+        code: 'P',
+        name: 'Partido',
+        colorValue: 0xFFE5484D,
+        category: ShiftCategory.work,
+        startMinute: 8 * 60,
+        endMinute: 12 * 60,
+        segment2StartMinute: 16 * 60,
+        segment2DurationMinutes: 16 * 60,
+        holidayPlusCentsPerHour: 1000,
+      );
+      expect(split.spanMinutes, 1440);
+      final gap = block(start: 13 * 60, end: 14 * 60, type: overtimeTypeId);
+      final result = summarizeRange(
+        Schedule(
+          shiftTypes: const [split],
+          entries: {
+            date: DayEntry(
+              date: date,
+              shiftTypeIds: const ['g'],
+              overtimeBlocks: [gap],
+            ),
+          },
+        ),
+        date,
+        date,
+        holidays: {date.addDays(1)},
+      );
+      expect(result.holidayMinutes, 8 * 60);
+      expect(result.holidayPlusCents, 8000);
+      // The one right after it is still the next day.
+      expect(converted(split, 60).holidayMinutes, 9 * 60);
+    });
+
+    test('a guard from midnight to midnight', () {
+      expect(converted(shift(0, 0), 60).holidayMinutes, 60);
+    });
+
+    test('a shift that ends at midnight', () {
+      final evening = shift(16 * 60, 0);
+      expect(converted(evening, 60).holidayMinutes, 60);
+      // A morning before the shift is still on its day.
+      final morning = block(start: 9 * 60, end: 11 * 60);
+      expect(overtimeStartAbs(morning, dayOf(evening)), 9 * 60);
+    });
+
+    test('old minutes longer than the gap until the next night shift', () {
+      converted(shift(22 * 60, 6 * 60), 17 * 60);
+    });
+  });
+
   test('with «Salí antes» the old minutes and the block give the same hours '
       'and money; the early leave now cuts the shift, not the extra', () {
     final old = Schedule(

@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:cuadrante/app.dart';
 import 'package:cuadrante/core/bootstrap/bootstrap.dart';
@@ -42,6 +43,17 @@ List<Color?> _fills(WidgetTester tester, CivilDate date) {
     for (final child in row.children)
       (((child as Expanded).child) as ColoredBox).color,
   ];
+}
+
+/// Drawing the shared picture takes real time and several frames.
+Future<void> _untilShared(WidgetTester tester, bool Function() done) async {
+  for (var i = 0; i < 100 && !done(); i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
 }
 
 Color _bar(int colorValue, Brightness b) =>
@@ -436,11 +448,7 @@ void main() {
       );
       await _openYear(tester);
       await tester.tap(_key('year-share'));
-      // Rendering the image takes real time.
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 500)),
-      );
-      await tester.pumpAndSettle();
+      await _untilShared(tester, () => shared.isNotEmpty);
 
       expect(shared, hasLength(1));
       final png = shared.single.png;
@@ -449,6 +457,51 @@ void main() {
       expect(shared.single.name, 'cuadrante-2026.png');
       expect(shared.single.subject, 'Mis turnos de 2026');
       expect(find.text('No se ha podido compartir la imagen'), findsNothing);
+    });
+
+    testWidgets('the picture shared from this screen carries no absence', (
+      tester,
+    ) async {
+      final shared = <Uint8List>[];
+      await pumpCalendar(
+        tester,
+        overrides: [
+          yearImageSharerProvider.overrideWithValue((png, name, subject) async {
+            shared.add(png);
+          }),
+        ],
+      );
+      await _openYear(tester);
+      // The demo year has vacations (27 and 28 October): the screen shows
+      // their green, the picture that leaves the phone does not.
+      const vacation = 0xFF30A46C;
+      const night = 0xFF4B4FD1;
+      expect(_fills(tester, const CivilDate(2026, 10, 27)), [
+        _bar(vacation, Brightness.light),
+      ]);
+      await tester.tap(_key('year-share'));
+      await _untilShared(tester, () => shared.isNotEmpty);
+
+      int rgbOf(int color) =>
+          _bar(color, Brightness.light).toARGB32() & 0xFFFFFF;
+      final found = (await tester.runAsync(() async {
+        final codec = await ui.instantiateImageCodec(shared.single);
+        final frame = await codec.getNextFrame();
+        final data = (await frame.image.toByteData())!;
+        final count = <int, int>{rgbOf(vacation): 0, rgbOf(night): 0};
+        for (var at = 0; at < data.lengthInBytes; at += 4) {
+          final rgb = (data.getUint8(at) << 16) |
+              (data.getUint8(at + 1) << 8) |
+              data.getUint8(at + 2);
+          if (count.containsKey(rgb)) count[rgb] = count[rgb]! + 1;
+        }
+        frame.image.dispose();
+        codec.dispose();
+        return count;
+      }))!;
+      // The control: the scan does see the colours of a picture.
+      expect(found[rgbOf(night)], greaterThan(0));
+      expect(found[rgbOf(vacation)], 0);
     });
 
     testWidgets('a share that fails says so and the button comes back', (
@@ -464,10 +517,13 @@ void main() {
       );
       await _openYear(tester);
       await tester.tap(_key('year-share'));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 500)),
+      await _untilShared(
+        tester,
+        () => find
+            .text('No se ha podido compartir la imagen')
+            .evaluate()
+            .isNotEmpty,
       );
-      await tester.pumpAndSettle();
       expect(find.text('No se ha podido compartir la imagen'), findsOneWidget);
       expect(
         tester.widget<IconButton>(_key('year-share')).onPressed,

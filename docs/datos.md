@@ -573,6 +573,10 @@ El último tipo activo no se puede archivar.
   turno con horario del día su `nightOverride` y sus pluses por hora (nocturno y festivo), que se suman al tipo de ese
   turno, y si cae en festivo ese turno cuenta como trabajado en festivo (`holidayShifts`). Uno de «precio fijo» o «sin
   precio» es otro trabajo: sin pluses ni `nightOverride` del turno, y en festivo no es un turno trabajado en festivo.
+- **Justo después del turno** (`overtimeStartAbs`): si el último turno acaba al día siguiente (a las 00:00 o más tarde),
+  un bloque que empieza justo a la hora en que acaba cuenta en D+1. Tras un turno continuo de 24 h también cuenta en D+1
+  cualquier bloque posterior a esa hora (en D caería dentro del turno); un turno partido tiene hueco, y ahí las horas
+  extra siguen en D.
 - **La mañana después** (`overtimeStartAbs`): tras un turno que acaba pasada la medianoche (22:00–06:00), un bloque que
   empieza entre ese fin y el inicio del turno cuenta en D+1 (horas nocturnas, festivo de D+1), como colocaban los
   minutos de antes, solo si está más cerca del fin del turno que de su inicio: `inicioBloque − finTurno ≤ inicioTurno −

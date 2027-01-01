@@ -64,6 +64,7 @@ salida es determinista.
 | `contentHash` | string | SHA-256 hex del contenido (todo menos `generatedAt` y él mismo). Lo usa la app para saber si hay que republicar; el Swift lo ignora |
 | `timeZone` | string | Id IANA (`Europe/Madrid`) de la zona cuyas medianoches abren cada día de la línea de tiempo |
 | `locale` | string | Idioma de los textos (`es`) |
+| `calendarId` | string, opcional | Calendario que enseña la copia (el principal al generarla). Los enlaces de los toques lo llevan en `?calendar=` |
 | `firstDate` | string | Primera fecha (= «hoy» de la app al generar) |
 | `lastDate` | string | Última fecha (`firstDate` + 59 días) |
 | `staleTitle`, `staleBody` | string | Textos para cuando la línea de tiempo se acaba (sección 6) |
@@ -640,7 +641,12 @@ redimensionado, toques en frío/caliente y el protocolo de siete días, ahora co
 Un toque abre la app en ese día: `cuadrante://widget/day/<yyyy-MM-dd>` (la celda de la tira y la del mes llevan su propio
 día; el aviso de caducado abre la app sin día). La cabecera del widget del mes abre ese mes: `cuadrante://widget/month/<yyyy-MM>`
 (la app muestra el mes en el calendario, sin hoja de día). `WidgetHost` lo recibe por `home_widget` y abre el detalle del día
-(`widget_links.dart`). Un enlace que no es nuestro se ignora; durante el primer uso no se interrumpe. Un día o un mes
+(`widget_links.dart`). El enlace de un día o un mes nombra el calendario que enseña el widget
+(`?calendar=<calendarId>`, o `&calendar=` tras `?homeWidget`; en Kotlin, `WidgetLinks.forCalendar`): antes de abrir, la
+app cambia a él si estaba en otro (y se queda en él), aunque el principal haya cambiado desde que se dibujó. Si ese
+calendario ya no existe o está archivado, no se abre ningún día. Un enlace sin `calendar` (widgets dibujados por una
+versión anterior, y los de iOS) va al **principal**. Antes de cambiar de calendario se guarda lo que estuviera a medias
+en el detalle del día abierto, en el calendario que se deja. Un enlace que no es nuestro se ignora; durante el primer uso no se interrumpe. Un día o un mes
 a más de 50 años de hoy (`0000`, `9999`...; `maxLinkYearsFromToday`, con «hoy» de `clockProvider`) también se ignora: la app
 se abre en hoy. Igual para `?mes=` de `/resumen` y `/comparar` (`parseMonthParam`).
 

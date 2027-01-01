@@ -1,5 +1,8 @@
 import 'package:cuadrante/core/providers.dart';
 import 'package:cuadrante/features/calendar/application/schedule_controller.dart';
+import 'package:cuadrante/features/calendars/data/calendars_repository.dart';
+import 'package:cuadrante/features/schedule/data/schedule_repository.dart';
+import 'package:cuadrante/features/schedule/domain/schedule_domain.dart';
 import 'package:cuadrante/features/share_link/application/share_link_controller.dart';
 import 'package:cuadrante/features/share_link/data/share_link_api.dart';
 import 'package:cuadrante/features/share_link/data/share_link_repository.dart';
@@ -196,7 +199,8 @@ void main() {
     final stored = await rig.stored();
     expect(stored.hasToken, isFalse);
     expect(stored.publishedAt, isNull);
-    expect(stored.options.includeRest, isTrue, reason: 'choices are kept');
+    expect(stored.options, const ShareFeedOptions(), reason: 'gone with it');
+    expect(rig.state.settings.options, const ShareFeedOptions());
     expect(rig.state.url, isNull);
     expect(rig.state.waiting, isFalse);
 
@@ -293,6 +297,50 @@ void main() {
     expect(api.published, hasLength(1));
     expect(rig.state.calendarMissing, isFalse);
   });
+
+  for (final how in const ['setCalendar', 'publish']) {
+    test('$how to another calendar does not carry the absences over', () async {
+      final api = FakeShareApi();
+      final rig = await _Rig.open(api: api, absence: true);
+      await rig.controller.publish('main');
+      _now = harnessNow.add(const Duration(minutes: 1));
+      await rig.controller.setOptions(
+        const ShareFeedOptions(includeAbsences: true),
+      );
+      expect(api.published.last.ics, contains('SUMMARY:Ausencia'));
+
+      // A second calendar, with an absence of its own.
+      final other = await CalendarsRepository(
+        rig.storage.database,
+        now: () => harnessNow,
+      ).create(name: 'Otro', colorValue: 0xFF000000);
+      final day = harnessToday.addDays(3);
+      await ScheduleRepository(
+        rig.storage.database,
+        now: () => harnessNow,
+      ).apply(
+        other.id,
+        ScheduleChange(
+          patch: EntriesPatch({
+            day: EntryChange(
+              null,
+              DayEntry(date: day, shiftTypeIds: const ['vacation']),
+            ),
+          }),
+        ),
+      );
+      await rig.controller.load(force: true);
+      _now = harnessNow.add(const Duration(minutes: 2));
+      how == 'publish'
+          ? await rig.controller.publish(other.id)
+          : await rig.controller.setCalendar(other.id);
+
+      expect(api.published.last.ics, contains('X-WR-CALNAME:Otro'));
+      expect(api.published.last.ics, isNot(contains('Ausencia')));
+      expect((await rig.stored()).options.includeAbsences, isFalse);
+      expect(rig.state.settings.options.includeAbsences, isFalse);
+    });
+  }
 
   test('a size refused by the worker is reported', () async {
     final api = FakeShareApi()..failure = ShareLinkFailure.tooLarge;

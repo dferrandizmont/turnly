@@ -31,6 +31,17 @@ class CalendarSyncRepository {
     return CalendarSyncSettings.off;
   }
 
+  /// Read-modify-write in one transaction, so a choice of the person and the
+  /// record of a pass never overwrite each other. Returns what is stored.
+  Future<CalendarSyncSettings> update(
+    CalendarSyncSettings Function(CalendarSyncSettings current) change,
+  ) => _db.transaction(() async {
+    final current = await load();
+    final next = change(current);
+    if (next != current) await save(next);
+    return next;
+  });
+
   Future<void> save(CalendarSyncSettings settings) => _db
       .into(_db.settings)
       .insertOnConflictUpdate(

@@ -290,16 +290,17 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
           onChanged: (on) =>
               setState(() => _options = _options.copyWith(includeNotes: on)),
         ),
-        if (_format == ReportFormat.pdf)
-          SwitchListTile(
-            key: const ValueKey('report-earnings'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.reportIncludeEarnings),
-            value: _options.includeEarnings,
-            onChanged: (on) => setState(
-              () => _options = _options.copyWith(includeEarnings: on),
-            ),
+        // For both formats: the CSV carries money too, and a switch hidden
+        // there would keep the consent given for the PDF out of sight.
+        SwitchListTile(
+          key: const ValueKey('report-earnings'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.reportIncludeEarnings),
+          value: _options.includeEarnings,
+          onChanged: (on) => setState(
+            () => _options = _options.copyWith(includeEarnings: on),
           ),
+        ),
         const SizedBox(height: Sp.xs),
         Semantics(
           header: true,

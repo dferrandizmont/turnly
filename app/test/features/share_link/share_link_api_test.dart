@@ -74,12 +74,16 @@ void main() {
     expect(r.body, 'BEGIN:VCALENDAR\r\nSUMMARY:Mañana\r\n');
   });
 
-  test('revoke DELETEs with the write key; a missing feed is fine', () async {
+  test('revoke DELETEs with the write key; an already revoked feed is fine', () async {
     await api.revoke(token);
     expect(worker.requests.single.method, 'DELETE');
     expect(worker.requests.single.auth, 'Bearer ${token.writeKey}');
-    worker.status = 404;
+    worker.status = 410;
     await api.revoke(token);
+    // The worker confirms with 204 even when there was nothing: a 404 is a
+    // wrong address or a worker that is not there, and proves nothing.
+    worker.status = 404;
+    await expectLater(api.revoke(token), throwsA(isA<ShareLinkException>()));
   });
 
   Future<ShareLinkException> failure(Future<void> Function() call) async {

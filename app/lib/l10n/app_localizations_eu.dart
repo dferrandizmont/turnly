@@ -3420,7 +3420,7 @@ class AppLocalizationsEu extends AppLocalizations {
 
   @override
   String get calExportPermissionWriteBody =>
-      'Zure txandak gehitzeko, Turnly-k zure egutegietarako sarbidea behar du. Bere gertaerak bakarrik gehitzen edo aldatzen ditu, eta zuk esportatzen duzunean bakarrik. Aukeratzen duzun egutegia kontu batekin sinkronizatzen bada (Google, iCloud...), kontu horrek ere jasoko ditu txandak.';
+      'Zure txandak gehitzeko, Turnly-k zure egutegietarako sarbidea behar du. Bere gertaerak bakarrik gehitzen edo aldatzen ditu, eta esportatzen duzunean edo «Eguneratuta mantendu» aktibatuta duzun bitartean bakarrik. Aukeratzen duzun egutegia kontu batekin sinkronizatzen bada (Google, iCloud...), kontu horrek ere jasoko ditu txandak.';
 
   @override
   String get calExportPermissionAgainBody =>
@@ -3586,7 +3586,7 @@ class AppLocalizationsEu extends AppLocalizations {
 
   @override
   String get importMappingHelp =>
-      'Gertaerak izenburuaren arabera taldekatzen ditugu. Aukeratu zure txandetako bat, sortu berri bat edo ez ikusi egin.';
+      'Gertaerak izenburu eta ordutegiaren arabera taldekatzen ditugu. Aukeratu zure txandetako bat, sortu berri bat edo ez ikusi egin.';
 
   @override
   String importMappingSummary(int days, int groups) {
@@ -3640,6 +3640,24 @@ class AppLocalizationsEu extends AppLocalizations {
 
   @override
   String get importGroupAllDay => 'Egun osoa';
+
+  @override
+  String get importGroupOtherHours => 'Izenburu bera, beste ordutegi batekin';
+
+  @override
+  String importGroupTypeHours(String name, String hours) {
+    return 'Zure «$name» motaren ordutegia $hours da: egun horiek ordutegi hori izango dute.';
+  }
+
+  @override
+  String importGroupSomeDays(String name) {
+    return 'Egun horietako batzuetan, zure «$name» motak beste ordutegi bat du: motarena erabiliko da.';
+  }
+
+  @override
+  String importGroupHoursDropped(String name) {
+    return 'Zure «$name» motak ez du ordutegirik: egun horiek ordurik gabe gordeko dira.';
+  }
 
   @override
   String importGroupExamples(String dates) {
@@ -4156,6 +4174,11 @@ class AppLocalizationsEu extends AppLocalizations {
   @override
   String get calSyncLocked =>
       'Beste egutegi bat aukeratzeko, itzali lehenago «Eguneratuta mantendu».';
+
+  @override
+  String calSyncSource(String name) {
+    return 'Eguneratuta mantentzen ari den egutegia: «$name». Hemen aukeratzen duzunak ez du aldatzen.';
+  }
 
   @override
   String get calSyncRunning => 'Egutegia eguneratzen…';
@@ -5630,6 +5653,13 @@ class AppLocalizationsEu extends AppLocalizations {
   String alarmsScheduledUntil(String date) {
     return 'Abisuak programatuta data honetara arte: $date';
   }
+
+  @override
+  String get alarmsSyncFailedTitle => 'Abisuak eguneratu gabe';
+
+  @override
+  String get alarmsSyncFailedBody =>
+      'Ezin izan ditugu abisu guztiak gailuan programatu. Baliteke baten bat falta izatea edo zahar batek jotzea.';
 
   @override
   String get alarmsRenewalTitle => 'Txanden abisuak';

@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/diagnostics/crash_reporting.dart';
 import '../../../core/providers.dart';
-import '../../calendar/application/schedule_controller.dart';
 import '../../calendars/application/primary_schedule.dart';
 import '../../schedule/domain/schedule_domain.dart';
 import '../data/alarm_foreground_relay.dart';
@@ -119,8 +118,17 @@ class AlarmSettingsController extends AsyncNotifier<AlarmSettings> {
 
   /// Asks the OS for notification permission. The settings screen calls it
   /// the first time the user turns an alarm on, never at launch.
-  Future<AlarmPermission> requestPermission() =>
-      ref.read(alarmSchedulerProvider).requestPermission();
+  Future<AlarmPermission> requestPermission() async {
+    final permission = await ref
+        .read(alarmSchedulerProvider)
+        .requestPermission();
+    // What the last run left out for want of it is scheduled now, without
+    // waiting for the app to come back to the front.
+    if (permission == AlarmPermission.granted && ref.mounted) {
+      unawaited(ref.read(alarmSyncProvider).resync());
+    }
+    return permission;
+  }
 
   /// Makes sure the app may post notifications, asking the OS when it does
   /// not yet (the reminder of a note needs it even when the alarms are off).
@@ -130,7 +138,7 @@ class AlarmSettingsController extends AsyncNotifier<AlarmSettings> {
     final scheduler = ref.read(alarmSchedulerProvider);
     var permission = await scheduler.permissionStatus();
     if (permission != AlarmPermission.granted) {
-      permission = await scheduler.requestPermission();
+      permission = await requestPermission();
     }
     ref.invalidate(alarmPermissionsProvider);
     return permission;
@@ -144,7 +152,7 @@ class AlarmSettingsController extends AsyncNotifier<AlarmSettings> {
     await scheduler.initialize();
     var permission = await scheduler.permissionStatus();
     if (permission != AlarmPermission.granted) {
-      permission = await scheduler.requestPermission();
+      permission = await requestPermission();
     }
     if (permission != AlarmPermission.granted) return false;
     await scheduler.scheduleOneOff(
@@ -206,29 +214,31 @@ final alarmPermissionsProvider = FutureProvider.autoDispose<AlarmPermissions>((
   );
 });
 
-/// The alarm that will ring next, from the **primary** calendar and the
-/// current settings, computed by the same planner the scheduler uses. Null
-/// when nothing is going to ring.
+/// The alarm that will ring next, from the plan `AlarmSync` really handed to
+/// the scheduler (never a fresh one: without the permission, or after a run
+/// that failed, there is nothing to announce). Null when nothing is going to
+/// ring. About **shifts**: note reminders and pause notices are not it.
 final nextAlarmProvider = FutureProvider.autoDispose<PlannedAlarm?>((
   ref,
 ) async {
-  final settings = await ref.watch(alarmSettingsProvider.future);
-  // Painting shifts changes the plan: recompute.
-  ref.watch(scheduleControllerProvider.select((s) => s.schedule));
+  final sync = ref.watch(alarmSyncProvider);
+  final subscription = sync.results.listen((_) => ref.invalidateSelf());
+  ref.onDispose(subscription.cancel);
   // And look at the clock again every minute: the exact timer below counts
   // monotonic time, so when the wall clock jumps (a time zone, a manual
   // change, the QA's `adb`) a timer armed hours ago never notices that the
   // alarm time has passed (H-T11-7 reserve).
   ref.watch(minuteClockProvider);
-  final schedule = await readPrimarySchedule(ref);
-  final now = ref.read(clockProvider)();
   final location = await ref.read(alarmSchedulerProvider).planningZone();
-  final next = nextAlarm(
-    schedule: schedule,
-    settings: settings,
-    now: now,
-    location: location,
-  );
+  final now = ref.read(clockProvider)();
+  final next = (sync.lastPlan?.alarms ?? const <PlannedAlarm>[])
+      .where(
+        (a) =>
+            a.kind != AlarmKind.reminder &&
+            a.kind != AlarmKind.pause &&
+            resolveAlarmInstant(a, location).isAfter(now),
+      )
+      .firstOrNull;
   // H-T11-7: the value used to stay on screen after that alarm had rung.
   // Recompute a second after it is due (the screen also invalidates this on
   // resume, for the minutes the process was frozen).
@@ -247,13 +257,23 @@ final nextAlarmProvider = FutureProvider.autoDispose<PlannedAlarm?>((
 /// When the last shift alarm the app handed to the scheduler rings (the
 /// «Avisos programados hasta el…» line of Ajustes › Alarmas), or null when
 /// none is scheduled: alarms off, no permission, nothing in the window, or
-/// no sync has run yet. It follows what `AlarmSync` really scheduled, not a
-/// fresh plan: without the permission nothing is scheduled and this says so.
+/// no sync has run yet or the last one failed. It follows what `AlarmSync`
+/// really scheduled, not a fresh plan: without the permission nothing is
+/// scheduled and this says so.
 final alarmsScheduledUntilProvider = Provider.autoDispose<DateTime?>((ref) {
   final sync = ref.watch(alarmSyncProvider);
-  final subscription = sync.plans.listen((_) => ref.invalidateSelf());
+  final subscription = sync.results.listen((_) => ref.invalidateSelf());
   ref.onDispose(subscription.cancel);
   return sync.lastPlan?.coveredUntil;
+});
+
+/// Whether the last sync could not leave the device with the planned alarms:
+/// Ajustes › Alarmas says so instead of announcing the next one.
+final alarmsSyncFailedProvider = Provider.autoDispose<bool>((ref) {
+  final sync = ref.watch(alarmSyncProvider);
+  final subscription = sync.results.listen((_) => ref.invalidateSelf());
+  ref.onDispose(subscription.cancel);
+  return sync.failed;
 });
 
 /// The coalescing rescheduler. Reads the schedule and the settings fresh on
